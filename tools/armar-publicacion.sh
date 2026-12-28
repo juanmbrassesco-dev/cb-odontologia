@@ -79,9 +79,14 @@ cp brand/logo/curvas/cb-apilado-curvas.svg brand/logo/curvas/cb-wordmark-curvas.
 # La versión blanca es la que va sobre el banner oscuro (`_shared/avisos.ts`).
 cp brand/logo/png/cb-apilado-1200-blanco.png dist/brand/logo/png/
 
-# EL ÍCONO DE LA PESTAÑA, en los dos tamaños que pide el `head`: 32 para el
-# navegador y 180 para el atajo de iOS en la pantalla de inicio.
-cp brand/logo/png/cb-submarca-32.png brand/logo/png/cb-submarca-180.png dist/brand/logo/png/
+# EL ÍCONO DE LA PESTAÑA, en las tres formas que declara el `head`: el SVG
+# para el navegador que lo entienda, y los dos PNG —32 para la pestaña, 180
+# para el atajo de iOS— para el que no.
+#
+# ⚠️ NO es `cb-submarca`, que fue el favicon hasta el 28-dic-2026 y no se leía
+# a 16 px. El porqué, en `tools/letras-cb/componer.py`, función `icono()`.
+cp brand/logo/png/cb-icono-32.png brand/logo/png/cb-icono-180.png dist/brand/logo/png/
+cp brand/logo/curvas/cb-icono.svg dist/brand/logo/curvas/
 
 echo "✓ dist/ armado"
 du -sh dist

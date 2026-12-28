@@ -106,8 +106,9 @@ exact.
 
 | file | used for |
 |---|---|
-| `cb-submarca-32` | favicon |
-| `cb-submarca-180` | apple-touch icon |
+| `cb-icono.svg` | **the favicon.** Declared first, so a browser that reads SVG draws it crisp at any density |
+| `cb-icono-32`, `-180` | the same mark as PNG, for browsers that do not, and for the iOS home-screen shortcut |
+| `cb-submarca-32`, `-180` | the `CB` disc, for sizes where it still reads. **Not the favicon** — a thin-stroke mark is a smear at 16 px, so the icon tier is drawn as mass, not as outline |
 | `cb-submarca-640-avatar`, `-1000-avatar` | WhatsApp and Instagram. On ivory, because those apps flatten transparency against a background you do not choose |
 | `cb-wordmark-600` | email signature, documents |
 | `cb-wordmark-1200`, `-2400` | site header, wide screens |

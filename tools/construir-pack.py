@@ -41,8 +41,12 @@ PYTHON = sys.executable
 # ninguno está "por las dudas".
 PNGS = [
     # pieza        ancho  sufijo          fondo marfil
-    ( "submarca",     32, "",             False ),   # favicon
-    ( "submarca",    180, "",             False ),   # ícono al guardar en un iPhone
+    # 🔴 ESTOS DOS YA NO SON EL FAVICON —28-dic-2026—. Lo fueron, y no
+    # funcionaban: a 16 px la submarca es una mancha. El favicon es ahora
+    # `cb-icono`, que se arma más abajo. Se dejan porque son el ícono de la
+    # marca a tamaños donde SÍ se lee, no porque alguien los pida.
+    ( "submarca",     32, "",             False ),
+    ( "submarca",    180, "",             False ),
     ( "submarca",    640, "-avatar",      True  ),   # perfil de WhatsApp
     ( "submarca",   1000, "-avatar",      True  ),   # perfil de Instagram
     ( "wordmark",    600, "",             False ),   # firma de correo, documentos
@@ -90,6 +94,7 @@ ENCABEZADOS = {
     "apilado":  "Wordmark apilado — la misma información, para cuando el ancho aprieta",
     "emblema":  "Emblema (versión secundaria)",
     "submarca": "Submarca / ícono",
+    "icono":    "Ícono de pestaña — nivel 4 del sistema, NO es la submarca achicada",
 }
 
 
@@ -135,14 +140,15 @@ def escribir_las_piezas():
     ( SALIDA / "cb-apilado.svg" ).write_text( con_encabezado( "apilado", apilado ) )
     ( SALIDA / "cb-emblema.svg" ).write_text( con_encabezado( "emblema", P.emblema() ) )
     ( SALIDA / "cb-submarca.svg" ).write_text( con_encabezado( "submarca", C.submarca() ) )
+    ( SALIDA / "cb-icono.svg" ).write_text( con_encabezado( "icono", C.icono() ) )
 
     print( f"  wordmark  {ancho:.2f} de ancho" )
     print( f"  apilado   {alto:.2f} de alto" )
-    print( "  emblema, submarca" )
+    print( "  emblema, submarca, icono" )
 
 
 def main():
-    print( "① las cuatro piezas, desde el generador" )
+    print( "① las cinco piezas, desde el generador" )
     escribir_las_piezas()
 
     print( "\n② el lienzo, recortado al dibujo" )
@@ -236,6 +242,37 @@ def main():
                 "--fondo",
             )
             print( f"  {salida.name}" )
+
+    # ⑥ EL ÍCONO, y va aparte de todo lo de arriba a propósito.
+    #
+    # NO entra en `PIEZAS`, y las tres razones son de fondo:
+    #
+    #   · NO SE RECORTA el lienzo. Las otras piezas se recortan al dibujo;
+    #     ésta es un disco de 1 a 1 que tiene que LLENAR el cuadrado, y
+    #     recortarla al dibujo le sacaría justamente el disco.
+    #   · NO TIENE VERSIÓN BLANCA. Es una pieza de pantalla con su fondo
+    #     adentro; no se posa sobre nada.
+    #   · NO VA A IMPRENTA. No hay PDF ni EPS: a 16 px no existe el papel.
+    #
+    # El SVG se entrega además del PNG porque los navegadores de hoy lo
+    # prefieren: un vector se dibuja nítido a cualquier densidad de pantalla,
+    # y los PNG quedan para los que no lo soportan.
+    print( "\n⑥ el ícono de pestaña" )
+
+    ( curvas / "cb-icono.svg" ).write_text(
+        ( SALIDA / "cb-icono.svg" ).read_text()
+    )
+    print( "  cb-icono.svg" )
+
+    for ancho in ( 32, 180 ):
+        salida = pngs / f"cb-icono-{ancho}.png"
+        correr(
+            "svg_a_png.py",
+            SALIDA / "cb-icono.svg",
+            salida,
+            "--ancho", ancho,
+        )
+        print( f"  {salida.name}" )
 
     cuenta = sum( 1 for _ in DESTINO.rglob( "*" ) if _.is_file() )
     print( f"\n✅ pack completo: {cuenta} archivos en brand/logo/" )

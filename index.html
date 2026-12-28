@@ -54,14 +54,24 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <!--
-    EL ÍCONO DE LA PESTAÑA. Sin esto el navegador pide `/favicon.ico`, no lo
-    encuentra, y deja el globo gris genérico — y el ícono es lo único de la
-    marca que se ve cuando la pestaña está de fondo.
+    EL ÍCONO DE LA PESTAÑA, y la pieza que usa NO es el logo achicado.
+    El porqué completo —con los grosores medidos en píxeles— está en
+    `tools/letras-cb/componer.py`, en la función `icono()`.
+
+    El resumen: las cuatro piezas de la marca están hechas de trazo fino, y a
+    16 px ninguna sobrevive. El arco del emblema, con masa en vez de filete,
+    sí. Es el nivel más chico del sistema de identidad, diseñado aparte.
+
+    EL ORDEN IMPORTA: el navegador que entiende SVG se queda con el primero y
+    lo dibuja nítido a cualquier densidad; el que no, sigue bajando hasta el
+    PNG. Al revés, el que entiende los dos se quedaría con el PNG.
   -->
+  <link rel="icon" type="image/svg+xml"
+        href="brand/logo/curvas/cb-icono.svg">
   <link rel="icon" type="image/png" sizes="32x32"
-        href="brand/logo/png/cb-submarca-32.png">
+        href="brand/logo/png/cb-icono-32.png">
   <link rel="apple-touch-icon" sizes="180x180"
-        href="brand/logo/png/cb-submarca-180.png">
+        href="brand/logo/png/cb-icono-180.png">
 
   <link rel="stylesheet" href="css/styles.css">
 

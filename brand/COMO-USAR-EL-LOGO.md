@@ -5,7 +5,7 @@ regla general está en la última sección.
 
 ---
 
-## 1. Las cuatro versiones, y cuándo va cada una
+## 1. Las cinco versiones, y cuándo va cada una
 
 | versión | cuándo se usa |
 |---|---|
@@ -13,6 +13,7 @@ regla general está en la última sección.
 | **Apilada** — el mismo contenido, en vertical | **La misma información, para cuando el ancho aprieta**: encabezado del sitio en el celular, firma de correo, tarjeta. Al ir el nombre debajo y no al lado, la palabra se queda con todo el ancho de la pieza y **se lee a tamaños donde el wordmark ya no**. No es una versión nueva: es la disposición que el manual de marca ya usaba en la señalética. |
 | **Emblema** — el círculo con las iniciales y la sonrisa | **Secundaria.** Redes sociales, sellos, detalles. Va donde el nombre ya se sabe o está escrito al lado. |
 | **Submarca** — el disco con `CB` | **El ícono.** Favicon del navegador, y foto de perfil **donde el nombre ya está escrito al lado** (Instagram, por ejemplo). Va donde el espacio es cuadrado y chico. |
+| **Ícono** — el arco solo en un disco marfil | **Sólo la pestaña del navegador y el atajo del teléfono.** No se usa para nada más: es la pieza de 16 px. Ver § 1.b. |
 
 📌 **Las iniciales no son la tipografía tal cual.** Están dibujadas a partir de
 ella: la `C` va más angosta y la `B` más ancha, en la misma medida, para que las
@@ -20,6 +21,55 @@ dos midan lo mismo y la rayita dorada caiga justo en el centro del círculo. Los
 grosores de trazo quedaron intactos. **Por eso el logo no se puede rehacer
 escribiendo las letras — hay que usar estos archivos.** La fuente para
 regenerarlo vive en `tools/letras-cb/`.
+
+## 1.b. El ícono, y por qué NO es la submarca achicada
+
+🔴 **Hasta el 28-dic-2026 este manual mandaba `cb-submarca-32` al favicon, y
+dos renglones más abajo avisaba que a ese tamaño las iniciales no se leen.**
+Estaba escrito que no funcionaba y estaba asignado como si funcionara. Lo cazó
+Juan mirando la pestaña.
+
+**El diagnóstico, medido en píxeles cuando el dibujo se sirve a 16:**
+
+| elemento de la identidad | a 16 px |
+|---|---|
+| aro dorado | **0,17 px** |
+| barra dorada | **0,15 px** |
+| media luna | **0,06 px** |
+| letras `C` y `B` | se empastan |
+
+Un trazo por debajo de 1 px no se dibuja: se reparte en grises. **Las cuatro
+piezas de CB están hechas de trazo fino, así que ninguna sobrevive.** No
+faltaba un archivo: faltaba entender que no hay recorte, agrandado ni
+engrosado que salve un sistema construido con filetes. *(Se probaron los tres,
+y los tres fallaron: la evidencia está en el historial de esa fecha.)*
+
+**Qué es el ícono, entonces.** La práctica llama a esto `responsive logo
+system` (sistema de logo responsivo): una escalera donde el nivel más chico
+**no es el logo achicado, sino una pieza diseñada aparte**. Sus cuatro reglas
+son quitar los `hairlines` (filetes), abrir los `counters` (contraformas),
+simplificar las curvas y **preferir masa antes que contorno**.
+
+**Qué conserva de CB, para que siga siendo la marca:**
+
+- las dos puntas y el ángulo de apertura de la media luna del emblema — su
+  flecha mide **0,819** de la semicuerda, y en el ícono vale lo mismo;
+- que las puntas **se afinen solas**, con el mismo truco que el logo ya usa:
+  dos arcos con las mismas puntas y distinta hondura, donde la diferencia
+  entre los dos *es* el grosor y en las puntas vale cero;
+- el dorado del emblema.
+
+**Lo único que cambia es cuánto.** El grosor pasa de 0,69 a 10 unidades del
+mismo lienzo, que a 16 px son 1,67 — por encima del píxel, que es el umbral
+que decide.
+
+⚠️ **Esto rompe a propósito el «no le agregues contornos» de la § 5**, y está
+previsto: según la práctica, el favicon es el lugar donde una marca de línea
+fina rompe su propia regla de línea fina. Si no se rompe ahí, no se ve nada.
+
+📌 **No se edita a mano.** Sale de `icono()` en `tools/letras-cb/componer.py` y
+se reconstruye con `tools/construir-pack.py`. Cambiar el grosor o el color es
+cambiar esos argumentos, no el SVG.
 
 ## 2. Las dos variantes de color
 
@@ -44,8 +94,9 @@ impresión. Sobre oscuro va la versión blanca, siempre.
 
 | archivo | para qué |
 |---|---|
-| `cb-submarca-32` | favicon (el iconito de la pestaña del navegador) |
-| `cb-submarca-180` | ícono al guardar el sitio en un iPhone |
+| `cb-icono.svg` | **el favicon** (el iconito de la pestaña). El SVG primero: se dibuja nítido a cualquier densidad |
+| `cb-icono-32` · `-180` | el mismo, en PNG, para el navegador que no entienda el SVG · y el atajo en un iPhone |
+| `cb-submarca-32` · `-180` | el disco con `CB`, para donde SÍ se lee. **No es el favicon** — ver § 1.b |
 | `cb-submarca-640-avatar` · `-1000-avatar` | foto de perfil donde el nombre va escrito al lado |
 | `cb-apilado-640-avatar` · `-1000-avatar` | foto de perfil **que tiene que decir el nombre completo** |
 | `cb-wordmark-600` | firma de correo |
@@ -110,10 +161,13 @@ llegaba a leerse aunque la guía dijera 300. Corregido el peso, el número vuelv
 a ser cierto. *Si algún día el logo se ve apagado a un tamaño que esta tabla
 declara válido, el sospechoso es el archivo, no la tabla.*
 
-⚠️ **El favicon del navegador es de 32 px, y a ese tamaño las iniciales NO se
-leen: se ve un disco oscuro con una marca clara.** No es un defecto del archivo
-— es que la letra tiene trazos finos y a 32 píxeles ese trazo no entra.
-Comprobado: agrandar las letras dentro del disco tampoco lo arregla.
+⚠️ **La submarca no se lee a 32 px ni a 16: se ve un disco oscuro con una marca
+clara.** No es un defecto del archivo — es que la letra tiene trazos finos y a ese
+tamaño el trazo no entra. Comprobado: agrandar las letras tampoco lo arregla, y
+engrosarlas **empeora** —las dos letras se empastan en una sola mancha—.
+
+✅ **Por eso existe `cb-icono`, que es la pieza de ese tamaño. Ver § 1.b.** Este
+renglón describía el problema desde el principio; lo que faltaba era la salida.
 
 **Impreso, el mínimo depende de la TÉCNICA**: cada una tiene un grosor de línea
 abajo del cual no reproduce, y el trazo más fino del logo tiene que llegarle.
