@@ -2714,13 +2714,14 @@ H1 = ("Odontología y estética dental en Santa&nbsp;Fe, "
 SUBTITULO = ("Blanqueamiento, tratamientos generales y estética dental en un "
              "espacio pensado para tu tranquilidad.")
 
-# La foto de ejemplo vive en brand/fotos/, versionada, con su procedencia y su
-# licencia al lado. NO va embebida en el HTML: se enlaza por ruta relativa, así
-# el tablero pesa lo que pesa y la foto se cambia sin regenerar nada.
-FOTO = RAIZ / "brand" / "fotos" / "hero-ejemplo.jpg"
+# 🏁 DESDE EL 28-dic-2026 ES LA FOTO DE VERDAD, no la de ejemplo. Vive en
+# brand/fotos/, versionada, con su procedencia al lado. NO va embebida en el
+# HTML: se enlaza por ruta relativa, así el tablero pesa lo que pesa y la foto
+# se cambia sin regenerar nada.
+FOTO = RAIZ / "brand" / "fotos" / "hero.jpg"
 
 # Desde brand/tableros/10-hero/<ancho>.html hasta brand/fotos/.
-FOTO_RELATIVA = "../../fotos/hero-ejemplo.jpg"
+FOTO_RELATIVA = "../../fotos/hero.jpg"
 
 
 def leer_foto():
@@ -2742,9 +2743,9 @@ def leer_foto():
 # página armada la misma cara aparecía DOS VECES. Estaba anotado como artefacto
 # de la maqueta, no como decisión, y se arregla acá: un archivo propio, ya
 # recortado a 4:5, que es la proporción del hueco.
-FOTO_NOSOTROS = RAIZ / "brand" / "fotos" / "nosotros-ejemplo.jpg"
+FOTO_NOSOTROS = RAIZ / "brand" / "fotos" / "nosotros.jpg"
 
-FOTO_NOSOTROS_RELATIVA = "../../fotos/nosotros-ejemplo.jpg"
+FOTO_NOSOTROS_RELATIVA = "../../fotos/nosotros.jpg"
 
 
 def leer_foto_nosotros():
@@ -2753,13 +2754,6 @@ def leer_foto_nosotros():
         return None
 
     return FOTO_NOSOTROS_RELATIVA
-
-
-# El CSS del velo se mudó a la pieza «hero» de css/styles.css, junto con el
-# resto del hero: son el mismo bloque del sitio y separarlos era un resabio de
-# cuando el velo era una propuesta al lado de la variante vieja. El nombre se
-# deja vacío para no tocar los tableros que lo pegan.
-CSS_HERO_VELO = ""
 
 
 # LO QUE EL TABLERO LE AGREGA AL HERO DEL SITIO, y ninguna de las dos existe
@@ -2781,24 +2775,38 @@ CSS_HERO_TABLERO = """
   margin: 0;
 }
 
-/* 🔴 EN ESCRITORIO EL RECORTE SUBE — 13-sep-2026, lo levantó Juan: «el texto
-   del hero tapa la foto». Medido mirando: a 1280 el titular caía sobre la
-   boca y el mentón, y los botones sobre el cuello.
+/* 🔴 EL ENCUADRE SE DECIDE POR ANCHO Y ESTÁ MEDIDO — 28-dic-2026.
 
-   NN/g lo llama COPY SPACE: la zona menos cargada de una foto, la única donde
-   se puede escribir sin tapar lo que importa. Y avisa justo nuestro caso — el
-   texto sobre una imagen casi siempre necesita ubicarse distinto en pantalla
-   grande que en chica, porque al cambiar el recorte lo que estaba despejado
-   deja de estarlo. A 390 el hueco es 4:3 sobre 390 px y la cara entra entera;
-   a 1280 el mismo 4:3 sobre 1280 px recorta muchísimo más alto.
+   El CSS de verdad lo lee este archivo de css/styles.css, así que acá no se
+   repite: queda sólo el porqué. Apilada, la foto es CUADRADA con techo de
+   510 px y mira al 62 % / 2 %; partida —de 560 para arriba— ocupa la columna
+   derecha entera y mira al 50 % / 22 %.
 
-   Se mueve el ENCUADRE y no el texto: el titular, el velo y el contraste ya
-   medido (7,7) quedan intactos.
+   Son dos encuadres y no uno porque el mismo archivo se recorta distinto en
+   cada régimen: NN/g lo llama COPY SPACE, la zona despejada donde se puede
+   escribir sin tapar lo que importa, y avisa justo este caso — al cambiar el
+   recorte, lo que estaba despejado deja de estarlo.
 
-   ⚠️ ESTO NO REEMPLAZA AL BRIEF DE FOTOS QUE ESCRIBIÓ ESTA MISMA PIEZA: la
-   foto definitiva se pide VERTICAL, con la cara en el TERCIO DE ARRIBA y aire
-   abajo para que el velo tenga dónde caer. Acá se acomoda la foto de EJEMPLO,
-   que es un primer plano apaisado y no cumple ese brief. */
+   ⚠️ LO QUE SE CAYÓ CON EL VELO: hasta hoy acá decía que la foto se pide
+   VERTICAL con la cara en el tercio de arriba y aire abajo «para que el velo
+   tenga dónde caer». El velo se eliminó del sitio y la foto que entró es un
+   recorte 2:3 de una toma APAISADA. El brief queda sin ese requisito. */
+
+/* 🔴 EN EL TABLERO EL HERO NO MIDE `100vh`, Y ES PARA QUE NO MIENTA.
+
+   En el sitio, de 1280 para arriba el hero mide `calc(100vh - 97px)`: la
+   pantalla entera menos la barra. Un tablero NO es una pantalla —arriba
+   lleva su prosa— así que ese `100vh` se mide contra el alto de la ventana
+   con la que se abra el tablero, que no tiene nada que ver con el alto que
+   el hero va a tener en el sitio. Abierto en una ventana alta, la foto sale
+   ampliadísima y la proporción que se aprueba acá no es la que se publica.
+
+   Se clava en 703, que es lo que da la cuenta del sitio en un portátil de
+   1280 × 800: 800 menos los 97 de la barra. ⚠️ Si cambia el aire de la barra,
+   este número cambia con él. */
+.hero.hero-portada {
+  height: 703px;
+}
 
 .hero-hueco {
   width: 100%;
@@ -2816,46 +2824,20 @@ CSS_HERO_TABLERO = """
 
 CSS_HERO = leer_pieza("hero") + CSS_HERO_TABLERO
 
-# ⏱ NO SE USA TODAVÍA, Y ES A PROPÓSITO. El frente es móvil: los tres anchos se
-# generan, pero 768 y 1280 se aprueban en el segundo tiempo, con la página
-# entera delante. Esto queda escrito y apagado hasta ese momento.
-CSS_HERO_ANCHO = """
-/* DE TABLET PARA ARRIBA EL VELO GIRA 90°.
+def hero_portada(foto, ancho):
+    """El hero del sitio: la foto y el texto, uno al lado del otro.
 
-   En el teléfono el texto se apoya abajo y el degradado sube. Con pantalla
-   ancha eso desperdicia el ancho y agranda el alto: el texto se va a la
-   IZQUIERDA y el degradado corre en horizontal. Es el mismo reparto de la
-   pág. 17 del brief —texto a la izquierda, foto a la derecha— pero sin partir
-   la foto en una columna: la foto sigue a sangre y el velo hace el corte.
-
-   La foto no cambia de regla: sigue llenando la caja con object-fit. */
-.hero-velo .hero-texto {
-  min-height: 520px;
-  justify-content: center;
-  max-width: 620px;
-  padding: 48px var(--margen-pagina);
-}
-
-.hero-velo::before {
-  background: linear-gradient(
-    to right,
-    rgba(51, 50, 47, 0.93) 0%,
-    rgba(51, 50, 47, 0.90) 40%,
-    rgba(51, 50, 47, 0.66) 60%,
-    rgba(51, 50, 47, 0.18) 82%,
-    rgba(51, 50, 47, 0.00) 100%
-  );
-}
-"""
-
-
-def hero_velo(foto, ancho):
-    """El hero propuesto: la foto entera, y el texto encima."""
+    Se llamaba `hero_velo` hasta el 28-dic-2026, cuando el velo se eliminó del
+    sitio. El nombre se cambió acá también, y no es cosmética: un tablero que
+    dibuja `hero-velo` NO toma el CSS de `.hero-portada` que lee de
+    styles.css, así que la clase vieja no fallaba con error — dibujaba el hero
+    sin estilo y el tablero mentía en silencio.
+    """
     imagen = (f'<img class="hero-foto" alt="" src="{foto}">'
               if foto else "")
 
     return f"""
-  <div class="hero hero-velo">
+  <div class="hero hero-portada">
     {imagen}
     <div class="hero-texto">
       <div class="filo"></div>
@@ -2872,7 +2854,9 @@ def tablero_hero(tokens, css, ancho):
     foto = leer_foto()
     logo = leer_png("cb-wordmark-600")
     chico = ancho < 1280
-    alto_foto = round(ancho * 3 / 4)
+    # Apilada la foto es CUADRADA con techo de 510 (css/styles.css). El 3/4
+    # de antes era del velo y daba 292 a 390 px: un número que ya no existe.
+    alto_foto = min(ancho, 510)
 
     return f"""<!-- @dsCard group="Components" -->
 <meta charset="utf-8">
@@ -2886,7 +2870,6 @@ def tablero_hero(tokens, css, ancho):
 {CSS_BOTON}
 {CSS_ENCABEZADO}
 {CSS_HERO}
-{CSS_HERO_VELO}
 {""}
 </style>
 
@@ -2902,37 +2885,32 @@ escritorio—. Acá está pasada a móvil, con los <b>textos definitivos de la
 <p class="marca-muestra" style="padding: 0 var(--margen-pagina)">El hero,
 a 1:1, con su encabezado</p>
 {barra(logo, "wordmark", ancho, menu_del_ancho(ancho), not chico)}
-{hero_velo(foto, ancho)}
+{hero_portada(foto, ancho)}
 
 <div class="prosa">
 <section>
   <p class="rotulo">Lo que esta pieza entrega además del dibujo</p>
-  <h2>El primer dato del brief de fotos</h2>
-  <p>🔴 <b>La forma elegida DICTA la foto, y eso es el entregable.</b> Con el
-  texto encima, el velo tapa el tercio de abajo: <b>si la cara está centrada,
-  la sonrisa queda debajo del velo</b> — que es exactamente lo que pasa con la
-  foto de ejemplo, que es un primer plano apaisado del brief. <b>La foto del
-  hero se pide VERTICAL, 2:3 o más alta, con la cara en el TERCIO DE
-  ARRIBA</b> y aire abajo para que el velo tenga dónde caer.</p>
+  <h2>Dos encuadres de un mismo archivo</h2>
+  <p>🔴 <b>El hero cambia de FORMA a los 560 px, y con ella cambia el
+  encuadre.</b> Abajo de ese ancho la foto va arriba y el texto debajo; de ahí
+  para arriba son dos columnas, foto a la derecha. <b>Es el mismo archivo
+  recortado distinto</b>, así que la foto tiene que tener aire suficiente para
+  sobrevivir a los dos recortes.</p>
   <ul class="reglas">
-    <li><b>En el hero apilado, proporción 4:3 apaisada en el teléfono</b> — a {ancho} px son
-    {ancho} × {alto_foto}. De tablet para arriba la foto ocupa media pantalla
-    y se estira al alto del texto, así que <b>hay que entregarla vertical y
-    recortarla desde el centro</b>: una foto apaisada no sobrevive a esa
-    columna.</li>
-    <li><b>El motivo va en el centro y un poco abajo</b> —la sonrisa—, porque
-    el recorte se hace desde ahí. Es lo que dice
-    <code>object-position: 50% 52%</code>.</li>
-    <li><b>Margen de sobra alrededor de la cara.</b> El mismo archivo se
-    recorta 4:3 en el teléfono y casi vertical en escritorio: lo que quede
-    justo en uno se corta en el otro.</li>
+    <li><b>Apilada es CUADRADA, con techo de 510 px</b> — a {ancho} px son
+    {ancho} × {alto_foto}. El techo no es decoración: sin él, a 744 px la foto
+    medía 744 × 744 y empujaba el titular y los botones abajo del pliegue.</li>
+    <li><b>Partida ocupa la columna derecha entera</b>, estirada al alto del
+    bloque. El corte está en <b>560</b> y no es redondo: pasados los ~548 px la
+    foto apilada va a todo el ancho y <code>cover</code> la amplía de más.</li>
+    <li><b>Cada régimen mira a un punto distinto</b> —
+    <code>62% 2%</code> apilada y <code>50% 22%</code> partida—, porque lo que
+    queda despejado en un recorte deja de estarlo en el otro.</li>
   </ul>
-  <p class="dato" style="margin-top: 14px">⚠️ <b>La foto de arriba es de
-  ejemplo.</b> Vive en <code>brand/fotos/</code>, con su autor y su licencia
-  escritos al lado. <b>No es la foto del sitio</b>, y hay un motivo que no es
-  de gusto: la persona es identificable, y la licencia de la foto no es el
-  permiso de esa persona. <b>Para publicidad sanitaria hace falta autorización
-  de imagen.</b></p>
+  <p class="dato" style="margin-top: 14px">🏁 <b>La foto de arriba es la del
+  sitio</b>, de la sesión que encargó Cecilia. Vive en
+  <code>brand/fotos/hero.jpg</code>, con su procedencia al lado, y entró el
+  28-dic-2026 reemplazando a la de banco que ocupaba este lugar.</p>
 </section>
 
 <section>
@@ -2946,12 +2924,15 @@ a 1:1, con su encabezado</p>
     posicionamiento y no se copia.</li>
     <li><b>Dos acciones y no más:</b> <b>Reservar</b>, que es la conversión, y
     <b>Ver tratamientos</b>. Miden lo mismo porque las iguala la pieza 3.</li>
-    <li><b>El velo es el grafito de la marca con transparencia</b>, no un
-    color nuevo, y <b>no se elige a ojo: se mide sobre la captura con el
-    texto apagado</b>. Hoy da <b>6,29</b> contra un piso de 4,5.</li>
-    <li><b>El secundario sobre la foto va invertido</b> —filo y letra
-    blancos, sin relleno—: el grafito macizo se hunde en el velo. Es el mismo
-    gesto que el sistema ya usa para el foco del secundario.</li>
+    <li>🔴 <b>NO hay velo sobre la foto, y se sacó el 28-dic-2026.</b> Existía
+    para que el texto blanco se leyera encima de una foto de banco; con el
+    texto al lado de la foto y no encima, <b>el velo dejó de tener trabajo</b>.
+    Lo que lo condenó fue otra cosa: <b>estaba aplicado en dos de los tres
+    anchos</b>, y una diferencia así no se lee como una decisión, se lee como
+    un error.</li>
+    <li><b>Los dos botones son los del sistema, sin variante</b>. El secundario
+    iba invertido —filo y letra blancos— sólo porque el grafito macizo se
+    hundía en el velo. Sin velo, vuelve a ser el de siempre.</li>
     <li>⬜ <b>Falta el patrón de ondas del brief</b>, que hoy sólo existe
     dibujado adentro del PDF. Se vectoriza en la fase ⑩.</li>
   </ul>
@@ -4805,12 +4786,20 @@ reseña falsa con estrellas y nombre completo es prueba social fabricada.
 #
 # Los tableros llevan las media queries aplanadas, así que el valor entra por
 # Python y no por CSS.
-# ⚠️ EL TOPE DE 1280 ESTÁ ATADO AL BOTÓN, y conviene saberlo antes de tocarlo:
-# sacar aire de ABAJO del botón acorta la página, pero NO sube el botón —
-# agrandar la foto sí lo baja, píxel por píxel. Con 340 el botón volvía a
-# caerse fuera de los 620 de un portátil de 13 pulgadas; con 320 entra y la
-# foto igual gana 40 sobre los 280 que tenía.
-FOTO_ALTO_MAXIMO = {390: None, 768: 360, 1280: 320}
+# 🔴 28-dic-2026 — EL TOPE DE ALTO SE FUE, Y CON ÉL SU TABLA.
+#
+# Decía `{390: None, 768: 360, 1280: 320}` y el 768 y el 320 estaban atados al
+# botón: agrandar la foto lo bajaba píxel por píxel. El problema es que un tope
+# de ALTO sobre una foto que no se puede recortar sólo se cumple RECORTANDO —
+# el alto no es libre, lo fija el ancho por la proporción—. Medido: a 390 se
+# veía el archivo entero, a 768 el 83 %, a 1280 el 44 %.
+#
+# Hoy el sitio limita el ANCHO —en `vh`, para que siga a la pantalla— y sirve
+# un recorte PANORÁMICO de 1280 para arriba. **En los tres anchos de tablero el
+# tope de ancho no llega a morder** (a 390 × 844 da 780 px contra una pantalla
+# de 390), así que acá lo único que cambia por ancho es la PROPORCIÓN del
+# archivo que se sirve.
+PROPORCION_DE_ENTRAR = {390: "16 / 9", 768: "16 / 9", 1280: "1600 / 492"}
 
 # 🔴 EL AIRE DE ARRIBA DEL TEXTO TAMBIÉN BAJA EN ESCRITORIO, y por la misma
 # razón medida: a 1280 con la foto en 360 y 32 px de aire, el botón de Google
@@ -4831,12 +4820,8 @@ AIRE_ABAJO_DE_TODO = {390: 40, 768: 40, 1280: 40}
 
 def css_de_entrar(ancho):
     """CSS_ENTRAR con el tope de la foto y el aire de arriba para ese ancho."""
-    tope = FOTO_ALTO_MAXIMO[ancho]
-
-    if tope is None:
-        css = CSS_ENTRAR.replace("/*TOPE*/", "")
-    else:
-        css = CSS_ENTRAR.replace("/*TOPE*/", f"max-height: {tope}px;")
+    css = CSS_ENTRAR.replace("/*TOPE*/",
+                             f"aspect-ratio: {PROPORCION_DE_ENTRAR[ancho]};")
 
     return css.replace("/*AIRE*/", f"{AIRE_ARRIBA_DEL_TEXTO[ancho]}px")
 
@@ -4853,15 +4838,19 @@ CSS_ENTRAR = """
 .entrar-foto {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  /* El archivo YA viene recortado a 16/9, así que `cover` no recorta nada:
-     está para que una foto futura de otra proporción no deforme el hueco.
+  /* La proporción la pone Python, porque los tableros llevan las media
+     queries aplanadas y el archivo que se sirve CAMBIA a los 1280: 16/9 en
+     teléfono y tablet, panorámico en escritorio. En el sitio eso lo decide
+     el navegador con `<picture>`; acá se clava el que corresponde a este
+     ancho, que es la misma foto que el paciente va a ver. */
+  /*TOPE*/
+  /* El archivo YA viene recortado, así que `cover` no recorta nada: está para
+     que una foto futura de otra proporción no deforme el hueco.
      ⚠ Sin `object-position` porque no hace falta acá — y cuando una foto lo
      necesita, no es decoración: el primer intento de esta pieza usó la foto
      VERTICAL del hero y el recorte por el centro geométrico dejó la cara
      afuera, se veía la boca y el mentón. */
   object-fit: cover;
-  /*TOPE*/
 }
 
 .entrar {
@@ -4940,19 +4929,48 @@ CSS_ENTRAR = """
 # tener, y entonces el ejemplo no se podría reemplazar por una foto propia sin
 # rediseñar. Un ejemplo sirve si la definitiva puede ocupar su lugar.
 #
-# Viene RECORTADA a 16/9 en el archivo, igual que `nosotros-ejemplo.jpg`: el
-# encuadre es una decisión, no lo que le toque al navegador.
-FOTO_ENTRAR = RAIZ / "brand" / "fotos" / "entrar-ejemplo.jpg"
+# Viene RECORTADA en el archivo: el encuadre es una decisión, no lo que le
+# toque al navegador.
+#
+# 🏁 28-dic-2026 — SON DOS ARCHIVOS, no uno, y el tablero los sirve igual que
+# el sitio. La sala es ANCHA: el 16/9 en escritorio sólo entra achicándose y
+# las sillas de espera dejan de leerse, así que de 1280 para arriba va un
+# recorte panorámico del mismo original. Si el tablero sirviera uno solo,
+# dibujaría a 1280 algo que el sitio no hace.
+FOTO_ENTRAR = RAIZ / "brand" / "fotos" / "entrar.jpg"
 
-FOTO_ENTRAR_RELATIVA = "../../fotos/entrar-ejemplo.jpg"
+FOTO_ENTRAR_RELATIVA = "../../fotos/entrar.jpg"
+
+FOTO_ENTRAR_ANCHA = RAIZ / "brand" / "fotos" / "entrar-ancha.jpg"
+
+FOTO_ENTRAR_ANCHA_RELATIVA = "../../fotos/entrar-ancha.jpg"
 
 
-def foto_de_entrar():
-    """La foto de la pantalla ①, o el hueco marcado si falta el archivo."""
+def foto_de_entrar(ancho):
+    """La foto de la pantalla ①, o el hueco marcado si falta el archivo.
+
+    🔴 ACÁ VA UN `<img>` PELADO Y NO EL `<picture>` DEL SITIO, a propósito.
+
+    El sitio sirve dos recortes y deja que el navegador elija con
+    `<source media="(min-width: 1280px)">`. Un tablero NO puede hacer eso: esa
+    media query se evalúa contra el ancho de la VENTANA con la que se abre el
+    tablero, no contra el ancho que el tablero dibuja. Abierto el de 390 en un
+    monitor, el navegador serviría el recorte panorámico adentro de un hueco
+    16/9 — y la foto saldría deformada en el tablero que justamente está para
+    aprobarla.
+
+    Es la misma razón por la que los tableros llevan las media queries
+    aplanadas: acá el ancho lo decide Python, no la ventana.
+    """
     if not FOTO_ENTRAR.exists():
         return '\n  <div class="entrar-foto" style="background: var(--dorado-claro)"></div>'
 
-    return (f'\n  <img class="entrar-foto" src="{FOTO_ENTRAR_RELATIVA}"'
+    archivo = FOTO_ENTRAR_RELATIVA
+
+    if ancho >= 1280 and FOTO_ENTRAR_ANCHA.exists():
+        archivo = FOTO_ENTRAR_ANCHA_RELATIVA
+
+    return (f'\n  <img class="entrar-foto" src="{archivo}"'
             f'\n       alt="Sala de espera de CB Odontología y Estética">')
 
 
@@ -4970,7 +4988,7 @@ def entrar_del_sitio(ancho):
            width="{ENCABEZADO_LOGO[ancho]}">
     </div>
   </header>
-{foto_de_entrar()}
+{foto_de_entrar(ancho)}
   <div class="entrar">
     <h1>Reservá tu turno</h1>
 
@@ -6438,7 +6456,7 @@ def pagina_del_sitio(ancho, bandas=""):
     return f"""
 <div class="pagina{bandas}">
 {barra(wordmark, "wordmark", ancho, menu, not chico)}
-{hero_velo(foto, ancho)}
+{hero_portada(foto, ancho)}
   <section id="tratamientos">
     <h2 class="titulo-seccion">Tratamientos</h2>
 {grilla_tratamientos()}
@@ -6466,7 +6484,6 @@ def estilos_de_la_pagina(css, ancho):
         CSS_BOTON,
         CSS_ENCABEZADO,
         CSS_HERO,
-        CSS_HERO_VELO,
         CSS_TRATAMIENTOS,
         CSS_NOSOTROS,
         CSS_PRUEBA,

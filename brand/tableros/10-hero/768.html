@@ -286,6 +286,33 @@
      `auto` directo, porque ahí `auto` ya vale cero en los anchos chicos. */
   --margen-seccion: var(--margen-pagina);
 
+  /* CÓMO SE SANGRA UNA PIEZA QUE CRUZA DE LADO A LADO — el token que ALINEA.
+
+     Lo usan el encabezado, el menú abierto, el hero y «Nosotros»: las piezas
+     que van A SANGRE y por eso no se pueden centrar con `auto` como las
+     secciones (centrar una caja que ya mide toda la pantalla no mueve nada).
+
+     🔴 EL PROBLEMA QUE ARREGLA, medido el 28-dic-2026 y lo levantó Juan:
+     `--margen-pagina` vale 90 FIJO y `--margen-seccion` vale `auto`, que
+     centra contra `--ancho-pagina`. Los dos dan 90 con una pantalla de
+     EXACTAMENTE 1280 y sin barra de desplazamiento; en cualquier otra se
+     separan, y la diferencia CRECE con el ancho:
+
+         viewport 1280 → secciones  83 · barra y hero 90 → 7 px
+         viewport 1366 → secciones 126 · barra y hero 90 → 36 px
+         viewport 1400 → secciones 143 · barra y hero 90 → 53 px
+
+     O sea los dos bordes izquierdos que el comentario de `--margen-pagina`
+     daba por resueltos al mover el 64 a 90. Mover el número no alcanzaba:
+     el número era fijo y el otro lado se movía.
+
+     🔑 POR QUÉ ESTA FÓRMULA Y NO `100vw`: `100vw` INCLUYE la barra de
+     desplazamiento y `auto` no, así que con `vw` la cuenta vuelve a errar
+     por media barra —los 7 px de la primera fila de arriba son exactamente
+     eso—. El `50%` se mide contra el elemento, y estas piezas miden lo mismo
+     que el área que se reparte. Una sola fórmula, un solo borde. */
+  --sangria-pagina: var(--margen-pagina);
+
   /* EL AIRE DE LA BARRA DEL ENCABEZADO — arriba y abajo del logo.
 
      Sube a token el 13-sep-2026 porque el número tenía que dejar de ser uno
@@ -721,6 +748,129 @@ th.n { text-align: right; }
   grid-template-columns: max-content max-content;
 }
 
+/* 🔴 LOS PIES DE BOTONES DEL PANEL VAN EN FILA Y TODOS DEL MISMO ANCHO
+   —decidido por Juan el 15-oct-2026, mirando la agenda del día: «en vertical
+   se hace larguísimo»—.
+
+   EL CASO QUE LO PIDIÓ: de los catorce pies del panel, trece tienen uno o dos
+   botones y UNO tiene cuatro —«Cargar un turno», «Altas y bajas», «Mis
+   ausencias», «Mi agenda»—. Apilados, el pie medía más que la lista que se
+   vino a leer.
+
+   🔴 POR QUÉ NO SE TOCA `.acciones` NI ALCANZA `.acciones-fila`: `.acciones`
+   apila a propósito y eso es decisión del HERO —está escrito arriba, con su
+   porqué: ahí los rótulos son largos y a 390 no entran de a dos—. Y
+   `.acciones-fila` fija DOS columnas exactas: sirve para una pareja, no para
+   cuatro. Esta regla vale sólo para el panel, que es la única página con pies
+   de más de dos botones.
+
+   POR QUÉ `1fr` Y NO `max-content`: `max-content` le da a cada columna el
+   ancho de SU texto, así que «Mi agenda» saldría más angosto que «Cargar un
+   turno». Con `1fr` las columnas se reparten el ancho en partes iguales, y el
+   número no lo elige nadie: los botones quedan iguales porque la grilla los
+   iguala.
+
+   🔴 POR QUÉ ES UNA CLASE QUE SE PIDE, Y NO `body.panel .acciones`: así se
+   escribió primero y se midió el 15-oct-2026 — alcanzaba los CATORCE pies del
+   panel, y los cinco que tienen UN botón solo quedaban de 335 px a 390 y de
+   860 px a 1280, o sea de borde a borde. Eso rompe el FORMATO ÚNICO que este
+   archivo declara más arriba («del ancho de su texto, centrado en su caja,
+   nunca de borde a borde, en ningún ancho»). Un pie de uno o dos botones ya
+   tenía su forma decidida; el que no la tenía es el de cuatro.
+
+   Y `auto-fit` es lo que hace que una sola regla sirva en los tres anchos:
+   entran las columnas que quepan, así que en escritorio salen todas en fila y
+   en el teléfono se parten de a dos. Sin media query, porque acá el ancho que
+   manda es el del CONTENEDOR, no el de la pantalla.
+
+   ⛔ PROBADO Y DESCARTADO EL 15-oct-2026, con su medición, para que nadie lo
+   vuelva a intentar: columnas de ANCHO FIJO (`repeat( auto-fit, 162px )`) más
+   `justify-content: center`, que era la forma de centrar la última fila cuando
+   queda incompleta. **No entra a 390 por UN PÍXEL**: el contenedor mide 335 y
+   dos columnas de 162 con su hueco de 12 piden 336, así que `auto-fit` baja a
+   UNA columna y el pie vuelve a apilarse entero. `1fr` no tiene ese problema
+   justamente porque se adapta en vez de pedir una medida. */
+.paso .acciones.acciones-grilla {
+  grid-template-columns: repeat( auto-fit, minmax( 150px, 1fr ) );
+
+  /* 🔴 LAS FILAS TAMBIÉN SE IGUALAN, Y ESTO NO ES ADORNO: medido el
+     15-oct-2026, sin esta línea los cuatro botones NO quedaban iguales a 390.
+     «Cargar un turno» y «Altas y bajas» parten el texto en dos renglones y
+     medían 70 px de alto; «Mis ausencias» y «Mi agenda» entraban en uno y
+     medían 47. `1fr` reparte el alto en partes iguales entre las filas, así
+     que el que necesita dos renglones fija la medida y los otros la copian.
+
+     ⚠️ `1fr` acá iguala el ALTO porque son filas; arriba, en
+     `grid-template-columns`, el mismo `1fr` iguala el ancho. Es el mismo
+     reparto en los dos ejes. */
+  grid-auto-rows: 1fr;
+
+  /* 🔴 Y EL PIE DEL PANEL SE MIDE CONTRA `--columna-lista`, NO CONTRA
+     `--columna`. No es una licencia: es el criterio que `tokens.css` ya tiene
+     escrito —«`--columna` es hasta dónde puede crecer una LÍNEA de texto sin
+     perder legibilidad · `--columna-lista`, cuánto necesita una lista de
+     controles»—. Un pie de cuatro botones es una lista de controles.
+
+     EL NÚMERO QUE LO OBLIGA, medido: con los 640 px de `--columna`, cuatro
+     columnas salen de 151 px y a 1280 el rótulo entra en 87 px de ancho útil,
+     así que los CUATRO partían el texto en dos renglones. Con 860 la columna
+     da 206 y el texto entra en uno. */
+  max-width: var(--columna-lista);
+
+  /* 🔴 LA SEPARACIÓN DE ARRIBA LA PONE EL PIE, Y SÓLO EL PIE. Anular el margen
+     de cada botón (abajo) dejó el pie PEGADO al campo de encima —visto en la
+     captura de 1280 del 15-oct-2026—, porque `.paso .acciones` lo tenía en
+     cero contando con que lo pusiera el botón.
+
+     🔑 Son 28 px, el mismo aire que usa el resto de estas pantallas, y vive
+     en UN solo dueño. Es la regla que este archivo ya tenía escrita y que se
+     había roto en las dos puntas: «si las dos dueñas ponen su margen, el total
+     vuelve a ser una suma que nadie eligió». Acá la dueña es la fila. */
+  margin-top: 28px;
+}
+
+/* EL RELLENO LATERAL BAJA SÓLO ACÁ ADENTRO —autorizado por Juan el
+   15-oct-2026: «si no entran sacá relleno leve, pero que queden todos los
+   botones iguales»—.
+
+   EL NÚMERO Y DE DÓNDE SALE, medido: a 1280 la columna da 206 px y el botón
+   pone 32 de relleno por lado, así que al rótulo le quedan 142. «Cargar un
+   turno» mide ~165 a 22 px, y era el único de los cuatro que partía el texto
+   en dos renglones mientras los otros tres entraban en uno. Con 16 por lado
+   quedan 174 y entra.
+
+   🔴 LO QUE NO SE TOCA, y por eso el recorte es sólo lateral: el alto mínimo
+   (44 px, piso táctil; 56 en escritorio) y el cuerpo de la letra (19 px, que
+   lo exige el CONTRASTE — blanco sobre el dorado del brief mide 3,09 y ese
+   número sólo alcanza para texto grande). Bajar cualquiera de los dos para
+   ganar lugar sería comprar forma con accesibilidad. */
+.paso .acciones-grilla .btn {
+
+  /* 🔴 EL MARGEN DE ARRIBA SE ANULA, Y SIN ESTO EL PIE MIDE 139 px DE MÁS.
+     Medido el 15-oct-2026, apilando los cinco botones en el teléfono: cada
+     botón mide 47 px y cinco con sus huecos tendrían que dar 267, y daban 406.
+
+     🔑 LA CAUSA ES LA MISMA QUE ESTE ARCHIVO YA CAZÓ UNA VEZ —«el 52 no lo
+     decidió nadie: era la SUMA de dos dueños»—: `.paso .btn` le pone 28 px de
+     margen arriba a todo botón de una pantalla, y adentro de una grilla ese
+     margen vive DENTRO de la celda, así que cada fila crecía 28. La regla
+     `.acciones .btn { margin: 0 }` no lo tapaba porque pesa lo mismo y está
+     ANTES en el archivo: entre dos reglas del mismo peso gana la última, y
+     depender de ese orden es depender de que nadie mueva un bloque.
+
+     Por eso este selector lleva `.paso` adelante: pesa más, y entonces gana
+     por PRIORIDAD y no por posición. */
+  margin-top: 0;
+
+  padding-left: 16px;
+  padding-right: 16px;
+
+  /* Y el quiebre se reparte en vez de cortar donde caiga: sin esto, a 390
+     «Cargar un turno» parte como «Cargar un / turno» y deja una palabra
+     colgando. Es el mismo recurso que ya usan los títulos de este archivo. */
+  text-wrap: balance;
+}
+
 .btn-1 {
   background: var(--boton-fondo);
   color: var(--boton-texto);
@@ -827,7 +977,7 @@ th.n { text-align: right; }
      de 44 px por ser el piso táctil. Con 14 arriba y abajo la barra medía 72 y
      el logo —de 32— quedaba flotando en marfil, que se leía como un espacio
      blanco entre el encabezado y el hero. El botón conserva sus 44. */
-  padding: var(--aire-barra) var(--margen-pagina);
+  padding: var(--aire-barra) var(--sangria-pagina);
   background: var(--marfil);
   border-bottom: 1px solid var(--dorado);
 }
@@ -875,7 +1025,7 @@ th.n { text-align: right; }
    teléfono no hay lugar para un panel flotante, y uno que tape media pantalla
    esconde el sitio detrás de sí mismo. */
 .menu-abierto {
-  padding: 8px var(--margen-pagina) 20px;
+  padding: 8px var(--sangria-pagina) 20px;
   background: var(--marfil);
   border-bottom: 1px solid var(--dorado-claro);
 }
@@ -896,7 +1046,13 @@ th.n { text-align: right; }
 .menu-fila {
   display: flex;
   align-items: center;
-  gap: 28px;
+
+  /* 🔴 18, Y ES EL MISMO QUE SEPARA A «MIS TURNOS» —ver `.barra-derecha`—.
+     Desde que la barra tiene CUATRO enlaces a 768, que los tres de sección
+     estuvieran más juntos entre sí que el cuarto los hacía leerse como un
+     bloque con algo colgando al lado. Con la misma separación para los cuatro,
+     la fila se lee pareja. A 1280 sobra lugar y el gap vuelve a abrirse. */
+  gap: 18px;
 }
 
 /* 🔴 EL MENÚ EN FILA SUBE — 13-sep-2026, lo pidió Juan: «tratamientos,
@@ -951,11 +1107,207 @@ th.n { text-align: right; }
 
 /* La caja de la derecha. En el tablero esto iba como estilo suelto adentro del
    HTML; acá tiene nombre, así que hay UNA sola manera de dibujar la barra. */
+/* LA PUERTA A «MIS TURNOS» EN EL ENCABEZADO.
+
+   ⚠️ NO ES UN BOTÓN Y NO DEBE SERLO: al lado de «Reservar» —que es la acción
+   que el sitio empuja— un segundo botón partiría la atención en dos. Esto es
+   una salida para el que ya reservó, así que pesa como un enlace.
+
+   A 390 el encabezado deja 91 px libres entre el logo y la hamburguesa
+   —medido, no estimado— y por eso el texto va un punto más chico ahí: entra
+   sin empujar el logo ni pelearse con el menú. */
+.barra-turnos {
+  flex: none;
+  white-space: nowrap;
+
+  /* 🔴 LA MISMA LETRA QUE LOS OTROS ENLACES DE LA BARRA —lo pidió Juan el
+     1-oct-2026: «tiene letra distinta en el header de 768 y el de 1280»—.
+
+     Tenía dos problemas de una. Crecía con OTRA escala *(14 px a 768 y 17 a
+     1280, contra 13 y 15 del menú)*, así que la diferencia entre los dos
+     anchos era distinta a la del resto de la barra; y además iba en minúsculas
+     donde todo lo demás va en versalitas, así que a simple vista parecía otra
+     tipografía. **Ahora es una sola regla para los cuatro enlaces.**
+
+     ⚠️ LO QUE LO SIGUE SEPARANDO DE LAS SECCIONES NO ES LA LETRA: es DÓNDE
+     está —último, pegado a «Reservar»— y que las otras tres llevan a lugares
+     de esta misma página. */
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+
+  color: var(--grafito);
+  text-decoration: none;
+  font-size: var(--tipo-rotulo);
+  line-height: var(--alto-rotulo);
+  letter-spacing: var(--letra-rotulo);
+  text-transform: uppercase;
+}
+
+/* A 390 NO ESTÁ EN LA BARRA: vive adentro del sándwich —lo decidió Juan el
+   1-oct-2026—. En un teléfono la barra tiene lugar para el logo y una cosa
+   más, y esa cosa es el menú. */
+.barra-turnos { display: none; }
+
+
+  .barra-turnos { display: flex; }
+
+
+
+
+/* EL BOTÓN DE SALIR DE LA BARRA — puesto el 15-oct-2026, lo pidió Juan: las
+   dos páginas con sesión no tenían por dónde salir.
+
+   Vive en `panel.html` y en `mis-turnos.html`, que son las dos que entran con
+   Google. La landing no lo lleva: ahí no hay sesión que cerrar.
+
+   🔴 ACÁ SÍ ESTÁ EN LOS TRES ANCHOS, al revés que `.barra-turnos`, y el motivo
+   es el de aquella regla leído al derecho: allá se escondía a 390 porque «la
+   barra tiene lugar para el logo y una cosa más, y esa cosa es el menú». En
+   estas dos páginas NO HAY MENÚ —la barra lleva el logo y nada más—, así que
+   el lugar está libre. Y un botón de salir que no aparece en el teléfono es un
+   botón de salir que no existe, justo donde más se comparte la pantalla.
+
+   La letra es la misma de los enlaces de la barra, a propósito: es una acción
+   de la barra, no un botón de acción de la pantalla. Si llevara `.btn` pesaría
+   como «Reservar» y competiría con lo que la pantalla vino a hacer. */
+.barra-salir {
+  flex: none;
+  white-space: nowrap;
+
+  display: flex;
+  align-items: center;
+
+  /* El piso táctil, igual que el resto de lo que se toca en la barra. */
+  min-height: 44px;
+  padding: 0 14px;
+
+  background: transparent;
+  cursor: pointer;
+
+  /* 🔴 EL FILETE ES LO QUE LO HACE LEER COMO BOTÓN —elegido por Juan el
+     15-oct-2026 sobre las otras tres formas—. Primero salió sin borde ni
+     fondo, copiándole la letra a `.barra-turnos`, y él lo cortó: «parece solo
+     texto encima, no parece un botón».
+
+     🔑 Y TENÍA RAZÓN POR UN MOTIVO QUE SE PUEDE NOMBRAR: `.barra-turnos` es un
+     ENLACE —lleva a otro lado— y esto es un CONTROL: cambia el estado de la
+     sesión. Reusar su forma fue clasificar la pieza por DÓNDE está (la barra)
+     en vez de por QUÉ HACE.
+
+     ⚠️ POR QUÉ GRAFITO Y NO DORADO, que era la variante linda: el filete
+     dorado mide 2,89 contra el marfil y un borde que DEFINE un control pide
+     3,0 —es contraste de elemento no textual, WCAG 2.1 SC 1.4.11—. O sea que
+     el filete que tiene que decir «esto es un botón» era justo lo que no se
+     veía. El grafito mide 12,00. *Medido, no estimado.*
+
+     ⚠️ Y POR QUÉ NO EL SÓLIDO GRAFITO, que es la pieza que ya existía
+     (`.btn-2`): en este panel ese cuerpo ya significa «acción de la pantalla»
+     —«Modificar», «Cancelar», «Altas y bajas»—. Salir con ese mismo peso
+     compite desde la barra con lo que la pantalla vino a ofrecer, y salir no
+     es una acción frecuente. El filete dice «soy un control» sin pedir el
+     mismo lugar.
+
+     EL FOCO NO SE ESCRIBE ACÁ: lo da la pieza global `:focus-visible`. */
+  position: relative;
+  border: 0;
+
+  color: var(--grafito);
+  font-family: Jost, sans-serif;
+  font-size: var(--tipo-rotulo);
+  line-height: var(--alto-rotulo);
+  letter-spacing: var(--letra-rotulo);
+  text-transform: uppercase;
+}
+
+/* 🔴 EL FILETE SE DIBUJA MÁS BAJO QUE EL BOTÓN, Y ES A PROPÓSITO —lo levantó
+   Juan el 15-oct-2026: «quedó enorme, le quita jerarquía al logo»—.
+
+   TENÍA RAZÓN Y EL NÚMERO LO DICE: a 390 el logo mide 32 px de alto y el botón
+   medía 44, o sea **1,36 veces el logo**. En una barra, lo que manda es la
+   marca. (A 1280 no pasaba: ahí el logo mide 52 y el botón quedaba en 0,85.)
+
+   🔑 POR QUÉ NO SE BAJA EL BOTÓN Y LISTO: esos 44 px son el PISO TÁCTIL, el
+   tamaño mínimo de algo que se toca con el dedo. Achicarlos es comprar forma
+   con accesibilidad, y acá no hace falta pagar eso: **el botón sigue midiendo
+   44 para el dedo y el filete se dibuja de 32 para el ojo.** Se tocan dos
+   cosas distintas, así que pueden medir distinto.
+
+   Los 6 px de arriba y abajo son lo que descuenta: 44 − 6 − 6 = 32, que es
+   exactamente el alto del logo. El número no se eligió por gusto; iguala.
+
+   ⚠️ Y NO LLEVA FONDO, sólo borde, que es lo que permite que se pinte por
+   encima sin tapar el rótulo. */
+.barra-salir::before {
+  content: '';
+  position: absolute;
+  inset: 6px 0;
+  border: 1px solid var(--grafito);
+  border-radius: var(--radio);
+  pointer-events: none;
+}
+
+/* 🔴 EN EL TELÉFONO VAN APILADOS, EN UNA SOLA COLUMNA —decidido por Juan el
+   15-oct-2026, mirando el pie con los cinco botones—.
+
+   QUÉ LO OBLIGÓ: con cinco botones y dos columnas siempre sobra uno. Caían
+   2 + 2 + 1 y el quinto quedaba solo y pegado a la izquierda, que se lee como
+   un error de maquetado y no como una decisión.
+
+   🔑 Y APILADOS NO SALEN MÁS ALTOS, QUE ES LO CONTRA-INTUITIVO: en una sola
+   columna el botón tiene el ancho del rótulo más largo entero, así que «Cargar
+   un turno» entra en UN renglón en vez de partirse en dos. Cinco botones de un
+   renglón miden menos que tres filas de botones de dos.
+
+   El hueco baja de 12 a 8 por el mismo motivo: en una columna el hueco sólo
+   separa botones entre sí, no filas de una grilla, y 8 alcanza para que no se
+   toquen sin estirar el pie.
+
+   ⚠️ LA COLUMNA ES `max-content` Y NO `1fr` A PROPÓSITO: con `1fr` el botón
+   ocuparía los 335 px del contenedor, o sea de borde a borde, y este archivo
+   tiene escrito que eso no se hace en ningún ancho. Con `max-content` mide lo
+   que mide el rótulo más largo —y los otros cuatro se estiran a esa medida,
+   así que siguen siendo todos iguales—. */
+@media (max-width: 767px) {
+
+  /* El selector repite el peso de la regla de arriba —`.paso` + las dos
+     clases— y no por gusto: con `.acciones-grilla` a secas esta regla pesa
+     menos y el teléfono volvía a mostrar DOS columnas. Medido con el valor
+     computado el 15-oct-2026. */
+  .paso .acciones.acciones-grilla {
+    grid-template-columns: max-content;
+    gap: 8px;
+  }
+}
+
+/* En escritorio el problema no existe —el logo crece a 52 y el botón se queda
+   en 44—, así que el filete vuelve a ocupar el botón entero. */
+
+
+
+
+
+/* LA MISMA SEPARACIÓN QUE ADENTRO DEL MENÚ, para que los cuatro enlaces de la
+   barra se lean como una sola fila y no como tres más uno. */
 .barra-derecha {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 18px;
 }
+
+/* 🔴 EL HUECO DE 1280 SE ESCRIBE ACÁ, PEGADO AL DE ARRIBA, y no en el bloque
+   de 1280 que vive doscientas líneas antes. Estaba allá y NO HACÍA NADA: una
+   regla suelta más abajo del archivo le gana a una de media query más arriba
+   cuando las dos pesan igual.
+
+   Se vio midiendo los huecos entre los cuatro enlaces: 34 · 34 · 18. Los tres
+   de sección se separaban con el número nuevo y «Mis turnos» se quedaba con el
+   viejo, o sea la fila despareja que esto venía a arreglar.
+
+   🔑 Es la TERCERA vez en el día que el orden del archivo decide un valor. La
+   regla que queda: lo que modifica a un bloque se escribe al lado del bloque,
+   no en la sección temática que le correspondería. */
+
 
 /* 🔴 QUÉ SE VE EN CADA ANCHO — es lo único que el tablero no podía tener,
    porque él dibuja un HTML distinto por ancho y el sitio tiene uno solo.
@@ -969,7 +1321,13 @@ th.n { text-align: right; }
 .barra-reservar { display: none; }
 
 
-  .barra-logo img { width: 260px; }
+  /* 🔴 EL LOGO NO CRECE EN ESTE ANCHO: se queda en los 200 del teléfono
+     —1-oct-2026—. Desde que «Mis turnos» entró a la barra, los cinco elementos
+     pedían 725 px donde hay 673. **El margen de la página no se toca** —es el
+     de toda la landing, no el de la barra—, así que el lugar sale del logo y
+     del aire entre enlaces. Medido después: entran con 16 px de sobra.
+     A 1280 el logo sigue creciendo a 320. */
+  .barra-logo img { width: 200px; }
 
   .menu-fila { display: flex; }
 
@@ -1040,187 +1398,331 @@ body { padding: 0; }
    el texto arranca en el margen y los botones lo siguen. */
 .hero-texto .acciones { justify-content: start; }
 
-/* EL HERO SOBRE LA FOTO — la forma que se propone.
+/* EL HERO DE LA PORTADA — la foto y el texto NUNCA se superponen.
 
-   La foto ocupa la pantalla y el texto va ARRIBA de ella, no debajo. Lo que
-   hace que eso se pueda leer no es el color de la letra: es el VELO, un
-   degradado del propio grafito de la marca que baja de transparente arriba a
-   casi opaco abajo. No entra ningún color nuevo al sistema — es el grafito
-   con transparencia.
+   De 768 para arriba van en dos columnas; por debajo, la foto arriba y el
+   texto abajo. En los dos casos el titular se apoya en el marfil del fondo.
 
-   🔴 El velo NO se elige a ojo: se mide sobre la captura, en la franja donde
-   cae el texto, con tools/medir-velo.py. Si el par blanco/fondo real no llega
-   a 4.5, el velo sube. */
-.hero-velo {
+   🔴 ACÁ HABÍA UN VELO Y SE SACÓ EL 28-12-2026, lo pidió Juan mirando los
+   tres anchos juntos. Era un degradado de grafito sobre la foto que hacía
+   legible al texto puesto encima, y existía a 390 y a 768 pero no a 1280 —o
+   sea que la portada se comportaba de dos maneras según la pantalla—. Con la
+   foto de la sesión propia, de FONDO BLANCO, además daba un gris lavado que
+   con la foto de ejemplo, de fondo oscuro, no se notaba.
+
+   🔑 LO QUE QUEDÓ DE AQUELLO, porque es lo único que no muere con el velo:
+   el par de colores se medía, no se elegía a ojo. Hoy el texto va sobre el
+   marfil del fondo, que es el par de 12,00 que el sistema ya usa en todas
+   las secciones, así que no hay nada que medir por pieza.
+
+   ⚠️ El comentario viejo mandaba medir con `tools/medir-velo.py`, un archivo
+   que NO EXISTE en tools/. Queda anotado al borrarlo: un puntero roto no
+   avisa, y el que lo siga va a creer que midió. */
+.hero-portada {
   position: relative;
-  isolation: isolate;
 }
 
-.hero-velo .hero-foto {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  object-fit: cover;
-  object-position: 50% 10%;
-  z-index: -2;
+/* LA FOTO ARRIBA, EN SU PROPIO HUECO. No va de fondo: es un bloque más de la
+   pila, así que el texto de abajo nunca cae encima de la cara.
+
+   🔴 EL HUECO ES CUADRADO Y NO 4:3, y el motivo es la foto que entró el
+   28-12-2026. Es un retrato vertical de 2:3; metido en un hueco de 4:3,
+   `cover` muestra sólo la mitad de su alto y corta la frente. En 1:1 entra
+   el 67 % del alto, que alcanza para el pelo, la cara y el hombro.
+
+   `object-position` al 62 % horizontal corre el encuadre hacia la persona
+   —que en el archivo vive del 26 % al 86 % del ancho— y al 8 % vertical deja
+   un dedo de aire sobre la cabeza en vez de cortarla. */
+.hero-portada .hero-foto {
+  aspect-ratio: 1 / 1;
+
+  /* 🔴 UN TECHO DE ALTO, Y LO ENCONTRÓ LA AUDITORÍA DE ANCHOS INTERMEDIOS —
+     28-12-2026. Sin él, `aspect-ratio: 1/1` crece con el ancho sin límite:
+     medido a 744 px, la foto daba 744 × 744 y se comía la pantalla entera,
+     así que el titular y los botones quedaban DEBAJO del pliegue. El hero
+     dejaba de ser un hero.
+
+     ⚠️ No se detecta mirando 390 y 768: a 390 el hueco mide 390 y a 768 ya
+     manda la forma de dos columnas. La rotura vivía justo en el medio, que
+     es el tramo que no se mira. Por eso la tira de anchos intermedios no es
+     un extra del chequeo: es el chequeo.
+
+     🔴 LA PRIMERA CUENTA SE QUEDÓ CORTA, y la corrigió Juan mirando 699 px:
+     «no está encuadrada la imagen». La cuenta vieja pedía que entrara de la
+     cabeza al MENTÓN (12 % a 45 % del alto del archivo) y daba 0,675 × ancho.
+     Entraba, sí — y se veía mal igual: un retrato cortado en el cuello no es
+     un encuadre, es una cabeza flotando.
+
+     La cuenta buena pide hasta el HOMBRO, que en el archivo está al 57 %. Con
+     aire son 62 %, y como `cover` escala el archivo a 1,5 veces el ancho del
+     hueco, el alto necesario es 0,93 × ancho.
+
+     ⚠️ Y ESA CUENTA CHOCA CON EL PLIEGUE, que es lo que fija el límite real
+     de este régimen: la foto más el texto más la barra tienen que entrar en
+     la ventana. Con un texto de ~250 y una barra de 60, la foto no puede
+     pasar de ~510, y 0,93 × ancho ≤ 510 significa que el apilado deja de
+     servir pasados los 548 px. Por eso el corte del régimen partido bajó a
+     560: no es un gusto, es donde se cruzan las dos restricciones.
+
+     ⚠️ El foco vertical va al 2 % y no al 8 %: con 8 la coronilla quedaba
+     cortada en los anchos grandes del régimen. Medido a 480 y a 599. */
+  max-height: 510px;
+
+  object-position: 62% 2%;
 }
 
-.hero-velo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    to top,
-    rgba(51, 50, 47, 0.88) 0%,
-    rgba(51, 50, 47, 0.80) 48%,
-    rgba(51, 50, 47, 0.44) 68%,
-    rgba(51, 50, 47, 0.10) 86%,
-    rgba(51, 50, 47, 0.00) 100%
-  );
-}
-
-/* El texto se apoya ABAJO. Arriba queda la foto sola, que es lo que hace que
-   la pieza se lea como una foto con texto y no como una foto tapada. */
-.hero-velo .hero-texto {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 660px;
-  padding: 20px var(--margen-pagina) 24px;
-}
-
-.hero-velo h1 { color: var(--blanco); }
-
-/* La bajada baja al nivel «chico» de la escala —el que el sistema ya usa para
-   texto que se lee pero manda menos—. No se inventa ningún tamaño: se elige
-   otro peldaño de la escala, y con eso el bloque de texto ocupa menos y la
-   foto recupera cara. */
-.hero-velo .bajada {
-  margin-top: 12px;
-  font-size: var(--tipo-chico);
-  line-height: var(--alto-chico);
-  color: var(--blanco);
-  opacity: 0.92;
+/* El texto va DEBAJO de la foto y hereda el marfil de la página. No hace
+   falta ni `min-height` ni `justify-content`: la pila los ordena sola. */
+.hero-portada .hero-texto {
+  padding: 24px var(--margen-pagina) 28px;
 }
 
 /* La raya dorada arriba del titular: es la misma que separa los bloques en
    todo el sistema, y acá hace de arranque del texto. */
-.hero-velo .filo {
+.hero-portada .filo {
   width: 56px;
   height: 2px;
   background: var(--dorado);
   margin-bottom: 14px;
 }
 
-.hero-velo .acciones { justify-content: start; margin-top: 20px; }
+/* 🔴 LOS BOTONES VAN EN FILA TAMBIÉN EN EL TELÉFONO — lo pidió Juan el
+   28-12-2026: «que respete lo que hacés en los otros tamaños».
 
+   ⚠️ Y ESTO CONTRADICE UN NÚMERO QUE ESTABA ESCRITO EN LA PIEZA 3, con razón
+   en su momento: ahí dice que en el hero los rótulos son largos y «a 390 no
+   entran de a dos». Era cierto cuando el primer botón decía «Reservar
+   TURNO». El rótulo se acortó después y nadie volvió a medir.
 
-/* El secundario sobre la foto no puede ser grafito macizo: se hunde en el
-   velo. Se invierte —filo y letra blancos, relleno transparente—, que es el
-   mismo gesto que el sistema ya usa para el foco del secundario. */
-.hero-velo .btn-2 {
-  background: transparent;
-  color: var(--blanco);
-  box-shadow: none;
-  border: 2px solid var(--blanco);
+   La medición nueva, a 390: «Reservar» 118 + «Ver tratamientos» 188 + 12 de
+   hueco = 318, contra 335 de ancho disponible. Entran con 17 px de sobra.
+
+   ⚠️ EL LÍMITE, y por eso el `wrap`: a 360 px —que es un Android corriente—
+   el disponible baja a 320 y los 318 entran por DOS píxeles. Eso no es
+   margen, es suerte. `flex` con `wrap` los pone en fila cuando entran y los
+   vuelve a apilar cuando no, sin que haya que adivinar el ancho de corte. */
+.hero-portada .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: start;
+  margin-top: 20px;
 }
-/* 🔴 ACÁ HUBO UN ARREGLO QUE NO ARREGLÓ NADA — DOS VECES, y las dos por lo
-   mismo. Queda escrito entero porque el modo de falla es el peor que hay: no
-   da error, no se ve, y se reporta hecho.
+/* 🔴 DE 768 PARA ARRIBA EL HERO SE PARTE: TEXTO A LA IZQUIERDA, FOTO A LA
+   DERECHA. Nunca encimados.
 
-   INTENTO 1. Se escribió la regla con `.hero-foto`, UNA clase. En la página
-   la foto la gobierna `.hero-velo .hero-foto`, que son DOS. Perdió.
-   🔑 Y UNA `@media` NO SUMA PRIORIDAD: parece más específica porque está más
-   adentro, y no lo es.
-
-   INTENTO 2. Se corrigió el selector a dos clases… y siguió sin aplicar,
-   porque con la MISMA prioridad gana la que va ÚLTIMA en el archivo — y el
-   bloque vivía en `CSS_HERO`, que se pega ANTES que `CSS_HERO_VELO`. Por eso
-   ahora está acá abajo, pegado a la regla que pisa.
-
-   Las dos veces se confirmó midiendo el valor COMPUTADO en el navegador, no
-   mirando la captura. Lo levantó Juan las dos veces: «el texto del hero sigue
-   tapando la cara».
-
-   ⚠️ La lección operativa, y va en serio: un cambio de CSS no se da por hecho
-   porque la captura parezca distinta. Se pide el valor computado. */
-/* 🔴 EN ESCRITORIO EL HERO SE PARTE: TEXTO A LA IZQUIERDA, FOTO A LA DERECHA.
-
-   POR QUÉ SE LLEGÓ ACÁ, y es el tercer intento sobre el mismo problema. Los
-   dos anteriores movieron el RECORTE de la foto para que el texto no cayera
-   sobre la cara, y los dos fallaron por la misma razón de fondo: a 1280 la
-   foto llena los 1280 px de ancho y el texto ocupa la mitad izquierda, así
-   que la cara —que está en el centro— queda debajo del texto SIEMPRE. Subir
-   el recorte mueve la foto hacia arriba, no la cara hacia el costado. No
-   había `object-position` que lo arreglara: el problema era el layout.
+   POR QUÉ ESTA FORMA, y es el cuarto intento sobre el mismo problema. Los
+   tres anteriores movieron el RECORTE de la foto para que el texto no cayera
+   sobre la cara, y fallaron por la misma razón de fondo: con la foto de fondo
+   a todo el ancho, la cara —que está en el centro— queda debajo del texto
+   SIEMPRE. Subir el recorte mueve la foto hacia arriba, no la cara hacia el
+   costado. No había `object-position` que lo arreglara: el problema era el
+   layout.
 
    🔑 Y ESTABA PREVISTO DESDE LA PIEZA 10, que lo dejó escrito en su brief de
    fotos: «de tablet para arriba la foto ocupa media pantalla y se estira al
-   alto del texto». Esto no inventa una forma nueva: construye la que ya se
-   había decidido y nunca se había implementado.
+   alto del texto».
 
-   LO QUE CAE SOLO AL PARTIRLO: el velo. Existía para que la letra blanca se
-   leyera sobre la foto; con el texto sobre marfil no hay nada que velar, y el
-   par grafito/marfil mide 12,00 contra los 7,7 que daba el velo. Los botones
-   vuelven a su forma normal del sistema por el mismo motivo. */
-/* 🔴 EL HERO A 768 — 13-sep-2026. Hasta hoy acá se pintaba el hero de móvil
-   con la pantalla el doble de ancha, y eso movía el texto justo ENCIMA de la
-   cara: a 390 la foto es vertical y la cara queda arriba del texto; a 768 la
-   caja se volvió apaisada, la cara bajó al centro y el texto la pisó.
+   🔴 EL CORTE BAJA DE 1280 A 600 — 28-12-2026. Esta forma vivía sólo en
+   escritorio, y en el tramo 768–1279 seguía la del velo. Juan miró los tres
+   anchos juntos: «en 768 está mal encuadrada, las letras tapan parte de la
+   cara», «es inconsistente». El argumento de la forma nunca dependió de tener
+   1280 de ancho: dependía de que hubiera ancho para DOS COLUMNAS.
 
-   Lo cazó Juan mirando la página, y eligió arreglar la forma que ya está
-   aprobada en vez de estrenar otra. Son TRES NÚMEROS, ninguna forma nueva:
+   ⚠️ POR QUÉ 560, y el número lo fija el régimen de ABAJO, no el de arriba.
+   En la forma apilada la foto va a todo el ancho, así que su hueco se vuelve
+   más apaisado a medida que la pantalla crece y `cover` amplía. Para que el
+   retrato llegue hasta el hombro hace falta un alto de 0,93 × ancho, y para
+   que el texto no caiga debajo del pliegue la foto no puede pasar de ~510:
+   las dos juntas dicen que el apilado deja de servir pasados los 548 px.
 
-   1. EL TEXTO DEJA DE CRUZAR LA FOTO ENTERA. Sin techo medía los 688 de la
-      columna; con 520 la foto respira a la derecha y la línea no se estira.
-   2. 🔴 EL ALTO NO SE TOCA: 660, el mismo que a 390. Se probó subirlo a 820
-      para alejar el texto de la cara y FUE PEOR — con la barra encima, la
-      sección dejaba de entrar en la ventana de una notebook y había que
-      scrollear para ver el hero completo. Lo cazó Juan de una: «la sección
-      entera no queda en el cuadro». Un hero que no entra en la pantalla deja
-      de ser un hero.
-      Lo que aleja el texto de la cara es el ENCUADRE, que no cuesta alto.
-   3. LOS BOTONES VAN EN FILA. Apilados dejaban tres cuartos del ancho
-      vacíos; `.acciones` los apila a propósito en el teléfono, donde no
-      entran de a dos. Acá entran. */
+   🔴 Y HAY UN PRECIO ESCRITO, porque no es gratis: a 560 la columna del
+   texto mide 280 px útiles y los dos botones en fila piden 318 —medidos—,
+   así que entre 560 y ~640 los botones se APILAN. Es honesto: no entran. Lo
+   que lo resuelve de verdad es que los controles escalen con el ancho, que
+   es una decisión de sistema y no de esta pieza.
 
-  /* EL TITULAR VA EN DOS RENGLONES Y A TODO EL CUADRO — lo pidió Juan el
-     13-sep-2026. El techo de 520 lo partía en cuatro y lo empujaba contra la
-     cara; con el ancho entero y `balance` los dos renglones quedan parejos y
-     el bloque de texto mide la mitad de alto. */
-  .hero-velo .hero-texto {
+   Lo que cambia por ancho son tres números, no la forma. */
+
+  .hero-portada {
+    display: grid;
+
+    /* 🔴 LA COLUMNA DE LA FOTO ES MÁS ANGOSTA QUE LA DEL TEXTO, y el motivo
+       es la foto, no el texto. La del hero es VERTICAL —2:3—. Metida en un
+       hueco apaisado, `cover` la escala por el ancho y recorta el resto:
+       medido, con las columnas al 50 % se veía sólo el 60 % del alto de la
+       foto, así que la persona salía cortada. Lo levantó Juan.
+
+       Cuanto más angosto el hueco, más parecido a la proporción de la foto y
+       menos recorte. 57/43 es lo más lejos que se puede ir sin que el titular
+       empiece a partirse feo. */
+    grid-template-columns: 1.33fr 1fr;
+    position: relative;
+
+    /* 🔴 UN PISO DE ALTO, Y SE MIDIÓ ANTES DE ELEGIRLO — 28-12-2026.
+       Sin él, a 768 el hero quedaba en 390 px: la foto caía en un hueco de
+       330 × 390 —casi apaisado— y `cover` le comía más de un tercio del alto,
+       cortando a la persona en el pecho. Con 520, el hueco mide 330 × 520 y
+       da 0,63, que es casi la proporción del archivo (0,667): el recorte baja
+       a casi nada.
+
+       ⚠️ 520 Y NO MÁS, y el número tiene historia: el 13-sep-2026 se probó
+       subir el alto del hero a 820 en este mismo tramo y FUE PEOR — con la
+       barra encima, la sección dejaba de entrar en la ventana y había que
+       scrollear para ver el hero completo. Lo cazó Juan: «la sección entera
+       no queda en el cuadro». 520 más la barra da 580, y entra en una tablet
+       de 790 de alto con lugar de sobra. */
+    min-height: 520px;
+
+    /* 🔴 `1fr` PELADO NO ALCANZA, y el porqué es de manual: `1fr` es en
+       realidad `minmax(auto, 1fr)`, y ese `auto` significa «nunca menos que
+       el tamaño intrínseco de lo que hay adentro». Con la foto adentro eso
+       eran 960 px, así que la fila se plantaba en 960 y el alto del hero no
+       tenía nada que hacer — medido: 616 px computados contra una fila de
+       960. El `0` del minmax le saca ese piso. */
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  /* 🔴 LA FOTO ES LA SEGUNDA CELDA DE LA GRILLA, no un fondo absoluto.
+
+     Hubo una versión con `position: absolute`, y el motivo era real: con la
+     foto en el flujo, la fila crecía hasta el alto NATURAL de la imagen —el
+     ancho de su columna por su proporción— e inflaba el hero entero. Medido:
+     daba 960 px con ventanas de 673, 773 y 863.
+
+     🔴 PERO ABSOLUTE TRAE SU PROPIO BUG, Y SE REINTRODUJO HOY ANTES DE
+     CAZARLO: `height: 100%` NO se aplica cuando el padre sólo tiene
+     `min-height` y no `height`, así que debajo de 1280 —donde el alto del
+     hero es un piso, no un valor fijo— la foto se quedaba corta y aparecía
+     una franja de marfil de ~40 px bajo ella. Se vio en la tira de anchos, a
+     600 y a 744.
+
+     Como celda de grilla el problema no existe: `grid-template-rows:
+     minmax(0, 1fr)` ya le sacó a la foto el poder de estirar la fila, y
+     dentro de una celda `height: 100%` sí tiene contra qué resolverse. Una
+     sola técnica en vez de dos que se pisan. */
+  .hero-portada .hero-foto {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+
+    /* ⚠️ LOS DOS TECHOS DE LA FORMA APILADA SE ANULAN ACÁ, y el segundo es el
+       que faltaba: `aspect-ratio` fijaba el hueco en cuadrado y `max-height`
+       lo cortaba en 480, así que la foto no llegaba al borde de abajo del
+       hero. Una `@media` no pisa nada por estar más adentro: hay que escribir
+       el valor que la deshace. */
+    aspect-ratio: auto;
+    max-height: none;
+
+    object-fit: cover;
+
+    /* El encuadre de la columna: 50 % horizontal porque el archivo ya trae a
+       la persona colocada, y 22 % vertical para dejar aire sobre la cabeza
+       sin perder el hombro abajo. */
+    object-position: 50% 22%;
+  }
+
+  .hero-portada .hero-texto {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    /* 🔴 EL PADDING NO ES SIMÉTRICO, y es a propósito — 14-sep-2026.
+       El de la IZQUIERDA es el margen de la página: tiene que valer lo mismo
+       que el de las secciones o el hero rompe el borde unificado. El de la
+       DERECHA no es un margen de página: es el aire contra la foto, y por eso
+       vale 40, el mismo hueco que separa las dos columnas de «Nosotros». */
+    padding: 48px 40px 48px var(--margen-pagina);
+
+    /* 🔴 SIN TECHO DE ANCHO: acá el ancho lo da la COLUMNA del grid. Un
+       `max-width` encima le robaría espacio al titular y lo partiría en más
+       líneas de las necesarias. */
     max-width: none;
   }
 
-  /* 36 y no 42: es el tamaño MÁS GRANDE que deja el titular en dos renglones
-     a todo el ancho del cuadro. Medido: a 42 son tres líneas; a 37 todavía
-     son tres; a 36 son dos, de 688 y 582 px.
+  /* 🔴 EL TITULAR CRECE A 42 EN TODO EL RÉGIMEN PARTIDO — lo pidió Juan el
+     28-12-2026: «la letra podría agrandarse algo, no al tamaño de 1280 pero
+     sí algo más, porque queda muy pequeña en relación a la foto».
 
-     ⚠️ El rag de 106 px NO se arregla con el tamaño: con «Santa Fe» atado por
-     su espacio duro, el único corte posible es el de la coma. Achicar más la
-     letra baja los dos números a la vez y el desnivel queda igual. */
-  .hero-velo h1 {
-    font-size: 36px;
+     42 Y UN SOLO NÚMERO PARA LOS 580 PX DEL TRAMO, en vez de uno por ancho.
+     El techo medido no es el mismo en los dos extremos —a 700 el titular
+     aguanta hasta 44 sin desbordar y a 768 hasta 46— pero son números tan
+     parecidos que escribir los dos sería mantener dos reglas para ahorrar
+     dos píxeles. 42 entra con aire en todo el tramo: verificado a 700, 767,
+     768, 1100, 1200 y 1279.
+
+     🔑 Y UN DATO QUE CORRIGIÓ LA INTUICIÓN: subir de 36 a 42 NO agregó un
+     solo renglón. `text-wrap: balance` ya estaba repartiendo el texto, así
+     que los 36 px viejos no compraban nada a cambio de la letra chica que
+     Juan vio. */
+  .hero-portada h1 {
+    font-size: 42px;
   }
 
-  /* EL ENCUADRE SE CORRE A LA DERECHA. A 768 la caja es más apaisada que la
-     foto, así que `cover` recorta a los LADOS y no arriba: mover el foco en
-     horizontal es lo único que cambia qué queda a la vista. Con el foco al
-     68 % la persona se acomoda hacia la derecha y la esquina de abajo a la
-     izquierda —que es donde se apoya el texto— queda sobre fondo. */
-  .hero-velo .hero-foto {
-    object-position: 68% 10%;
-  }
-
-  .hero-velo .acciones {
-    grid-template-columns: max-content max-content;
+  .hero-portada .acciones {
+    margin-top: 24px;
   }
 
 
+/* 🔴 ENTRE 560 Y 679 LOS BOTONES VAN APILADOS, Y ES UNA DECISIÓN FORZADA, no
+   un descuido. Queda escrita entera porque desde afuera parece el mismo bug
+   que Juan ya marcó dos veces.
+
+   EL CONFLICTO, con los tres números medidos:
+   1. El régimen apilado deja de encuadrar bien pasados los ~548 px —la foto
+      va a todo el ancho y `cover` la amplía—, así que el partido tiene que
+      arrancar ahí.
+   2. En el partido, los dos botones en fila piden 313 px, y la columna del
+      texto no llega a eso hasta los 680: medido ancho por ancho, a 660 da 308
+      y a 680 da 320.
+   3. Los botones no pueden achicarse para que entren: 19 px es PISO DE
+      CONTRASTE —blanco sobre el dorado mide 3,09, el mínimo del texto
+      grande—, así que ya están en su valor más chico posible.
+
+   Las tres juntas dejan un tramo de 120 px donde algo tiene que ceder. Cede
+   la fila de botones, que es la forma que el teléfono ya usa, y no el
+   encuadre de la foto, que es lo que Juan marcó como inaceptable.
+
+   ⚠️ Y SE APILAN A ANCHO COMPLETO, no a su ancho natural: dejados al `wrap`
+   quedaban de dos anchos distintos, uno debajo del otro, y eso se lee como
+   un error de maqueta. Igualados se lee como la forma que es.
+
+   ⚠️ EL 679 ESTÁ ATADO AL TAMAÑO DEL BOTÓN: si alguna vez el botón crece, los
+   313 px suben y este corte tiene que volver a medirse. No es un número
+   redondo elegido a ojo. */
+@media (min-width: 560px) and (max-width: 679px) {
+  .hero-portada .acciones {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* 🔴 EN ESCRITORIO EL HERO MIDE LA PANTALLA — lo pidió Juan el 13-sep-2026:
+   «independientemente de la pantalla usada siempre tenga el tamaño de la
+   pantalla, ni más ni menos».
+
+   ⚠️ POR QUÉ `height` Y NO `min-height`: `min-height` es un PISO, así que el
+   hero podía crecer por encima de él si el contenido pedía más, y eso es
+   exactamente lo que pasaba en una ventana de 800 — el mínimo daba 703 y el
+   texto pedía 745, así que el hero se iba a 845 y LA FOTO NO LO ACOMPAÑABA:
+   quedaba una franja de marfil de ~40 px debajo de ella.
+
+   Los 97 px que se restan son el alto REAL de la barra en escritorio y están
+   medidos, no estimados: logo 52 + aire 22 arriba + 22 abajo + 1 del filo
+   dorado. Si el aire de la barra cambia, este número cambia.
+
+   ⚠️ Y EL LÍMITE MEDIDO: con los botones en fila el contenido del hero pide
+   unos 420 px. Por debajo de una ventana de ~520 el texto se sale del hero.
+   No hay pantalla de escritorio así de baja, pero si alguna vez se agrega una
+   línea al titular, este número baja.
+
+   🔴 ESTO VIVE EN 1280 Y NO EN 768 A PROPÓSITO. Una tablet en vertical mide
+   768 de ancho por más de 1000 de alto: atar el hero a la pantalla entera ahí
+   lo estiraría hasta dejar el titular flotando en el medio de un cuadro
+   vacío. De 768 a 1279 el alto lo decide el contenido. */
 
 
 
@@ -1234,24 +1736,38 @@ body { padding: 0; }
   margin: 0;
 }
 
-/* 🔴 EN ESCRITORIO EL RECORTE SUBE — 13-sep-2026, lo levantó Juan: «el texto
-   del hero tapa la foto». Medido mirando: a 1280 el titular caía sobre la
-   boca y el mentón, y los botones sobre el cuello.
+/* 🔴 EL ENCUADRE SE DECIDE POR ANCHO Y ESTÁ MEDIDO — 28-dic-2026.
 
-   NN/g lo llama COPY SPACE: la zona menos cargada de una foto, la única donde
-   se puede escribir sin tapar lo que importa. Y avisa justo nuestro caso — el
-   texto sobre una imagen casi siempre necesita ubicarse distinto en pantalla
-   grande que en chica, porque al cambiar el recorte lo que estaba despejado
-   deja de estarlo. A 390 el hueco es 4:3 sobre 390 px y la cara entra entera;
-   a 1280 el mismo 4:3 sobre 1280 px recorta muchísimo más alto.
+   El CSS de verdad lo lee este archivo de css/styles.css, así que acá no se
+   repite: queda sólo el porqué. Apilada, la foto es CUADRADA con techo de
+   510 px y mira al 62 % / 2 %; partida —de 560 para arriba— ocupa la columna
+   derecha entera y mira al 50 % / 22 %.
 
-   Se mueve el ENCUADRE y no el texto: el titular, el velo y el contraste ya
-   medido (7,7) quedan intactos.
+   Son dos encuadres y no uno porque el mismo archivo se recorta distinto en
+   cada régimen: NN/g lo llama COPY SPACE, la zona despejada donde se puede
+   escribir sin tapar lo que importa, y avisa justo este caso — al cambiar el
+   recorte, lo que estaba despejado deja de estarlo.
 
-   ⚠️ ESTO NO REEMPLAZA AL BRIEF DE FOTOS QUE ESCRIBIÓ ESTA MISMA PIEZA: la
-   foto definitiva se pide VERTICAL, con la cara en el TERCIO DE ARRIBA y aire
-   abajo para que el velo tenga dónde caer. Acá se acomoda la foto de EJEMPLO,
-   que es un primer plano apaisado y no cumple ese brief. */
+   ⚠️ LO QUE SE CAYÓ CON EL VELO: hasta hoy acá decía que la foto se pide
+   VERTICAL con la cara en el tercio de arriba y aire abajo «para que el velo
+   tenga dónde caer». El velo se eliminó del sitio y la foto que entró es un
+   recorte 2:3 de una toma APAISADA. El brief queda sin ese requisito. */
+
+/* 🔴 EN EL TABLERO EL HERO NO MIDE `100vh`, Y ES PARA QUE NO MIENTA.
+
+   En el sitio, de 1280 para arriba el hero mide `calc(100vh - 97px)`: la
+   pantalla entera menos la barra. Un tablero NO es una pantalla —arriba
+   lleva su prosa— así que ese `100vh` se mide contra el alto de la ventana
+   con la que se abra el tablero, que no tiene nada que ver con el alto que
+   el hero va a tener en el sitio. Abierto en una ventana alta, la foto sale
+   ampliadísima y la proporción que se aprueba acá no es la que se publica.
+
+   Se clava en 703, que es lo que da la cuenta del sitio en un portátil de
+   1280 × 800: 800 menos los 97 de la barra. ⚠️ Si cambia el aire de la barra,
+   este número cambia con él. */
+.hero.hero-portada {
+  height: 703px;
+}
 
 .hero-hueco {
   width: 100%;
@@ -1265,7 +1781,6 @@ body { padding: 0; }
   text-align: center;
   padding: 0 24px;
 }
-
 
 
 </style>
@@ -1297,8 +1812,8 @@ a 1:1, con su encabezado</p>
     </div>
   </div>
 
-  <div class="hero hero-velo">
-    <img class="hero-foto" alt="" src="../../fotos/hero-ejemplo.jpg">
+  <div class="hero hero-portada">
+    <img class="hero-foto" alt="" src="../../fotos/hero.jpg">
     <div class="hero-texto">
       <div class="filo"></div>
       <h1>Odontología y estética dental en Santa&nbsp;Fe, con la calma que tu sonrisa merece.</h1>
@@ -1312,32 +1827,27 @@ a 1:1, con su encabezado</p>
 <div class="prosa">
 <section>
   <p class="rotulo">Lo que esta pieza entrega además del dibujo</p>
-  <h2>El primer dato del brief de fotos</h2>
-  <p>🔴 <b>La forma elegida DICTA la foto, y eso es el entregable.</b> Con el
-  texto encima, el velo tapa el tercio de abajo: <b>si la cara está centrada,
-  la sonrisa queda debajo del velo</b> — que es exactamente lo que pasa con la
-  foto de ejemplo, que es un primer plano apaisado del brief. <b>La foto del
-  hero se pide VERTICAL, 2:3 o más alta, con la cara en el TERCIO DE
-  ARRIBA</b> y aire abajo para que el velo tenga dónde caer.</p>
+  <h2>Dos encuadres de un mismo archivo</h2>
+  <p>🔴 <b>El hero cambia de FORMA a los 560 px, y con ella cambia el
+  encuadre.</b> Abajo de ese ancho la foto va arriba y el texto debajo; de ahí
+  para arriba son dos columnas, foto a la derecha. <b>Es el mismo archivo
+  recortado distinto</b>, así que la foto tiene que tener aire suficiente para
+  sobrevivir a los dos recortes.</p>
   <ul class="reglas">
-    <li><b>En el hero apilado, proporción 4:3 apaisada en el teléfono</b> — a 768 px son
-    768 × 576. De tablet para arriba la foto ocupa media pantalla
-    y se estira al alto del texto, así que <b>hay que entregarla vertical y
-    recortarla desde el centro</b>: una foto apaisada no sobrevive a esa
-    columna.</li>
-    <li><b>El motivo va en el centro y un poco abajo</b> —la sonrisa—, porque
-    el recorte se hace desde ahí. Es lo que dice
-    <code>object-position: 50% 52%</code>.</li>
-    <li><b>Margen de sobra alrededor de la cara.</b> El mismo archivo se
-    recorta 4:3 en el teléfono y casi vertical en escritorio: lo que quede
-    justo en uno se corta en el otro.</li>
+    <li><b>Apilada es CUADRADA, con techo de 510 px</b> — a 768 px son
+    768 × 510. El techo no es decoración: sin él, a 744 px la foto
+    medía 744 × 744 y empujaba el titular y los botones abajo del pliegue.</li>
+    <li><b>Partida ocupa la columna derecha entera</b>, estirada al alto del
+    bloque. El corte está en <b>560</b> y no es redondo: pasados los ~548 px la
+    foto apilada va a todo el ancho y <code>cover</code> la amplía de más.</li>
+    <li><b>Cada régimen mira a un punto distinto</b> —
+    <code>62% 2%</code> apilada y <code>50% 22%</code> partida—, porque lo que
+    queda despejado en un recorte deja de estarlo en el otro.</li>
   </ul>
-  <p class="dato" style="margin-top: 14px">⚠️ <b>La foto de arriba es de
-  ejemplo.</b> Vive en <code>brand/fotos/</code>, con su autor y su licencia
-  escritos al lado. <b>No es la foto del sitio</b>, y hay un motivo que no es
-  de gusto: la persona es identificable, y la licencia de la foto no es el
-  permiso de esa persona. <b>Para publicidad sanitaria hace falta autorización
-  de imagen.</b></p>
+  <p class="dato" style="margin-top: 14px">🏁 <b>La foto de arriba es la del
+  sitio</b>, de la sesión que encargó Cecilia. Vive en
+  <code>brand/fotos/hero.jpg</code>, con su procedencia al lado, y entró el
+  28-dic-2026 reemplazando a la de banco que ocupaba este lugar.</p>
 </section>
 
 <section>
@@ -1351,12 +1861,15 @@ a 1:1, con su encabezado</p>
     posicionamiento y no se copia.</li>
     <li><b>Dos acciones y no más:</b> <b>Reservar</b>, que es la conversión, y
     <b>Ver tratamientos</b>. Miden lo mismo porque las iguala la pieza 3.</li>
-    <li><b>El velo es el grafito de la marca con transparencia</b>, no un
-    color nuevo, y <b>no se elige a ojo: se mide sobre la captura con el
-    texto apagado</b>. Hoy da <b>6,29</b> contra un piso de 4,5.</li>
-    <li><b>El secundario sobre la foto va invertido</b> —filo y letra
-    blancos, sin relleno—: el grafito macizo se hunde en el velo. Es el mismo
-    gesto que el sistema ya usa para el foco del secundario.</li>
+    <li>🔴 <b>NO hay velo sobre la foto, y se sacó el 28-dic-2026.</b> Existía
+    para que el texto blanco se leyera encima de una foto de banco; con el
+    texto al lado de la foto y no encima, <b>el velo dejó de tener trabajo</b>.
+    Lo que lo condenó fue otra cosa: <b>estaba aplicado en dos de los tres
+    anchos</b>, y una diferencia así no se lee como una decisión, se lee como
+    un error.</li>
+    <li><b>Los dos botones son los del sistema, sin variante</b>. El secundario
+    iba invertido —filo y letra blancos— sólo porque el grafito macizo se
+    hundía en el velo. Sin velo, vuelve a ser el de siempre.</li>
     <li>⬜ <b>Falta el patrón de ondas del brief</b>, que hoy sólo existe
     dibujado adentro del PDF. Se vectoriza en la fase ⑩.</li>
   </ul>

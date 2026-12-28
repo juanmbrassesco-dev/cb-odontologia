@@ -41,11 +41,16 @@ panorámico en un teléfono es una tira de 127 px de alto. El HTML sirve uno u
 otro con `<picture>` + `<source media>`; el porqué completo está en el comentario
 de `mis-turnos.html`.
 
-🔑 **La regla que dejó, y vale para cualquier foto futura de este sitio: si una
-foto no se puede recortar, su ALTO no es libre —lo fija el ancho—, así que un
-tope de alto sólo se cumple recortando.** Se achica el ancho, o se recorta el
-archivo a una proporción que entre. *Se llegó después de tres intentos que
-ponían el tope en el lugar equivocado.*
+🔑 **Lo que dejó este caso, y NO se escribe como regla general a propósito:**
+acá el tope estaba puesto en el ALTO, y sobre una foto que no se puede recortar
+el alto no es libre —lo fija el ancho por la proporción—, así que ese tope sólo
+se podía cumplir recortando. **Lo que se achicó fue el ancho.**
+
+⚠️ **Pero cuál es la salida depende del caso concreto, y eso lo decidió Juan el
+28-dic-2026:** acá funcionó porque la sala es ancha y el techo y el piso no
+decían nada. **Con otra foto —una vertical, una con el motivo arriba— la
+respuesta puede ser otra, y es una decisión artística y de diseño antes que
+geométrica.** Se mira foto por foto; esto es el precedente, no la norma.
 
 ### Lo que TODAVÍA no está cerrado con las propias
 

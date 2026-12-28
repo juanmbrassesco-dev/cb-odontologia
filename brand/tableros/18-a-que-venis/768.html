@@ -286,6 +286,33 @@
      `auto` directo, porque ahí `auto` ya vale cero en los anchos chicos. */
   --margen-seccion: var(--margen-pagina);
 
+  /* CÓMO SE SANGRA UNA PIEZA QUE CRUZA DE LADO A LADO — el token que ALINEA.
+
+     Lo usan el encabezado, el menú abierto, el hero y «Nosotros»: las piezas
+     que van A SANGRE y por eso no se pueden centrar con `auto` como las
+     secciones (centrar una caja que ya mide toda la pantalla no mueve nada).
+
+     🔴 EL PROBLEMA QUE ARREGLA, medido el 28-dic-2026 y lo levantó Juan:
+     `--margen-pagina` vale 90 FIJO y `--margen-seccion` vale `auto`, que
+     centra contra `--ancho-pagina`. Los dos dan 90 con una pantalla de
+     EXACTAMENTE 1280 y sin barra de desplazamiento; en cualquier otra se
+     separan, y la diferencia CRECE con el ancho:
+
+         viewport 1280 → secciones  83 · barra y hero 90 → 7 px
+         viewport 1366 → secciones 126 · barra y hero 90 → 36 px
+         viewport 1400 → secciones 143 · barra y hero 90 → 53 px
+
+     O sea los dos bordes izquierdos que el comentario de `--margen-pagina`
+     daba por resueltos al mover el 64 a 90. Mover el número no alcanzaba:
+     el número era fijo y el otro lado se movía.
+
+     🔑 POR QUÉ ESTA FÓRMULA Y NO `100vw`: `100vw` INCLUYE la barra de
+     desplazamiento y `auto` no, así que con `vw` la cuenta vuelve a errar
+     por media barra —los 7 px de la primera fila de arriba son exactamente
+     eso—. El `50%` se mide contra el elemento, y estas piezas miden lo mismo
+     que el área que se reparte. Una sola fórmula, un solo borde. */
+  --sangria-pagina: var(--margen-pagina);
+
   /* EL AIRE DE LA BARRA DEL ENCABEZADO — arriba y abajo del logo.
 
      Sube a token el 13-sep-2026 porque el número tenía que dejar de ser uno
@@ -721,6 +748,129 @@ th.n { text-align: right; }
   grid-template-columns: max-content max-content;
 }
 
+/* 🔴 LOS PIES DE BOTONES DEL PANEL VAN EN FILA Y TODOS DEL MISMO ANCHO
+   —decidido por Juan el 15-oct-2026, mirando la agenda del día: «en vertical
+   se hace larguísimo»—.
+
+   EL CASO QUE LO PIDIÓ: de los catorce pies del panel, trece tienen uno o dos
+   botones y UNO tiene cuatro —«Cargar un turno», «Altas y bajas», «Mis
+   ausencias», «Mi agenda»—. Apilados, el pie medía más que la lista que se
+   vino a leer.
+
+   🔴 POR QUÉ NO SE TOCA `.acciones` NI ALCANZA `.acciones-fila`: `.acciones`
+   apila a propósito y eso es decisión del HERO —está escrito arriba, con su
+   porqué: ahí los rótulos son largos y a 390 no entran de a dos—. Y
+   `.acciones-fila` fija DOS columnas exactas: sirve para una pareja, no para
+   cuatro. Esta regla vale sólo para el panel, que es la única página con pies
+   de más de dos botones.
+
+   POR QUÉ `1fr` Y NO `max-content`: `max-content` le da a cada columna el
+   ancho de SU texto, así que «Mi agenda» saldría más angosto que «Cargar un
+   turno». Con `1fr` las columnas se reparten el ancho en partes iguales, y el
+   número no lo elige nadie: los botones quedan iguales porque la grilla los
+   iguala.
+
+   🔴 POR QUÉ ES UNA CLASE QUE SE PIDE, Y NO `body.panel .acciones`: así se
+   escribió primero y se midió el 15-oct-2026 — alcanzaba los CATORCE pies del
+   panel, y los cinco que tienen UN botón solo quedaban de 335 px a 390 y de
+   860 px a 1280, o sea de borde a borde. Eso rompe el FORMATO ÚNICO que este
+   archivo declara más arriba («del ancho de su texto, centrado en su caja,
+   nunca de borde a borde, en ningún ancho»). Un pie de uno o dos botones ya
+   tenía su forma decidida; el que no la tenía es el de cuatro.
+
+   Y `auto-fit` es lo que hace que una sola regla sirva en los tres anchos:
+   entran las columnas que quepan, así que en escritorio salen todas en fila y
+   en el teléfono se parten de a dos. Sin media query, porque acá el ancho que
+   manda es el del CONTENEDOR, no el de la pantalla.
+
+   ⛔ PROBADO Y DESCARTADO EL 15-oct-2026, con su medición, para que nadie lo
+   vuelva a intentar: columnas de ANCHO FIJO (`repeat( auto-fit, 162px )`) más
+   `justify-content: center`, que era la forma de centrar la última fila cuando
+   queda incompleta. **No entra a 390 por UN PÍXEL**: el contenedor mide 335 y
+   dos columnas de 162 con su hueco de 12 piden 336, así que `auto-fit` baja a
+   UNA columna y el pie vuelve a apilarse entero. `1fr` no tiene ese problema
+   justamente porque se adapta en vez de pedir una medida. */
+.paso .acciones.acciones-grilla {
+  grid-template-columns: repeat( auto-fit, minmax( 150px, 1fr ) );
+
+  /* 🔴 LAS FILAS TAMBIÉN SE IGUALAN, Y ESTO NO ES ADORNO: medido el
+     15-oct-2026, sin esta línea los cuatro botones NO quedaban iguales a 390.
+     «Cargar un turno» y «Altas y bajas» parten el texto en dos renglones y
+     medían 70 px de alto; «Mis ausencias» y «Mi agenda» entraban en uno y
+     medían 47. `1fr` reparte el alto en partes iguales entre las filas, así
+     que el que necesita dos renglones fija la medida y los otros la copian.
+
+     ⚠️ `1fr` acá iguala el ALTO porque son filas; arriba, en
+     `grid-template-columns`, el mismo `1fr` iguala el ancho. Es el mismo
+     reparto en los dos ejes. */
+  grid-auto-rows: 1fr;
+
+  /* 🔴 Y EL PIE DEL PANEL SE MIDE CONTRA `--columna-lista`, NO CONTRA
+     `--columna`. No es una licencia: es el criterio que `tokens.css` ya tiene
+     escrito —«`--columna` es hasta dónde puede crecer una LÍNEA de texto sin
+     perder legibilidad · `--columna-lista`, cuánto necesita una lista de
+     controles»—. Un pie de cuatro botones es una lista de controles.
+
+     EL NÚMERO QUE LO OBLIGA, medido: con los 640 px de `--columna`, cuatro
+     columnas salen de 151 px y a 1280 el rótulo entra en 87 px de ancho útil,
+     así que los CUATRO partían el texto en dos renglones. Con 860 la columna
+     da 206 y el texto entra en uno. */
+  max-width: var(--columna-lista);
+
+  /* 🔴 LA SEPARACIÓN DE ARRIBA LA PONE EL PIE, Y SÓLO EL PIE. Anular el margen
+     de cada botón (abajo) dejó el pie PEGADO al campo de encima —visto en la
+     captura de 1280 del 15-oct-2026—, porque `.paso .acciones` lo tenía en
+     cero contando con que lo pusiera el botón.
+
+     🔑 Son 28 px, el mismo aire que usa el resto de estas pantallas, y vive
+     en UN solo dueño. Es la regla que este archivo ya tenía escrita y que se
+     había roto en las dos puntas: «si las dos dueñas ponen su margen, el total
+     vuelve a ser una suma que nadie eligió». Acá la dueña es la fila. */
+  margin-top: 28px;
+}
+
+/* EL RELLENO LATERAL BAJA SÓLO ACÁ ADENTRO —autorizado por Juan el
+   15-oct-2026: «si no entran sacá relleno leve, pero que queden todos los
+   botones iguales»—.
+
+   EL NÚMERO Y DE DÓNDE SALE, medido: a 1280 la columna da 206 px y el botón
+   pone 32 de relleno por lado, así que al rótulo le quedan 142. «Cargar un
+   turno» mide ~165 a 22 px, y era el único de los cuatro que partía el texto
+   en dos renglones mientras los otros tres entraban en uno. Con 16 por lado
+   quedan 174 y entra.
+
+   🔴 LO QUE NO SE TOCA, y por eso el recorte es sólo lateral: el alto mínimo
+   (44 px, piso táctil; 56 en escritorio) y el cuerpo de la letra (19 px, que
+   lo exige el CONTRASTE — blanco sobre el dorado del brief mide 3,09 y ese
+   número sólo alcanza para texto grande). Bajar cualquiera de los dos para
+   ganar lugar sería comprar forma con accesibilidad. */
+.paso .acciones-grilla .btn {
+
+  /* 🔴 EL MARGEN DE ARRIBA SE ANULA, Y SIN ESTO EL PIE MIDE 139 px DE MÁS.
+     Medido el 15-oct-2026, apilando los cinco botones en el teléfono: cada
+     botón mide 47 px y cinco con sus huecos tendrían que dar 267, y daban 406.
+
+     🔑 LA CAUSA ES LA MISMA QUE ESTE ARCHIVO YA CAZÓ UNA VEZ —«el 52 no lo
+     decidió nadie: era la SUMA de dos dueños»—: `.paso .btn` le pone 28 px de
+     margen arriba a todo botón de una pantalla, y adentro de una grilla ese
+     margen vive DENTRO de la celda, así que cada fila crecía 28. La regla
+     `.acciones .btn { margin: 0 }` no lo tapaba porque pesa lo mismo y está
+     ANTES en el archivo: entre dos reglas del mismo peso gana la última, y
+     depender de ese orden es depender de que nadie mueva un bloque.
+
+     Por eso este selector lleva `.paso` adelante: pesa más, y entonces gana
+     por PRIORIDAD y no por posición. */
+  margin-top: 0;
+
+  padding-left: 16px;
+  padding-right: 16px;
+
+  /* Y el quiebre se reparte en vez de cortar donde caiga: sin esto, a 390
+     «Cargar un turno» parte como «Cargar un / turno» y deja una palabra
+     colgando. Es el mismo recurso que ya usan los títulos de este archivo. */
+  text-wrap: balance;
+}
+
 .btn-1 {
   background: var(--boton-fondo);
   color: var(--boton-texto);
@@ -1001,7 +1151,7 @@ section > h2 + p { margin-top: 8px; }
      de 44 px por ser el piso táctil. Con 14 arriba y abajo la barra medía 72 y
      el logo —de 32— quedaba flotando en marfil, que se leía como un espacio
      blanco entre el encabezado y el hero. El botón conserva sus 44. */
-  padding: var(--aire-barra) var(--margen-pagina);
+  padding: var(--aire-barra) var(--sangria-pagina);
   background: var(--marfil);
   border-bottom: 1px solid var(--dorado);
 }
@@ -1049,7 +1199,7 @@ section > h2 + p { margin-top: 8px; }
    teléfono no hay lugar para un panel flotante, y uno que tape media pantalla
    esconde el sitio detrás de sí mismo. */
 .menu-abierto {
-  padding: 8px var(--margen-pagina) 20px;
+  padding: 8px var(--sangria-pagina) 20px;
   background: var(--marfil);
   border-bottom: 1px solid var(--dorado-claro);
 }
@@ -1070,7 +1220,13 @@ section > h2 + p { margin-top: 8px; }
 .menu-fila {
   display: flex;
   align-items: center;
-  gap: 28px;
+
+  /* 🔴 18, Y ES EL MISMO QUE SEPARA A «MIS TURNOS» —ver `.barra-derecha`—.
+     Desde que la barra tiene CUATRO enlaces a 768, que los tres de sección
+     estuvieran más juntos entre sí que el cuarto los hacía leerse como un
+     bloque con algo colgando al lado. Con la misma separación para los cuatro,
+     la fila se lee pareja. A 1280 sobra lugar y el gap vuelve a abrirse. */
+  gap: 18px;
 }
 
 /* 🔴 EL MENÚ EN FILA SUBE — 13-sep-2026, lo pidió Juan: «tratamientos,
@@ -1125,11 +1281,207 @@ section > h2 + p { margin-top: 8px; }
 
 /* La caja de la derecha. En el tablero esto iba como estilo suelto adentro del
    HTML; acá tiene nombre, así que hay UNA sola manera de dibujar la barra. */
+/* LA PUERTA A «MIS TURNOS» EN EL ENCABEZADO.
+
+   ⚠️ NO ES UN BOTÓN Y NO DEBE SERLO: al lado de «Reservar» —que es la acción
+   que el sitio empuja— un segundo botón partiría la atención en dos. Esto es
+   una salida para el que ya reservó, así que pesa como un enlace.
+
+   A 390 el encabezado deja 91 px libres entre el logo y la hamburguesa
+   —medido, no estimado— y por eso el texto va un punto más chico ahí: entra
+   sin empujar el logo ni pelearse con el menú. */
+.barra-turnos {
+  flex: none;
+  white-space: nowrap;
+
+  /* 🔴 LA MISMA LETRA QUE LOS OTROS ENLACES DE LA BARRA —lo pidió Juan el
+     1-oct-2026: «tiene letra distinta en el header de 768 y el de 1280»—.
+
+     Tenía dos problemas de una. Crecía con OTRA escala *(14 px a 768 y 17 a
+     1280, contra 13 y 15 del menú)*, así que la diferencia entre los dos
+     anchos era distinta a la del resto de la barra; y además iba en minúsculas
+     donde todo lo demás va en versalitas, así que a simple vista parecía otra
+     tipografía. **Ahora es una sola regla para los cuatro enlaces.**
+
+     ⚠️ LO QUE LO SIGUE SEPARANDO DE LAS SECCIONES NO ES LA LETRA: es DÓNDE
+     está —último, pegado a «Reservar»— y que las otras tres llevan a lugares
+     de esta misma página. */
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+
+  color: var(--grafito);
+  text-decoration: none;
+  font-size: var(--tipo-rotulo);
+  line-height: var(--alto-rotulo);
+  letter-spacing: var(--letra-rotulo);
+  text-transform: uppercase;
+}
+
+/* A 390 NO ESTÁ EN LA BARRA: vive adentro del sándwich —lo decidió Juan el
+   1-oct-2026—. En un teléfono la barra tiene lugar para el logo y una cosa
+   más, y esa cosa es el menú. */
+.barra-turnos { display: none; }
+
+
+  .barra-turnos { display: flex; }
+
+
+
+
+/* EL BOTÓN DE SALIR DE LA BARRA — puesto el 15-oct-2026, lo pidió Juan: las
+   dos páginas con sesión no tenían por dónde salir.
+
+   Vive en `panel.html` y en `mis-turnos.html`, que son las dos que entran con
+   Google. La landing no lo lleva: ahí no hay sesión que cerrar.
+
+   🔴 ACÁ SÍ ESTÁ EN LOS TRES ANCHOS, al revés que `.barra-turnos`, y el motivo
+   es el de aquella regla leído al derecho: allá se escondía a 390 porque «la
+   barra tiene lugar para el logo y una cosa más, y esa cosa es el menú». En
+   estas dos páginas NO HAY MENÚ —la barra lleva el logo y nada más—, así que
+   el lugar está libre. Y un botón de salir que no aparece en el teléfono es un
+   botón de salir que no existe, justo donde más se comparte la pantalla.
+
+   La letra es la misma de los enlaces de la barra, a propósito: es una acción
+   de la barra, no un botón de acción de la pantalla. Si llevara `.btn` pesaría
+   como «Reservar» y competiría con lo que la pantalla vino a hacer. */
+.barra-salir {
+  flex: none;
+  white-space: nowrap;
+
+  display: flex;
+  align-items: center;
+
+  /* El piso táctil, igual que el resto de lo que se toca en la barra. */
+  min-height: 44px;
+  padding: 0 14px;
+
+  background: transparent;
+  cursor: pointer;
+
+  /* 🔴 EL FILETE ES LO QUE LO HACE LEER COMO BOTÓN —elegido por Juan el
+     15-oct-2026 sobre las otras tres formas—. Primero salió sin borde ni
+     fondo, copiándole la letra a `.barra-turnos`, y él lo cortó: «parece solo
+     texto encima, no parece un botón».
+
+     🔑 Y TENÍA RAZÓN POR UN MOTIVO QUE SE PUEDE NOMBRAR: `.barra-turnos` es un
+     ENLACE —lleva a otro lado— y esto es un CONTROL: cambia el estado de la
+     sesión. Reusar su forma fue clasificar la pieza por DÓNDE está (la barra)
+     en vez de por QUÉ HACE.
+
+     ⚠️ POR QUÉ GRAFITO Y NO DORADO, que era la variante linda: el filete
+     dorado mide 2,89 contra el marfil y un borde que DEFINE un control pide
+     3,0 —es contraste de elemento no textual, WCAG 2.1 SC 1.4.11—. O sea que
+     el filete que tiene que decir «esto es un botón» era justo lo que no se
+     veía. El grafito mide 12,00. *Medido, no estimado.*
+
+     ⚠️ Y POR QUÉ NO EL SÓLIDO GRAFITO, que es la pieza que ya existía
+     (`.btn-2`): en este panel ese cuerpo ya significa «acción de la pantalla»
+     —«Modificar», «Cancelar», «Altas y bajas»—. Salir con ese mismo peso
+     compite desde la barra con lo que la pantalla vino a ofrecer, y salir no
+     es una acción frecuente. El filete dice «soy un control» sin pedir el
+     mismo lugar.
+
+     EL FOCO NO SE ESCRIBE ACÁ: lo da la pieza global `:focus-visible`. */
+  position: relative;
+  border: 0;
+
+  color: var(--grafito);
+  font-family: Jost, sans-serif;
+  font-size: var(--tipo-rotulo);
+  line-height: var(--alto-rotulo);
+  letter-spacing: var(--letra-rotulo);
+  text-transform: uppercase;
+}
+
+/* 🔴 EL FILETE SE DIBUJA MÁS BAJO QUE EL BOTÓN, Y ES A PROPÓSITO —lo levantó
+   Juan el 15-oct-2026: «quedó enorme, le quita jerarquía al logo»—.
+
+   TENÍA RAZÓN Y EL NÚMERO LO DICE: a 390 el logo mide 32 px de alto y el botón
+   medía 44, o sea **1,36 veces el logo**. En una barra, lo que manda es la
+   marca. (A 1280 no pasaba: ahí el logo mide 52 y el botón quedaba en 0,85.)
+
+   🔑 POR QUÉ NO SE BAJA EL BOTÓN Y LISTO: esos 44 px son el PISO TÁCTIL, el
+   tamaño mínimo de algo que se toca con el dedo. Achicarlos es comprar forma
+   con accesibilidad, y acá no hace falta pagar eso: **el botón sigue midiendo
+   44 para el dedo y el filete se dibuja de 32 para el ojo.** Se tocan dos
+   cosas distintas, así que pueden medir distinto.
+
+   Los 6 px de arriba y abajo son lo que descuenta: 44 − 6 − 6 = 32, que es
+   exactamente el alto del logo. El número no se eligió por gusto; iguala.
+
+   ⚠️ Y NO LLEVA FONDO, sólo borde, que es lo que permite que se pinte por
+   encima sin tapar el rótulo. */
+.barra-salir::before {
+  content: '';
+  position: absolute;
+  inset: 6px 0;
+  border: 1px solid var(--grafito);
+  border-radius: var(--radio);
+  pointer-events: none;
+}
+
+/* 🔴 EN EL TELÉFONO VAN APILADOS, EN UNA SOLA COLUMNA —decidido por Juan el
+   15-oct-2026, mirando el pie con los cinco botones—.
+
+   QUÉ LO OBLIGÓ: con cinco botones y dos columnas siempre sobra uno. Caían
+   2 + 2 + 1 y el quinto quedaba solo y pegado a la izquierda, que se lee como
+   un error de maquetado y no como una decisión.
+
+   🔑 Y APILADOS NO SALEN MÁS ALTOS, QUE ES LO CONTRA-INTUITIVO: en una sola
+   columna el botón tiene el ancho del rótulo más largo entero, así que «Cargar
+   un turno» entra en UN renglón en vez de partirse en dos. Cinco botones de un
+   renglón miden menos que tres filas de botones de dos.
+
+   El hueco baja de 12 a 8 por el mismo motivo: en una columna el hueco sólo
+   separa botones entre sí, no filas de una grilla, y 8 alcanza para que no se
+   toquen sin estirar el pie.
+
+   ⚠️ LA COLUMNA ES `max-content` Y NO `1fr` A PROPÓSITO: con `1fr` el botón
+   ocuparía los 335 px del contenedor, o sea de borde a borde, y este archivo
+   tiene escrito que eso no se hace en ningún ancho. Con `max-content` mide lo
+   que mide el rótulo más largo —y los otros cuatro se estiran a esa medida,
+   así que siguen siendo todos iguales—. */
+@media (max-width: 767px) {
+
+  /* El selector repite el peso de la regla de arriba —`.paso` + las dos
+     clases— y no por gusto: con `.acciones-grilla` a secas esta regla pesa
+     menos y el teléfono volvía a mostrar DOS columnas. Medido con el valor
+     computado el 15-oct-2026. */
+  .paso .acciones.acciones-grilla {
+    grid-template-columns: max-content;
+    gap: 8px;
+  }
+}
+
+/* En escritorio el problema no existe —el logo crece a 52 y el botón se queda
+   en 44—, así que el filete vuelve a ocupar el botón entero. */
+
+
+
+
+
+/* LA MISMA SEPARACIÓN QUE ADENTRO DEL MENÚ, para que los cuatro enlaces de la
+   barra se lean como una sola fila y no como tres más uno. */
 .barra-derecha {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 18px;
 }
+
+/* 🔴 EL HUECO DE 1280 SE ESCRIBE ACÁ, PEGADO AL DE ARRIBA, y no en el bloque
+   de 1280 que vive doscientas líneas antes. Estaba allá y NO HACÍA NADA: una
+   regla suelta más abajo del archivo le gana a una de media query más arriba
+   cuando las dos pesan igual.
+
+   Se vio midiendo los huecos entre los cuatro enlaces: 34 · 34 · 18. Los tres
+   de sección se separaban con el número nuevo y «Mis turnos» se quedaba con el
+   viejo, o sea la fila despareja que esto venía a arreglar.
+
+   🔑 Es la TERCERA vez en el día que el orden del archivo decide un valor. La
+   regla que queda: lo que modifica a un bloque se escribe al lado del bloque,
+   no en la sección temática que le correspondería. */
+
 
 /* 🔴 QUÉ SE VE EN CADA ANCHO — es lo único que el tablero no podía tener,
    porque él dibuja un HTML distinto por ancho y el sitio tiene uno solo.
@@ -1143,7 +1495,13 @@ section > h2 + p { margin-top: 8px; }
 .barra-reservar { display: none; }
 
 
-  .barra-logo img { width: 260px; }
+  /* 🔴 EL LOGO NO CRECE EN ESTE ANCHO: se queda en los 200 del teléfono
+     —1-oct-2026—. Desde que «Mis turnos» entró a la barra, los cinco elementos
+     pedían 725 px donde hay 673. **El margen de la página no se toca** —es el
+     de toda la landing, no el de la barra—, así que el lugar sale del logo y
+     del aire entre enlaces. Medido después: entran con 16 px de sobra.
+     A 1280 el logo sigue creciendo a 320. */
+  .barra-logo img { width: 200px; }
 
   .menu-fila { display: flex; }
 
@@ -1284,6 +1642,28 @@ body { padding: 0; }
   font-size: var(--tipo-h1);
   line-height: var(--alto-h1);
   text-wrap: balance;
+}
+
+/* EL TÍTULO DE UN BLOQUE DENTRO DE UNA PANTALLA — puesto el 15-oct-2026,
+   cuando «Mi agenda» pasó a tener DOS listas (los turnos que vienen y los
+   horarios de la semana) y hubo que decir cuál es cuál.
+
+   🔑 POR QUÉ NO ALCANZA CON UN `<h2>` PELADO, que es lo que usan los otros
+   títulos del panel: aquéllos viven adentro de un bloque que ya trae su propio
+   aire (`.alta-paciente`, `.cartel`), y éstos van sueltos en la pantalla. Sin
+   un margen propio quedarían pegados a la lista de arriba, que es justo lo que
+   hace que dos listas se lean como una sola.
+
+   Los 28 px son el mismo aire que `.paso .btn` usa para separarse de lo que
+   tiene encima: una sola medida de separación en estas pantallas. */
+.titulo-bloque {
+  margin-top: 28px;
+  margin-bottom: 4px;
+}
+
+/* El primero no lleva el aire de arriba: el título de la pantalla ya lo puso. */
+.paso > .titulo-bloque:first-of-type {
+  margin-top: 18px;
 }
 
 .paso .ayuda-pantalla {

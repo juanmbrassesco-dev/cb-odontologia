@@ -286,6 +286,33 @@
      `auto` directo, porque ahí `auto` ya vale cero en los anchos chicos. */
   --margen-seccion: var(--margen-pagina);
 
+  /* CÓMO SE SANGRA UNA PIEZA QUE CRUZA DE LADO A LADO — el token que ALINEA.
+
+     Lo usan el encabezado, el menú abierto, el hero y «Nosotros»: las piezas
+     que van A SANGRE y por eso no se pueden centrar con `auto` como las
+     secciones (centrar una caja que ya mide toda la pantalla no mueve nada).
+
+     🔴 EL PROBLEMA QUE ARREGLA, medido el 28-dic-2026 y lo levantó Juan:
+     `--margen-pagina` vale 90 FIJO y `--margen-seccion` vale `auto`, que
+     centra contra `--ancho-pagina`. Los dos dan 90 con una pantalla de
+     EXACTAMENTE 1280 y sin barra de desplazamiento; en cualquier otra se
+     separan, y la diferencia CRECE con el ancho:
+
+         viewport 1280 → secciones  83 · barra y hero 90 → 7 px
+         viewport 1366 → secciones 126 · barra y hero 90 → 36 px
+         viewport 1400 → secciones 143 · barra y hero 90 → 53 px
+
+     O sea los dos bordes izquierdos que el comentario de `--margen-pagina`
+     daba por resueltos al mover el 64 a 90. Mover el número no alcanzaba:
+     el número era fijo y el otro lado se movía.
+
+     🔑 POR QUÉ ESTA FÓRMULA Y NO `100vw`: `100vw` INCLUYE la barra de
+     desplazamiento y `auto` no, así que con `vw` la cuenta vuelve a errar
+     por media barra —los 7 px de la primera fila de arriba son exactamente
+     eso—. El `50%` se mide contra el elemento, y estas piezas miden lo mismo
+     que el área que se reparte. Una sola fórmula, un solo borde. */
+  --sangria-pagina: var(--margen-pagina);
+
   /* EL AIRE DE LA BARRA DEL ENCABEZADO — arriba y abajo del logo.
 
      Sube a token el 13-sep-2026 porque el número tenía que dejar de ser uno
@@ -412,6 +439,14 @@
        encabezado, que cruzan de lado a lado — y desde el 14-sep vale lo mismo
        que da el centrado, así que las dos reglas caen en la misma línea. */
     --margen-seccion: auto;
+    /* ⚠️ EL PISO ES 40 Y NO 90 A PROPÓSITO, y el 90 habría roto justo lo que
+       esto arregla: con una pantalla de 1280 la barra de desplazamiento se
+       come 15 px útiles —quedan 1265—, el centrado da 82,5 y un piso de 90
+       habría ganado la cuenta, dejando otra vez dos bordes. El 40 no gana
+       nunca acá dentro: con la pantalla más angosta que entra a este tramo
+       la fórmula ya da 82,5. Está sólo para que el valor no pueda salir
+       negativo si alguna vez `--ancho-pagina` sube. */
+    --sangria-pagina: max(40px, calc(50% - var(--ancho-pagina) / 2));
     --aire-barra: 22px;
 
     --tipo-h1: 52px;

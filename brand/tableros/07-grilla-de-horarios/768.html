@@ -286,6 +286,33 @@
      `auto` directo, porque ahí `auto` ya vale cero en los anchos chicos. */
   --margen-seccion: var(--margen-pagina);
 
+  /* CÓMO SE SANGRA UNA PIEZA QUE CRUZA DE LADO A LADO — el token que ALINEA.
+
+     Lo usan el encabezado, el menú abierto, el hero y «Nosotros»: las piezas
+     que van A SANGRE y por eso no se pueden centrar con `auto` como las
+     secciones (centrar una caja que ya mide toda la pantalla no mueve nada).
+
+     🔴 EL PROBLEMA QUE ARREGLA, medido el 28-dic-2026 y lo levantó Juan:
+     `--margen-pagina` vale 90 FIJO y `--margen-seccion` vale `auto`, que
+     centra contra `--ancho-pagina`. Los dos dan 90 con una pantalla de
+     EXACTAMENTE 1280 y sin barra de desplazamiento; en cualquier otra se
+     separan, y la diferencia CRECE con el ancho:
+
+         viewport 1280 → secciones  83 · barra y hero 90 → 7 px
+         viewport 1366 → secciones 126 · barra y hero 90 → 36 px
+         viewport 1400 → secciones 143 · barra y hero 90 → 53 px
+
+     O sea los dos bordes izquierdos que el comentario de `--margen-pagina`
+     daba por resueltos al mover el 64 a 90. Mover el número no alcanzaba:
+     el número era fijo y el otro lado se movía.
+
+     🔑 POR QUÉ ESTA FÓRMULA Y NO `100vw`: `100vw` INCLUYE la barra de
+     desplazamiento y `auto` no, así que con `vw` la cuenta vuelve a errar
+     por media barra —los 7 px de la primera fila de arriba son exactamente
+     eso—. El `50%` se mide contra el elemento, y estas piezas miden lo mismo
+     que el área que se reparte. Una sola fórmula, un solo borde. */
+  --sangria-pagina: var(--margen-pagina);
+
   /* EL AIRE DE LA BARRA DEL ENCABEZADO — arriba y abajo del logo.
 
      Sube a token el 13-sep-2026 porque el número tenía que dejar de ser uno
@@ -719,6 +746,129 @@ th.n { text-align: right; }
    ancho de su contenido. Una sola manera de hacer una fila de botones. */
 .acciones-fila {
   grid-template-columns: max-content max-content;
+}
+
+/* 🔴 LOS PIES DE BOTONES DEL PANEL VAN EN FILA Y TODOS DEL MISMO ANCHO
+   —decidido por Juan el 15-oct-2026, mirando la agenda del día: «en vertical
+   se hace larguísimo»—.
+
+   EL CASO QUE LO PIDIÓ: de los catorce pies del panel, trece tienen uno o dos
+   botones y UNO tiene cuatro —«Cargar un turno», «Altas y bajas», «Mis
+   ausencias», «Mi agenda»—. Apilados, el pie medía más que la lista que se
+   vino a leer.
+
+   🔴 POR QUÉ NO SE TOCA `.acciones` NI ALCANZA `.acciones-fila`: `.acciones`
+   apila a propósito y eso es decisión del HERO —está escrito arriba, con su
+   porqué: ahí los rótulos son largos y a 390 no entran de a dos—. Y
+   `.acciones-fila` fija DOS columnas exactas: sirve para una pareja, no para
+   cuatro. Esta regla vale sólo para el panel, que es la única página con pies
+   de más de dos botones.
+
+   POR QUÉ `1fr` Y NO `max-content`: `max-content` le da a cada columna el
+   ancho de SU texto, así que «Mi agenda» saldría más angosto que «Cargar un
+   turno». Con `1fr` las columnas se reparten el ancho en partes iguales, y el
+   número no lo elige nadie: los botones quedan iguales porque la grilla los
+   iguala.
+
+   🔴 POR QUÉ ES UNA CLASE QUE SE PIDE, Y NO `body.panel .acciones`: así se
+   escribió primero y se midió el 15-oct-2026 — alcanzaba los CATORCE pies del
+   panel, y los cinco que tienen UN botón solo quedaban de 335 px a 390 y de
+   860 px a 1280, o sea de borde a borde. Eso rompe el FORMATO ÚNICO que este
+   archivo declara más arriba («del ancho de su texto, centrado en su caja,
+   nunca de borde a borde, en ningún ancho»). Un pie de uno o dos botones ya
+   tenía su forma decidida; el que no la tenía es el de cuatro.
+
+   Y `auto-fit` es lo que hace que una sola regla sirva en los tres anchos:
+   entran las columnas que quepan, así que en escritorio salen todas en fila y
+   en el teléfono se parten de a dos. Sin media query, porque acá el ancho que
+   manda es el del CONTENEDOR, no el de la pantalla.
+
+   ⛔ PROBADO Y DESCARTADO EL 15-oct-2026, con su medición, para que nadie lo
+   vuelva a intentar: columnas de ANCHO FIJO (`repeat( auto-fit, 162px )`) más
+   `justify-content: center`, que era la forma de centrar la última fila cuando
+   queda incompleta. **No entra a 390 por UN PÍXEL**: el contenedor mide 335 y
+   dos columnas de 162 con su hueco de 12 piden 336, así que `auto-fit` baja a
+   UNA columna y el pie vuelve a apilarse entero. `1fr` no tiene ese problema
+   justamente porque se adapta en vez de pedir una medida. */
+.paso .acciones.acciones-grilla {
+  grid-template-columns: repeat( auto-fit, minmax( 150px, 1fr ) );
+
+  /* 🔴 LAS FILAS TAMBIÉN SE IGUALAN, Y ESTO NO ES ADORNO: medido el
+     15-oct-2026, sin esta línea los cuatro botones NO quedaban iguales a 390.
+     «Cargar un turno» y «Altas y bajas» parten el texto en dos renglones y
+     medían 70 px de alto; «Mis ausencias» y «Mi agenda» entraban en uno y
+     medían 47. `1fr` reparte el alto en partes iguales entre las filas, así
+     que el que necesita dos renglones fija la medida y los otros la copian.
+
+     ⚠️ `1fr` acá iguala el ALTO porque son filas; arriba, en
+     `grid-template-columns`, el mismo `1fr` iguala el ancho. Es el mismo
+     reparto en los dos ejes. */
+  grid-auto-rows: 1fr;
+
+  /* 🔴 Y EL PIE DEL PANEL SE MIDE CONTRA `--columna-lista`, NO CONTRA
+     `--columna`. No es una licencia: es el criterio que `tokens.css` ya tiene
+     escrito —«`--columna` es hasta dónde puede crecer una LÍNEA de texto sin
+     perder legibilidad · `--columna-lista`, cuánto necesita una lista de
+     controles»—. Un pie de cuatro botones es una lista de controles.
+
+     EL NÚMERO QUE LO OBLIGA, medido: con los 640 px de `--columna`, cuatro
+     columnas salen de 151 px y a 1280 el rótulo entra en 87 px de ancho útil,
+     así que los CUATRO partían el texto en dos renglones. Con 860 la columna
+     da 206 y el texto entra en uno. */
+  max-width: var(--columna-lista);
+
+  /* 🔴 LA SEPARACIÓN DE ARRIBA LA PONE EL PIE, Y SÓLO EL PIE. Anular el margen
+     de cada botón (abajo) dejó el pie PEGADO al campo de encima —visto en la
+     captura de 1280 del 15-oct-2026—, porque `.paso .acciones` lo tenía en
+     cero contando con que lo pusiera el botón.
+
+     🔑 Son 28 px, el mismo aire que usa el resto de estas pantallas, y vive
+     en UN solo dueño. Es la regla que este archivo ya tenía escrita y que se
+     había roto en las dos puntas: «si las dos dueñas ponen su margen, el total
+     vuelve a ser una suma que nadie eligió». Acá la dueña es la fila. */
+  margin-top: 28px;
+}
+
+/* EL RELLENO LATERAL BAJA SÓLO ACÁ ADENTRO —autorizado por Juan el
+   15-oct-2026: «si no entran sacá relleno leve, pero que queden todos los
+   botones iguales»—.
+
+   EL NÚMERO Y DE DÓNDE SALE, medido: a 1280 la columna da 206 px y el botón
+   pone 32 de relleno por lado, así que al rótulo le quedan 142. «Cargar un
+   turno» mide ~165 a 22 px, y era el único de los cuatro que partía el texto
+   en dos renglones mientras los otros tres entraban en uno. Con 16 por lado
+   quedan 174 y entra.
+
+   🔴 LO QUE NO SE TOCA, y por eso el recorte es sólo lateral: el alto mínimo
+   (44 px, piso táctil; 56 en escritorio) y el cuerpo de la letra (19 px, que
+   lo exige el CONTRASTE — blanco sobre el dorado del brief mide 3,09 y ese
+   número sólo alcanza para texto grande). Bajar cualquiera de los dos para
+   ganar lugar sería comprar forma con accesibilidad. */
+.paso .acciones-grilla .btn {
+
+  /* 🔴 EL MARGEN DE ARRIBA SE ANULA, Y SIN ESTO EL PIE MIDE 139 px DE MÁS.
+     Medido el 15-oct-2026, apilando los cinco botones en el teléfono: cada
+     botón mide 47 px y cinco con sus huecos tendrían que dar 267, y daban 406.
+
+     🔑 LA CAUSA ES LA MISMA QUE ESTE ARCHIVO YA CAZÓ UNA VEZ —«el 52 no lo
+     decidió nadie: era la SUMA de dos dueños»—: `.paso .btn` le pone 28 px de
+     margen arriba a todo botón de una pantalla, y adentro de una grilla ese
+     margen vive DENTRO de la celda, así que cada fila crecía 28. La regla
+     `.acciones .btn { margin: 0 }` no lo tapaba porque pesa lo mismo y está
+     ANTES en el archivo: entre dos reglas del mismo peso gana la última, y
+     depender de ese orden es depender de que nadie mueva un bloque.
+
+     Por eso este selector lleva `.paso` adelante: pesa más, y entonces gana
+     por PRIORIDAD y no por posición. */
+  margin-top: 0;
+
+  padding-left: 16px;
+  padding-right: 16px;
+
+  /* Y el quiebre se reparte en vez de cortar donde caiga: sin esto, a 390
+     «Cargar un turno» parte como «Cargar un / turno» y deja una palabra
+     colgando. Es el mismo recurso que ya usan los títulos de este archivo. */
+  text-wrap: balance;
 }
 
 .btn-1 {
