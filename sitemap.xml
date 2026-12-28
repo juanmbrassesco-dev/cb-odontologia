@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  EL SITEMAP — la lista de las páginas que SÍ se quieren en el buscador.
+
+  POR QUÉ EXISTE. Google no sale a adivinar direcciones: llega a una página
+  porque alguien la enlaza o porque se la nombran. Este sitio no tiene ni un
+  enlace entrante, así que lo segundo es el único camino que hay.
+
+  ⚠️ ACÁ ESTÁN SOLO DOS DE LAS CUATRO PÁGINAS, y es a propósito:
+  `mis-turnos.html` y `panel.html` llevan `noindex` porque muestran datos de
+  pacientes. Listarlas acá sería pedirle al buscador justo lo contrario.
+
+  ⏱ `lastmod` NO SE ACTUALIZA SOLO: es un dato escrito a mano. Si queda viejo
+  no rompe nada —Google lo toma como pista, no como verdad—, pero mentirle
+  con una fecha de hoy en una página que no cambió sí le hace perder peso.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <url>
+    <loc>https://cbodontologiayestetica.com.ar/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <url>
+    <loc>https://cbodontologiayestetica.com.ar/reservar.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+</urlset>

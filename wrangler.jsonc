@@ -58,11 +58,17 @@
     }
   ],
 
-  // La dirección `…workers.dev`, que hoy es la ÚNICA que tiene el sitio.
-  // ⏱ Pasa a `false` el día que el dominio propio esté andando: dos
-  // direcciones para el mismo sitio es contenido duplicado para Google y una
-  // copia pública del consultorio que nadie vigila.
-  "workers_dev": true,
+  // 🔴 APAGADA EL 28-dic-2026: la dirección `…workers.dev`.
+  //
+  // El renglón de arriba decía «pasa a `false` el día que el dominio propio
+  // esté andando», y ese día ya había pasado —el dominio responde 200—: el
+  // plazo se cumplió solo y nadie lo miró. **Un pendiente con condición no se
+  // dispara solo; hay que ir a leerlo.**
+  //
+  // Por qué importaba: dos direcciones con el mismo contenido son contenido
+  // duplicado, y el buscador reparte la fuerza entre las dos en vez de
+  // sumarla. Además era una copia pública del consultorio que nadie vigila.
+  "workers_dev": false,
 
   // 🔴 APAGADO: con esto encendido, CADA versión desplegada queda con su
   // propia dirección pública y permanente. Serían copias del flujo de reserva

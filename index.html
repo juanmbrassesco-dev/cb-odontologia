@@ -16,7 +16,152 @@
                  Reservá tu turno en línea: limpieza, blanqueamiento, ortodoncia
                  y todos los tratamientos.">
 
+  <!--
+    LA DIRECCIÓN CANÓNICA. El sitio responde en DOS direcciones —con `www` y
+    sin— y ninguna redirige a la otra: para un buscador eso son dos sitios con
+    el mismo contenido, y el contenido duplicado reparte la fuerza entre las
+    dos en vez de sumarla. `canonical` le dice cuál es la buena.
+    Va en TODAS las páginas, cada una apuntando a la suya.
+  -->
+  <link rel="canonical" href="https://cbodontologiayestetica.com.ar/">
+
+  <!--
+    LO QUE SE VE CUANDO ALGUIEN PEGA EL ENLACE en WhatsApp, Instagram o un
+    correo. Sin esto el enlace sale como texto pelado y nadie lo toca; con
+    esto sale con foto, título y una línea. Para un consultorio que se pasa de
+    boca en boca por WhatsApp, esto pesa más que cualquier etiqueta de Google.
+
+    `og:image` tiene que ser 1200×630 y una dirección ABSOLUTA: el que arma la
+    vista previa no es el navegador de la persona, es el servidor de WhatsApp,
+    y una ruta relativa no le sirve.
+  -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cbodontologiayestetica.com.ar/">
+  <meta property="og:site_name" content="CB Odontología y Estética">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:title"
+        content="CB Odontología y Estética — Santa Fe">
+  <meta property="og:description"
+        content="Consultorio de odontología y estética dental en Santa Fe.
+                 Reservá tu turno en línea.">
+  <meta property="og:image"
+        content="https://cbodontologiayestetica.com.ar/brand/fotos/og-compartir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt"
+        content="Sala de espera de CB Odontología y Estética">
+
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!--
+    EL ÍCONO DE LA PESTAÑA. Sin esto el navegador pide `/favicon.ico`, no lo
+    encuentra, y deja el globo gris genérico — y el ícono es lo único de la
+    marca que se ve cuando la pestaña está de fondo.
+  -->
+  <link rel="icon" type="image/png" sizes="32x32"
+        href="brand/logo/png/cb-submarca-32.png">
+  <link rel="apple-touch-icon" sizes="180x180"
+        href="brand/logo/png/cb-submarca-180.png">
+
   <link rel="stylesheet" href="css/styles.css">
+
+  <!--
+    DATOS ESTRUCTURADOS — el mismo dato del sitio, en el formato que el
+    buscador lee sin interpretar la página. Acá no hay nada nuevo: nombre,
+    dirección, teléfono y horarios son los que ya están más abajo en Contacto.
+    Lo que cambia es que escritos así alimentan la ficha del consultorio en
+    Google Maps en vez de quedar como texto.
+
+    `Dentist` es el tipo de NEGOCIO, no una credencial: declararlo no afirma
+    ninguna especialidad de nadie.
+
+    ⚠️ SE LEE Y SE VERIFICA, no se da por bueno porque "parece JSON":
+    search.google.com/test/rich-results sobre la dirección publicada.
+  -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Dentist",
+    "@id": "https://cbodontologiayestetica.com.ar/#consultorio",
+    "name": "CB Odontología y Estética",
+    "url": "https://cbodontologiayestetica.com.ar/",
+    "image": "https://cbodontologiayestetica.com.ar/brand/fotos/og-compartir.jpg",
+    "logo": "https://cbodontologiayestetica.com.ar/brand/logo/png/cb-submarca-180.png",
+    "description": "Consultorio de odontología y estética dental en Santa Fe.",
+    "telephone": "+54 342 629-3920",
+    "currenciesAccepted": "ARS",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "25 de Mayo 3725",
+      "addressLocality": "Santa Fe de la Vera Cruz",
+      "addressRegion": "Santa Fe",
+      "postalCode": "S3002",
+      "addressCountry": "AR"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": -31.632821,
+      "longitude": -60.701736
+    },
+    "hasMap": "https://www.google.com/maps/search/?api=1&query=-31.632821,-60.701736",
+    "areaServed": {
+      "@type": "City",
+      "name": "Santa Fe"
+    },
+    "sameAs": [
+      "https://instagram.com/cbodontologiayestetica"
+    ],
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [ "Monday", "Wednesday", "Friday" ],
+        "opens": "08:00",
+        "closes": "14:00"
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [ "Tuesday", "Thursday" ],
+        "opens": "11:00",
+        "closes": "12:30"
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [ "Tuesday", "Thursday" ],
+        "opens": "13:00",
+        "closes": "17:00"
+      }
+    ],
+    "employee": {
+      "@type": "Person",
+      "name": "Cecilia Brassesco",
+      "jobTitle": "Odontóloga",
+      "identifier": "Matrícula 3636/01"
+    },
+    "availableService": [
+      { "@type": "MedicalProcedure", "name": "Blanqueamiento" },
+      { "@type": "MedicalProcedure", "name": "Limpieza" },
+      { "@type": "MedicalProcedure", "name": "Carillas" },
+      { "@type": "MedicalProcedure", "name": "Ortodoncia" },
+      { "@type": "MedicalProcedure", "name": "Restauración" },
+      { "@type": "MedicalProcedure", "name": "Endodoncia" },
+      { "@type": "MedicalProcedure", "name": "Extracción" },
+      { "@type": "MedicalProcedure", "name": "Cirugía" },
+      { "@type": "MedicalProcedure", "name": "Strass dentales" }
+    ],
+    "potentialAction": {
+      "@type": "ReserveAction",
+      "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://cbodontologiayestetica.com.ar/reservar.html",
+        "inLanguage": "es-AR"
+      },
+      "result": {
+        "@type": "Reservation",
+        "name": "Turno en CB Odontología y Estética"
+      }
+    }
+  }
+  </script>
 </head>
 <body>
 

@@ -18,13 +18,25 @@ imagen está dada.**
 | `nosotros.jpg` | 1200 × 1500 *(4:5)* | el bloque «Nosotros» |
 | `entrar.jpg` | 1600 × 900 *(16:9)* | las tres pantallas de entrar, en teléfono y tablet |
 | `entrar-ancha.jpg` | 1600 × 492 *(≈3,25:1)* | las mismas tres, de 1280 para arriba |
+| `og-compartir.jpg` | 1200 × 630 *(1,905:1)* | **no la muestra ninguna página**: es la vista previa del enlace |
+
+### `og-compartir.jpg` no se ve en el sitio, y por eso se olvida
+
+Es `entrar.jpg` recortada a 1200 × 630 y centrada. **Ninguna página la
+muestra**: la pide el servidor de WhatsApp, de Instagram o del correo cuando
+alguien pega el enlace, para armar la tarjeta de vista previa. 1200 × 630 es
+la medida que piden esos servidores, no una elección de diseño.
+
+⚠️ **Es exactamente la clase de archivo que el verificador de enlaces NO
+mira**, porque vive en un `<meta>` y no en un `src`. Si falta, el enlace se
+comparte sin foto y nada avisa.
 
 **Las cuatro vienen RECORTADAS en el archivo, no por el navegador** — es la
 misma decisión que ya estaba escrita más abajo para `nosotros-ejemplo.jpg`: con
 `object-fit: cover` el recorte lo elige el navegador y siempre por el centro;
 recortando antes, **el encuadre es una decisión**.
 
-**Y a las cuatro se les sacaron los metadatos**, verificado en 0 campos EXIF. No
+**Y a las CINCO se les sacaron los metadatos**, verificado en 0 campos EXIF. No
 es prolijidad: una foto sacada con teléfono puede traer **coordenadas GPS del
 consultorio** adentro, y el archivo se publica.
 
