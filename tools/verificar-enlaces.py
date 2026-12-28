@@ -42,7 +42,11 @@ RAIZ = Path( sys.argv[ 1 ] ).resolve() if len( sys.argv ) > 1 \
 
 # Las páginas del sitio. Los tableros y las pruebas quedan afuera a propósito:
 # son andamiaje, no lo que se publica.
-PAGINAS = [ "index.html", "reservar.html", "mis-turnos.html" ]
+# 🔴 `panel.html` FALTABA ACÁ hasta el 28-dic-2026. Se publica como las otras
+# tres —está en `armar-publicacion.sh`—, así que un enlace roto suyo llegaba
+# al sitio sin que nada lo mirara. Que una página lleve `noindex` la saca del
+# buscador, no del servidor.
+PAGINAS = [ "index.html", "reservar.html", "mis-turnos.html", "panel.html" ]
 
 # Las hojas de estilo, para mirar adentro lo que piden con `url( … )`.
 HOJAS = [ "css/styles.css", "css/tokens.css" ]
@@ -51,7 +55,20 @@ HOJAS = [ "css/styles.css", "css/tokens.css" ]
 URL_DEL_CSS = re.compile( r'url\(\s*[\'"]?([^\'")]+)[\'"]?\s*\)' )
 
 # Atributos que apuntan a algún lado.
+#
+# 🔴 `srcset` SE SUMÓ EL 28-dic-2026, y faltaba desde que el sitio usa
+# `<picture>`: la foto ancha del flujo —`entrar-ancha.jpg`— se nombra SOLO
+# ahí, así que podía faltar del sitio publicado y el verificador daba verde.
+# **Medido borrándola de `dist/`: cero rotos.** Es el mismo agujero que las
+# tipografías del 1-oct, una capa más adentro.
+#
+# ⚠️ `srcset` NO ES UNA DIRECCIÓN: es una LISTA separada por comas, y cada
+# ítem puede traer un descriptor detrás —`foto.jpg 600w`, `foto.jpg 2x`—.
+# Por eso no alcanza con sumarlo a esta tupla; se parte aparte, más abajo.
 APUNTAN = ( "href", "src" )
+
+# El atributo que hay que PARTIR antes de mirarlo.
+LISTAS = ( "srcset", )
 
 
 class Lector( HTMLParser ):
@@ -71,6 +88,17 @@ class Lector( HTMLParser ):
 
             if nombre in APUNTAN and valor:
                 self.destinos.append( ( etiqueta, nombre, valor ) )
+
+            if nombre in LISTAS and valor:
+
+                for candidato in valor.split( "," ):
+
+                    # `"  foto.jpg 600w  "` → `"foto.jpg"`. El descriptor se
+                    # tira: lo que se verifica es que el archivo esté.
+                    partes = candidato.strip().split()
+
+                    if partes:
+                        self.destinos.append( ( etiqueta, nombre, partes[ 0 ] ) )
 
 
 def existe( destino ):

@@ -17,8 +17,9 @@
 # llega al sitio. Es al revés de ignorar cosas una por una, donde el archivo
 # nuevo se publica solo y nadie se entera.
 #
-#   · las tres páginas          · css/ y js/
-#   · las dos fotos y los dos logos que el HTML usa
+#   · las CUATRO páginas        · css/ y js/
+#   · el sitemap
+#   · las fotos y los logos que el HTML usa
 #   · las DOS TIPOGRAFÍAS y la lámina de íconos, que NO las nombra el HTML
 #     sino el CSS
 #
@@ -48,10 +49,24 @@ mkdir -p dist/css dist/js dist/brand/fotos dist/brand/logo/curvas dist/brand/log
 
 cp index.html reservar.html mis-turnos.html panel.html dist/
 
+# EL SITEMAP va en la RAÍZ del sitio: un sitemap sólo puede listar
+# direcciones que cuelguen de su propia carpeta, así que uno guardado en
+# `/algo/sitemap.xml` no podría hablar de `/`.
+cp sitemap.xml dist/
+
 cp css/tokens.css css/styles.css dist/css/
 cp js/*.js dist/js/
 
-cp brand/fotos/entrar-ejemplo.jpg brand/fotos/hero-ejemplo.jpg dist/brand/fotos/
+# 🔴 ACÁ DECÍA `hero-ejemplo.jpg` Y `entrar-ejemplo.jpg` —28-dic-2026—. Las
+# fotos propias de Cecilia entraron al repo y el HTML pasó a pedirlas, pero
+# ESTA LÍNEA quedó nombrando a las de banco: el sitio se publicó pidiendo
+# `hero.jpg` y sirviendo un 404. **Tres huecos blancos donde van las fotos,
+# sin un solo error en ningún log.** Es el mismo modo de falla que las
+# tipografías caídas del 1-oct: una lista escrita a mano no se entera de que
+# el HTML cambió de archivo.
+cp brand/fotos/hero.jpg brand/fotos/nosotros.jpg dist/brand/fotos/
+cp brand/fotos/entrar.jpg brand/fotos/entrar-ancha.jpg dist/brand/fotos/
+cp brand/fotos/og-compartir.jpg dist/brand/fotos/
 cp brand/fotos/iconos-del-brief.png dist/brand/fotos/
 cp brand/fonts/*.ttf dist/brand/fonts/
 cp brand/logo/curvas/cb-apilado-curvas.svg brand/logo/curvas/cb-wordmark-curvas.svg dist/brand/logo/curvas/
@@ -64,5 +79,24 @@ cp brand/logo/curvas/cb-apilado-curvas.svg brand/logo/curvas/cb-wordmark-curvas.
 # La versión blanca es la que va sobre el banner oscuro (`_shared/avisos.ts`).
 cp brand/logo/png/cb-apilado-1200-blanco.png dist/brand/logo/png/
 
+# EL ÍCONO DE LA PESTAÑA, en los dos tamaños que pide el `head`: 32 para el
+# navegador y 180 para el atajo de iOS en la pantalla de inicio.
+cp brand/logo/png/cb-submarca-32.png brand/logo/png/cb-submarca-180.png dist/brand/logo/png/
+
 echo "✓ dist/ armado"
 du -sh dist
+
+# 🔴 EL CHEQUEO CORRE SOBRE `dist/`, NO SOBRE EL REPO — y ése era el agujero.
+#
+# El verificador siempre aceptó una raíz por argumento, pensada justo para
+# esto, y nadie se la pasaba: corría sobre el repo, donde los archivos SÍ
+# están. Por eso dio verde mientras el sitio publicado servía tres 404.
+#
+# **Un chequeo que no mira lo que de verdad se publica no verifica nada.**
+#
+# Corre acá adentro, así que el `set -e` de arriba corta el build de Cloudflare
+# si falta un archivo: el sitio roto no llega a publicarse. Es la diferencia
+# entre un chequeo que avisa y uno que frena.
+echo
+echo "— verificando lo que se va a publicar —"
+python3 tools/verificar-enlaces.py dist/
