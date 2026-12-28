@@ -15,11 +15,17 @@
     ⚠️ `mis-turnos` y `panel` NO la llevan, y no es un olvido: las dos tienen
     `noindex`, y poner `canonical` en una página que se pide no indexar le
     manda dos órdenes contradictorias al buscador.
+
+    🔴 Y VA SIN `.html`, que acá no es cosmética. El servidor responde esa
+    dirección con un 307 hacia `/reservar`, así que un `canonical` con
+    `.html` señalaría como buena una dirección que redirige — el sitio
+    enlaza sin extensión desde el 2-oct-2026 justo por eso.
+    **Medido contra el dominio publicado, no leído del código.**
   -->
-  <link rel="canonical" href="https://cbodontologiayestetica.com.ar/reservar.html">
+  <link rel="canonical" href="https://cbodontologiayestetica.com.ar/reservar">
 
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://cbodontologiayestetica.com.ar/reservar.html">
+  <meta property="og:url" content="https://cbodontologiayestetica.com.ar/reservar">
   <meta property="og:site_name" content="CB Odontología y Estética">
   <meta property="og:locale" content="es_AR">
   <meta property="og:title"
