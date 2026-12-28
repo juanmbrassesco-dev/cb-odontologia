@@ -75,6 +75,13 @@
     `Dentist` es el tipo de NEGOCIO, no una credencial: declararlo no afirma
     ninguna especialidad de nadie.
 
+    ⚠️ LOS TRATAMIENTOS VAN EN `hasOfferCatalog`, NO EN `availableService`.
+    La primera versión usaba `availableService` y el validador devolvió 0
+    errores y 9 ADVERTENCIAS: esa propiedad existe en schema.org, pero no
+    para `Dentist` —es de `MedicalClinic` y `Physician`—, así que los nueve
+    tratamientos quedaban escritos y el buscador los descartaba.
+    **Cero errores no es lo mismo que cero advertencias.**
+
     ⚠️ SE LEE Y SE VERIFICA, no se da por bueno porque "parece JSON":
     search.google.com/test/rich-results sobre la dirección publicada.
   -->
@@ -137,17 +144,75 @@
       "jobTitle": "Odontóloga",
       "identifier": "Matrícula 3636/01"
     },
-    "availableService": [
-      { "@type": "MedicalProcedure", "name": "Blanqueamiento" },
-      { "@type": "MedicalProcedure", "name": "Limpieza" },
-      { "@type": "MedicalProcedure", "name": "Carillas" },
-      { "@type": "MedicalProcedure", "name": "Ortodoncia" },
-      { "@type": "MedicalProcedure", "name": "Restauración" },
-      { "@type": "MedicalProcedure", "name": "Endodoncia" },
-      { "@type": "MedicalProcedure", "name": "Extracción" },
-      { "@type": "MedicalProcedure", "name": "Cirugía" },
-      { "@type": "MedicalProcedure", "name": "Strass dentales" }
-    ],
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Tratamientos",
+      "itemListElement": [
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "MedicalProcedure",
+            "name": "Blanqueamiento"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "MedicalProcedure",
+            "name": "Limpieza"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "MedicalProcedure",
+            "name": "Carillas"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "MedicalProcedure",
+            "name": "Ortodoncia"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "MedicalProcedure",
+            "name": "Restauración"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "MedicalProcedure",
+            "name": "Endodoncia"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "MedicalProcedure",
+            "name": "Extracción"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "MedicalProcedure",
+            "name": "Cirugía"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "MedicalProcedure",
+            "name": "Strass dentales"
+          }
+        }
+      ]
+    },
     "potentialAction": {
       "@type": "ReserveAction",
       "target": {
