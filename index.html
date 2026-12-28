@@ -138,17 +138,28 @@
   <main class="pagina">
 
     <!--
-      EL HERO. La foto ocupa la pantalla y el texto va ENCIMA, no debajo. Lo que
-      hace legible al texto no es su color: es el VELO, un degradado del propio
-      grafito de la marca que baja de transparente arriba a casi opaco abajo.
+      EL HERO. El texto NUNCA va encima de la foto: de 768 para arriba van en
+      dos columnas, y por debajo la foto va arriba y el texto abajo. En los dos
+      casos el titular se apoya en el marfil del fondo, no en la imagen.
 
-      ⚠️ LA FOTO ES DE EJEMPLO. Cuando llegue la de Cecilia se reemplaza el
-      archivo y se reescribe el `alt`, que hoy describe una foto de catálogo.
+      🔴 ANTES HABÍA UN VELO —un degradado de grafito sobre la foto que
+      hacía legible al texto puesto encima— Y SE SACÓ EL 28-12-2026. Lo pidió
+      Juan mirando los tres anchos juntos: el velo existía a 390 y a 768 y no a
+      1280, así que la portada se comportaba de dos maneras distintas según la
+      pantalla. Y con una foto de fondo BLANCO —la de la sesión propia— el velo
+      daba un gris lavado que con la foto de ejemplo, de fondo oscuro, no se
+      notaba. La forma sin velo no se inventó acá: ya estaba escrita y
+      mantenida en el CSS como la forma base del hero.
+
+      🏁 YA NO ES DE EJEMPLO. Desde el 28-12-2026 es una foto propia de la
+      sesión de noviembre. Queda escrito qué reemplazó, porque era un frente
+      abierto: antes había acá una persona identificable de un banco de
+      imágenes, y la licencia de un banco no es el permiso de esa persona.
     -->
-    <section class="hero hero-velo" id="inicio">
+    <section class="hero hero-portada" id="inicio">
       <img class="hero-foto"
-           src="brand/fotos/hero-ejemplo.jpg"
-           alt="Una paciente sonriendo, de frente, con luz cálida">
+           src="brand/fotos/hero.jpg"
+           alt="Una mujer sonriendo, de perfil, sobre un fondo claro">
 
       <div class="hero-texto">
         <div class="filo"></div>
@@ -232,18 +243,19 @@
       afirmaciones sobre ella y sobre el consultorio; ninguna se publica sin
       que las confirme.
 
-      🔴 Y VA SIN RETRATO A PROPÓSITO, igual que los testimonios. La foto que
-      usa el tablero es de banco —Unsplash, de otra persona— y acá quedaría
-      al lado del nombre y la matrícula de Cecilia: se lee como ella. En una
-      maqueta con su franja de «en construcción» se entiende; en la página,
-      no. Entra cuando exista la suya, y el hueco dice qué falta.
+      🏁 YA TIENE RETRATO, Y ES EL SUYO (28-12-2026). El motivo por el que iba
+      sin foto se cumplió, así que queda escrito en vez de borrarse: la del
+      tablero era de banco —Unsplash, de otra persona— y acá, al lado del
+      nombre y la matrícula de Cecilia, se leía como ella. Ahora la foto ES
+      ella, sacada en el consultorio, así que el problema no existe.
     -->
     <section class="nosotros nosotros-dentro" id="nosotros">
       <h2 class="nosotros-titulo">Nosotros</h2>
-      <div class="nosotros-marco"><div class="nosotros-hueco">
-        Retrato de Cecilia en el consultorio.<br>
-        Vertical, 4:5. Todavía no existe.
-      </div></div>
+      <div class="nosotros-marco">
+        <img class="nosotros-retrato"
+             src="brand/fotos/nosotros.jpg"
+             alt="Cecilia Brassesco, de frente, en el consultorio">
+      </div>
       <div class="nosotros-texto">
         <h3 class="nosotros-nombre">Cecilia Brassesco</h3>
         <p class="nosotros-matricula">Matrícula 3636/01</p>

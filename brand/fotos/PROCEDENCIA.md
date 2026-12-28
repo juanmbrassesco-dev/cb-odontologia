@@ -1,8 +1,68 @@
-# Fotos de ejemplo
+# Procedencia de las fotos
 
-**Ninguna de estas fotos es la foto del sitio.** Son de banco y están acá para
-que la maqueta se pueda mirar con contenido real en vez de con un rectángulo
-gris. **Se reemplazan por fotos propias antes de publicar.**
+**Hay DOS grupos en esta carpeta y no se mezclan:** las **propias**, que son las
+que publica el sitio, y las de **ejemplo** —banco de imágenes—, que ya no se
+publican y siguen acá porque los tableros de marca las usan.
+
+---
+
+## 🏁 LAS PROPIAS — son las que están en el sitio *(28-dic-2026)*
+
+Salen de la sesión de fotos que Cecilia encargó en **noviembre de 2026**, la que
+pidió `brand/BRIEF-PARA-EL-FOTOGRAFO.md`. **Juan confirmó que la autorización de
+imagen está dada.**
+
+| archivo | medida | dónde va |
+|---|---|---|
+| `hero.jpg` | 1181 × 1772 *(2:3)* | la portada del sitio |
+| `nosotros.jpg` | 1200 × 1500 *(4:5)* | el bloque «Nosotros» |
+| `entrar.jpg` | 1600 × 900 *(16:9)* | las tres pantallas de entrar, en teléfono y tablet |
+| `entrar-ancha.jpg` | 1600 × 492 *(≈3,25:1)* | las mismas tres, de 1280 para arriba |
+
+**Las cuatro vienen RECORTADAS en el archivo, no por el navegador** — es la
+misma decisión que ya estaba escrita más abajo para `nosotros-ejemplo.jpg`: con
+`object-fit: cover` el recorte lo elige el navegador y siempre por el centro;
+recortando antes, **el encuadre es una decisión**.
+
+**Y a las cuatro se les sacaron los metadatos**, verificado en 0 campos EXIF. No
+es prolijidad: una foto sacada con teléfono puede traer **coordenadas GPS del
+consultorio** adentro, y el archivo se publica.
+
+### ⚠️ `entrar-ancha.jpg` es un SEGUNDO RECORTE del mismo original, y hace falta
+
+Es `entrar.jpg` sin el techo ni el piso —del 20 % al 74,7 % del alto—, y existe
+porque **la sala es ANCHA**. En una pantalla de escritorio el 16/9 sólo entra
+achicándose: queda un cuadrado chico en el medio y **las sillas de espera no se
+leen**. Con el panorámico la foto entra a todo el ancho y las sillas pasan de
+237 a 470 px.
+
+**Al revés también sería malo, y por eso son dos archivos y no uno:** el
+panorámico en un teléfono es una tira de 127 px de alto. El HTML sirve uno u
+otro con `<picture>` + `<source media>`; el porqué completo está en el comentario
+de `mis-turnos.html`.
+
+🔑 **La regla que dejó, y vale para cualquier foto futura de este sitio: si una
+foto no se puede recortar, su ALTO no es libre —lo fija el ancho—, así que un
+tope de alto sólo se cumple recortando.** Se achica el ancho, o se recorta el
+archivo a una proporción que entre. *Se llegó después de tres intentos que
+ponían el tope en el lugar equivocado.*
+
+### Lo que TODAVÍA no está cerrado con las propias
+
+- 🔴 **La CESIÓN DE USO por escrito.** Por la **Ley 11.723** el autor de una foto
+  es quien la saca, no quien la encarga: la cesión *(sitio, redes, impreso y
+  publicidad, sin límite de tiempo ni territorio)* tiene que figurar en el
+  presupuesto o la factura del fotógrafo.
+- 🔴 **El par ANTES / DESPUÉS sigue sin foto propia**, y por eso sigue fuera —
+  el motivo es el Art. 53 del código de ética, explicado más abajo.
+
+---
+
+## Fotos de ejemplo — YA NO SE PUBLICAN, pero siguen acá
+
+**Son de banco.** Estuvieron para que la maqueta se pudiera mirar con contenido
+real en vez de con un rectángulo gris, y **las reemplazaron las propias el
+28-dic-2026**. No se borran porque **los tableros de marca las siguen usando**.
 
 | archivo | autor | fuente | licencia |
 |---|---|---|---|

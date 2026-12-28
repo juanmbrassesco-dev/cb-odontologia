@@ -59,8 +59,31 @@
     -->
     <section id="paso-entrar">
 
-      <img class="entrar-foto" src="brand/fotos/entrar-ejemplo.jpg"
-           alt="Sala de espera de CB Odontología y Estética">
+      <!--
+        DOS RECORTES DE LA MISMA FOTO, y el navegador elige: el 16/9 en teléfono y
+        tablet, el panorámico en escritorio.
+
+        NO es optimización de peso, es ENCUADRE. La sala es ANCHA, así que el 16/9
+        en una pantalla de escritorio sólo entra achicándose: queda un cuadrado
+        chico en el medio de 1280 y las sillas de espera no se leen —lo levantó
+        Juan el 28-12-2026, «se ven poco las sillas»—. El panorámico tira el techo
+        y el piso, que no dicen nada, y con eso la foto entra A TODO EL ANCHO: las
+        sillas pasan de 237 a 470 px, y la pantalla sigue entrando entera.
+
+        ⚠️ Al revés también sería malo, y por eso son dos archivos y no uno: el
+        panorámico en un teléfono es una tira de 127 px de alto.
+
+        El recorte sale del archivo original, del 19 % al 77 % del alto. Si hay que
+        rehacerlo está en tools/ la cuenta; el que manda es brand/fotos/entrar.jpg.
+      -->
+
+      <picture>
+        <source media="(min-width: 1280px)"
+                srcset="brand/fotos/entrar-ancha.jpg">
+
+        <img class="entrar-foto" src="brand/fotos/entrar.jpg"
+             alt="Sala de espera de CB Odontología y Estética">
+      </picture>
 
       <div class="entrar">
         <h1>Mis turnos</h1>
