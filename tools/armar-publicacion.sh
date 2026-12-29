@@ -54,6 +54,20 @@ cp index.html reservar.html mis-turnos.html panel.html dist/
 # `/algo/sitemap.xml` no podría hablar de `/`.
 cp sitemap.xml dist/
 
+# EL ARCHIVO DE VERIFICACIÓN DE GOOGLE SEARCH CONSOLE.
+#
+# QUÉ ES: una página de una sola línea que Google pide para creer que el
+# sitio es nuestro. El NOMBRE del archivo es la prueba —lo genera Google al
+# crear la propiedad— así que no se renombra ni se guarda adentro de una
+# carpeta: Google lo busca en la RAÍZ del sitio, en esa dirección exacta.
+#
+# 29-dic-2026. La propiedad vive en la cuenta de Google de Cecilia.
+#
+# 🔴 NO SE BORRA NUNCA, aunque la verificación ya haya salido bien: Google
+# lo vuelve a pedir cada tanto y, si no está, la propiedad se cae sola. **No
+# falla con error: el tablero simplemente deja de tener datos.**
+cp google90109c0ecc345dbb.html dist/
+
 cp css/tokens.css css/styles.css dist/css/
 cp js/*.js dist/js/
 
