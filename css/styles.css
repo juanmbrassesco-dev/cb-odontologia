@@ -1955,10 +1955,19 @@ textarea.caja {
   border-radius: var(--radio);
 }
 
-/* 🔴 EL QR NO EXISTE EN MÓVIL NI EN TABLET, y no es que se esconda: nadie
-   escanea su propia pantalla. Se DIBUJA recién en escritorio, que es donde el
-   paciente no puede tocar un enlace de WhatsApp y necesita el teléfono en la
-   mano. Decidido en la § 4 y pedido por Cecilia. */
+/* 🔴 EL QR NO EXISTE EN EL TELÉFONO, y no es que se esconda: nadie escanea su
+   propia pantalla. Se DIBUJA de 768 para arriba. Decidido en la § 4 y pedido
+   por Cecilia.
+
+   ⚠️ ACÁ DECÍA «NI EN TABLET… recién en escritorio», y se corrigió el
+   29-dic-2026 MIRÁNDOLO a cada ancho, que es lo único que lo podía decidir.
+   El motivo del cambio no es estético: 768 px no es «una tablet», es también
+   una ventana de navegador a media pantalla en una PC — ahí hay mouse, no
+   hay dedo, y el QR hace exactamente lo que vino a hacer.
+
+   🔑 Y al costado SALE GRATIS: la sección mide 657 px de alto con QR y 657
+   sin QR. Puesto debajo costaba 280 px más. La misma pieza, en dos lugares
+   distintos, no cuesta lo mismo. */
 .contacto-qr {
   display: none;
 }
@@ -2025,35 +2034,63 @@ textarea.caja {
     line-height: var(--alto-h2);
   }
 
-  /* 🔴 EL QR ES UNA FILA MÁS DE LA TARJETA — tercera forma, y es la que pidió
-     Juan: «metele blanco alrededor de todo y que se una desde el blanco de
-     arriba».
+  /* 🔴 EL QR ES LA SEGUNDA COLUMNA DE LA SECCIÓN — cuarta forma, y la decidió
+     Juan el 29-dic-2026 mirando las tres anteriores puestas al lado.
 
-     Las dos anteriores fallaron por lo mismo aunque se vieran distintas: las
-     dos lo trataban como una PIEZA APARTE. Primero una tarjeta con borde al
-     costado, que competía con los datos; después un cuadrado blanco suelto
-     sobre el marfil, que quedaba flotando. Acá no hay pieza aparte — el QR
-     vive DENTRO de la tarjeta, sobre el mismo blanco, separado de la fila de
-     arriba por la misma línea que separa a todas las demás.
+     Las tres que fallaron lo trataban como una PIEZA APARTE: una tarjeta con
+     borde al costado, que competía con los datos; un cuadrado blanco suelto
+     sobre el marfil, que flotaba; y una fila blanca más abajo de los datos,
+     que lo empujaba fuera de la pantalla. 🔑 Lo que destrabó el problema fue
+     darlo vuelta: la sección no tenía un QR mal puesto, le FALTABA la segunda
+     columna — el hero y «Nosotros» ya son de dos y ésta declaraba un
+     contenedor de 1100 px con una sola columna de 640 adentro.
 
-     Y el blanco de la tarjeta ES la zona de silencio que la norma pide
-     alrededor del código (ISO/IEC 18004, cuatro módulos): no hace falta
-     pintar ningún recuadro propio. */
+     🔴 Y EL QR NO VA ADENTRO DE NINGUNA CAJA BLANCA, que es lo que pidió Juan:
+     va en grafito directamente sobre el marfil, sin borde y sin fondo propio.
+     El marfil ES la zona de silencio que la norma pide alrededor del código
+     (ISO/IEC 18004, cuatro módulos, y el archivo ya los trae).
+     ⚠️ Cambiarle el color a un QR NO es cosmética, así que se midió:
+     grafito sobre marfil da 12,0:1 de contraste y el código decodifica
+     rasterizado a 200, 150 y 120 px. La prueba se corrió a los tamaños
+     CHICOS a propósito: en grande anda cualquiera. */
+  .bloque-contacto {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* El techo de 640 px lo pone la regla de arriba para que una línea de texto
+     no se vaya de largo. Adentro del grid sobra: la columna ya la acota. */
+  .contacto {
+    max-width: none;
+  }
+
   .contacto-qr {
     display: block;
-    padding: 28px 14px 24px;
-    border-top: 1px solid var(--dorado-claro);
     text-align: center;
   }
 
-  /* 180 px de lado. El piso no es estético: los módulos de este código
+  /* 200 px de lado. El piso no es estético: los módulos de este código
      necesitan al menos 2 px en pantalla para que la cámara los separe. */
   .qr {
     display: block;
-    width: 180px;
-    height: 180px;
+    width: 200px;
+    height: 200px;
     margin-left: auto;
     margin-right: auto;
+  }
+
+  /* 🔑 EL TECHO DE 200 ES LO QUE HACE QUE LA COLUMNA CIERRE CON EL BORDE
+     DERECHO. Sin él, este renglón es más ancho que el código, la columna
+     mide lo que mide el TEXTO y el QR queda unos 19 px adentro del margen —
+     desalineado contra la línea dorada del pie, que sí llega al borde. */
+  .qr-pie {
+    max-width: 200px;
+    margin: 12px auto 0;
+    font-size: var(--tipo-chico);
+    line-height: 1.45;
+    color: var(--grafito);
   }
 
 }

@@ -83,6 +83,13 @@ cp brand/fotos/entrar.jpg brand/fotos/entrar-ancha.jpg dist/brand/fotos/
 cp brand/fotos/og-compartir.jpg dist/brand/fotos/
 cp brand/fotos/iconos-del-brief.png dist/brand/fotos/
 cp brand/fonts/*.ttf dist/brand/fonts/
+
+# EL QR DE WHATSAPP DE LA SECCIÓN CONTACTO. Va nombrado a mano como todo lo
+# demás de este script: si falta la línea, el sitio pide un archivo que no
+# existe y queda un hueco sin un solo error en ningún log — que es exactamente
+# lo que pasó con las tres fotos el 28-dic-2026.
+mkdir -p dist/brand/qr
+cp brand/qr/whatsapp.svg dist/brand/qr/
 cp brand/logo/curvas/cb-apilado-curvas.svg brand/logo/curvas/cb-wordmark-curvas.svg dist/brand/logo/curvas/
 
 # 🔴 ESTE PNG NO LO USA EL SITIO: LO USAN LOS CORREOS, y por eso se publica acá.

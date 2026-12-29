@@ -561,6 +561,33 @@
         <span class="enlace">contacto@cbodontologiayestetica.com.ar</span>
       </a>
       </div>
+
+      <!--
+        EL QR NO ES DECORACIÓN NI RELLENO DE UN HUECO: contesta algo que en
+        pantalla grande no se puede hacer. El enlace «Escribinos por WhatsApp»
+        abre WhatsApp Web, que si no hay sesión iniciada pide escanear su
+        propio código; éste salta ese rodeo y abre la conversación en el
+        teléfono, que es donde la persona la va a seguir.
+
+        🔴 NO SE DIBUJA EN EL TELÉFONO, y lo decide el CSS, no este archivo:
+        nadie escanea su propia pantalla. Medido el 29-dic-2026 a 390 px —
+        puesto abajo sumaba 281 px de scroll, un 45 % más de sección, para
+        algo inusable ahí.
+
+        ⚠️ DE 768 PARA ARRIBA SÍ, y el motivo no es «tablet»: ese rango es
+        también una ventana de navegador a media pantalla en una PC, donde
+        hay mouse y no hay dedo. Al costado no cuesta un solo píxel de alto
+        (657 px con QR y sin QR, medidos), porque entra en el vacío que ya
+        estaba ahí.
+      -->
+      <div class="contacto-qr">
+        <img class="qr"
+             src="brand/qr/whatsapp.svg"
+             alt="Código QR que abre la conversación de WhatsApp del consultorio"
+             width="200"
+             height="200">
+        <p class="qr-pie">Escaneá con la cámara<br>y escribinos por WhatsApp</p>
+      </div>
     </div>
     </section>
     <!--
