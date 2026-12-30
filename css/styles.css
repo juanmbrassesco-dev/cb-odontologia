@@ -2093,6 +2093,25 @@ textarea.caja {
     color: var(--grafito);
   }
 
+  /* ⚠️ `.contacto .fachada` CON DOS CLASES A PROPÓSITO: es la misma trampa que
+     ya documentan los tres selectores de arriba. Las reglas base de `.fachada`
+     viven MÁS ABAJO en este archivo, y con la misma prioridad gana la última
+     escrita — con una sola clase, esto no se aplicaría y no daría error.
+
+     En escritorio la tarjeta no existe, así que los datos pierden su padding y
+     la foto también. Los 22 px de abajo son los que ya separan un dato del
+     siguiente.
+
+     🔑 EL TECHO DE 420 LO FIJA EL ARCHIVO, NO EL GUSTO: la foto mide 960 px de
+     ancho, y a 420 se dibuja a 2,3× — nítida en una pantalla retina. En los
+     640 px que deja la columna caería a 1,5× y el retoque del asfalto
+     empezaría a asomar. Es el único tamaño de este sitio que lo decide la
+     materia prima y no la maqueta. */
+  .contacto .fachada {
+    max-width: 420px;
+    padding: 0 0 22px;
+  }
+
 }
 
 /* 🔴 EL ACCESO FIJO A WHATSAPP — SÓLO DE ESCRITORIO.
@@ -2219,6 +2238,32 @@ textarea.caja {
   margin-top: 8px;
   font-size: var(--tipo-chico);
   line-height: var(--alto-chico);
+}
+
+/* LA FACHADA CUELGA DE LA DIRECCIÓN, NO DE LA SECCIÓN, y eso lo decide el
+   hecho de que NO lleve la línea dorada de arriba. Cada `.dato-contacto`
+   abre con una: la foto no, así que se lee como parte del bloque de la
+   dirección y no como un quinto dato.
+
+   Los 14 px laterales son los MISMOS del padding de `.dato-contacto` —no un
+   número elegido—: así el borde de la foto cae en la vertical exacta del
+   texto que tiene arriba. */
+.fachada {
+  margin: 0;
+  padding: 0 14px 14px;
+}
+
+/* 🔴 `height: auto` NO ES DECORATIVO, y este proyecto ya se comió el caso una
+   vez: el `<img>` trae `height="640"` como ATRIBUTO, y un alto fijo le GANA a
+   `aspect-ratio` sin dar ningún error. La foto se dibuja vertical, con la
+   proporción puesta y aplicada, y nada avisa. Medido con una sonda. */
+.fachada img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 1px solid var(--dorado-claro);
 }
 
 

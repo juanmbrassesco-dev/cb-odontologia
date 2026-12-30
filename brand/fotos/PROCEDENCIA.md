@@ -18,6 +18,7 @@ imagen está dada.**
 | `nosotros.jpg` | 1200 × 1500 *(4:5)* | el bloque «Nosotros» |
 | `entrar.jpg` | 1600 × 900 *(16:9)* | las tres pantallas de entrar, en teléfono y tablet |
 | `entrar-ancha.jpg` | 1600 × 492 *(≈3,25:1)* | las mismas tres, de 1280 para arriba |
+| `fachada.jpg` | 960 × 640 *(3:2)* | el bloque «Contacto», colgada del dato de la dirección |
 | `og-compartir.jpg` | 1200 × 630 *(1,905:1)* | **no la muestra ninguna página**: es la vista previa del enlace |
 
 ### `og-compartir.jpg` no se ve en el sitio, y por eso se olvida
@@ -39,6 +40,43 @@ recortando antes, **el encuadre es una decisión**.
 **Y a las CINCO se les sacaron los metadatos**, verificado en 0 campos EXIF. No
 es prolijidad: una foto sacada con teléfono puede traer **coordenadas GPS del
 consultorio** adentro, y el archivo se publica.
+
+### 🔴 `fachada.jpg` ES LA ÚNICA CON RETOQUE GENERATIVO, y no sale de la sesión *(29-dic-2026)*
+
+**No la sacó el fotógrafo.** La sacó Juan con un teléfono, de tarde, y es la
+única que hay del frente: el brief del fotógrafo no pidió la fachada —ese es el
+fallo del brief, no del fotógrafo—.
+
+**Qué se le hizo, en orden:**
+
+1. **Se le sacaron DOS AUTOS estacionados delante, con IA.** Lo hizo Juan antes
+   de mandarla.
+2. **Recorte 3:2 desde el 22 % del alto** —el original es vertical de
+   960 × 1280—: deja la fachada entera, saca la mitad del asfalto y casi todo
+   el cielo con cables. Recortada en el ARCHIVO, como las otras cuatro.
+3. **Luz: `brightness` 1,05 · `contrast` 1,06 · `saturate` 1,04.** Ajuste
+   corriente, del que se le hace a cualquier foto. **No se le tocó la luz con
+   IA**, aunque esa fue la primera idea.
+4. **Metadatos verificados en 0 campos** de GPS, modelo y fecha, como las
+   otras.
+
+🔑 **DÓNDE ESTÁ LA FRONTERA DEL RETOQUE, porque este archivo la cruza por
+primera vez y conviene dejarla escrita:** sacar **objetos de paso** —dos autos
+que mañana no están— no cambia el lugar. Cambiar la **luz**, el **color del
+revoque** o un **detalle de la fachada** sí lo cambiaría, porque la foto existe
+para que alguien RECONOZCA la casa al llegar: si no coincide con lo que ve
+desde la vereda, la foto deja de hacer su trabajo y pasa a estorbarlo.
+
+⚠️ **Y ESTA FOTO NO SE AMPLÍA.** Ampliada ×3 se le ve una **banda de asfalto
+sin grano** donde estaban los autos y un **empalme raro en el cordón**. Al
+tamaño en que se publica, no. De ahí sale el techo de **420 px en escritorio**
+que tiene el CSS: a ese ancho el archivo de 960 se dibuja a 2,3× —nítido en una
+pantalla retina—; en los 640 px que deja la columna caería a 1,5× y el retoque
+empezaría a asomar. **No sirve para imprenta.**
+
+🏁 **Lo que la reemplaza el día que exista:** una foto del frente sacada con
+cámara, de mañana o al atardecer, sin autos de verdad delante y con 3000 px de
+lado largo. Está anotada en el brief corregido.
 
 ### ⚠️ `entrar-ancha.jpg` es un SEGUNDO RECORTE del mismo original, y hace falta
 
