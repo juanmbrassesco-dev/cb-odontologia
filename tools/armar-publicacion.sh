@@ -117,7 +117,16 @@ cp brand/fonts/*.ttf dist/brand/fonts/
 # lo que pasó con las tres fotos el 28-dic-2026.
 mkdir -p dist/brand/qr
 cp brand/qr/whatsapp.svg dist/brand/qr/
-cp brand/logo/curvas/cb-apilado-curvas.svg brand/logo/curvas/cb-wordmark-curvas.svg dist/brand/logo/curvas/
+# 🔴 LOS LOGOS SE COPIAN POR GLOB, NO POR NOMBRE — 30-12-2026, y es la MISMA
+# lección que ya se aplicó a las fotos cuatro commits antes. Acá decía
+# `cb-apilado-curvas.svg cb-wordmark-curvas.svg`, y el día que el pie pasó a
+# fondo oscuro y el HTML empezó a pedir la versión BLANCA del apilado, la
+# línea no se enteró: el sitio habría salido con un hueco donde va la marca.
+#
+# ⚠️ Copia los nueve y pesan 148 KB en total. Es más de lo que el sitio usa, y
+# se acepta a sabiendas: el costo de publicar un SVG de más es unos kilobytes;
+# el de olvidarse uno es una página rota sin un solo error en el log.
+cp brand/logo/curvas/*.svg dist/brand/logo/curvas/
 
 # 🔴 ESTE PNG NO LO USA EL SITIO: LO USAN LOS CORREOS, y por eso se publica acá.
 # Un correo no puede traer la imagen adentro —Gmail bloquea las `data:` URI— ni

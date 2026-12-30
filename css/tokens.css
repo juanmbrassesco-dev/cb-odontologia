@@ -31,6 +31,26 @@
      el del brief queda sólo para fondos, líneas e íconos. */
   --dorado-texto: #896D41;
 
+  /* ══ LOS COLORES DE LA BANDA OSCURA ══ — 30-12-2026, con el rediseño.
+
+     🔴 POR QUÉ SON TOKENS PROPIOS Y NO «EL MARFIL SOBRE EL GRAFITO»: porque
+     un fondo oscuro NO es la paleta clara dada vuelta. Los tonos de apoyo
+     tienen que recalcularse, no invertirse — el gris de las aclaraciones de
+     la página clara (#615E58) sobre grafito da 1,4 y es ilegible, y el
+     dorado de texto (#896D41), que existe justo porque el dorado del brief
+     no llegaba sobre marfil, acá da 2,8 y tampoco llega. Sobre oscuro hace
+     falta el dorado CLARO, que es el que se usaba de fondo.
+
+     Los cuatro pares están medidos contra `--oscuro-fondo`, no estimados:
+       texto         #FAF7F2 → 12,00
+       texto-segundo #BDB9B2 →  6,56
+       acento        #E4D6BC →  9,04
+     El piso de la norma es 4,5 para texto corriente y 3,0 para un dibujo. */
+  --oscuro-fondo: var(--grafito);
+  --oscuro-texto: var(--marfil);
+  --oscuro-texto-segundo: #BDB9B2;
+  --oscuro-acento: var(--dorado-claro);
+
   /* El grafito aclarado hasta el piso de 3.0 de los bordes de control.
      Un borde más claro que esto no se ve y el campo deja de leerse. */
   --borde: #8A8880;
