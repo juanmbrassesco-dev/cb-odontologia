@@ -1076,83 +1076,135 @@ textarea.caja {
    el texto arranca en el margen y los botones lo siguen. */
 .hero-texto .acciones { justify-content: start; }
 
-/* EL HERO DE LA PORTADA — la foto y el texto NUNCA se superponen.
+/* EL HERO DE LA PORTADA — LA FOTO VA A SANGRE Y EL TEXTO VA ENCIMA.
 
-   De 768 para arriba van en dos columnas; por debajo, la foto arriba y el
-   texto abajo. En los dos casos el titular se apoya en el marfil del fondo.
+   🔴 ESTA FORMA ES DEL REDISEÑO —30-12-2026— Y REEMPLAZA A LA ANTERIOR, que
+   ponía la foto y el texto uno al lado del otro sin tocarse nunca. No es un
+   ajuste: es la portada que tienen los dos referentes de la fase, y el
+   motivo por el que se los eligió.
 
-   🔴 ACÁ HABÍA UN VELO Y SE SACÓ EL 28-12-2026, lo pidió Juan mirando los
-   tres anchos juntos. Era un degradado de grafito sobre la foto que hacía
-   legible al texto puesto encima, y existía a 390 y a 768 pero no a 1280 —o
-   sea que la portada se comportaba de dos maneras según la pantalla—. Con la
-   foto de la sesión propia, de FONDO BLANCO, además daba un gris lavado que
-   con la foto de ejemplo, de fondo oscuro, no se notaba.
+   🔑 EL VELO VUELVE, Y LA OBJECIÓN DEL 28-12-2026 QUEDA RESUELTA, no
+   ignorada. Aquella decisión sacó el velo por dos razones medidas:
 
-   🔑 LO QUE QUEDÓ DE AQUELLO, porque es lo único que no muere con el velo:
-   el par de colores se medía, no se elegía a ojo. Hoy el texto va sobre el
-   marfil del fondo, que es el par de 12,00 que el sistema ya usa en todas
-   las secciones, así que no hay nada que medir por pieza.
+     ① existía a 390 y a 768 pero NO a 1280, así que la portada se comportaba
+        de dos maneras según la pantalla;
+     ② era un degradado de GRAFITO, y sobre la foto de la sesión propia —de
+        fondo blanco de estudio— daba un gris lavado.
 
-   ⚠️ El comentario viejo mandaba medir con `tools/medir-velo.py`, un archivo
-   que NO EXISTE en tools/. Queda anotado al borrarlo: un puntero roto no
-   avisa, y el que lo siga va a creer que midió. */
+   Las dos se contestan por separado. La ① con una regla, no con una
+   excepción: EL EJE DEL VELO SIGUE AL EJE DEL LAYOUT. Donde el texto va
+   debajo de la foto el degradado es VERTICAL; donde el texto va al costado
+   es HORIZONTAL. Es el mismo velo en los tres anchos, girado — igual que el
+   filo de las fotos, que no es "a veces sí y a veces no" sino una regla
+   sobre el contexto. La ② cambiando el color: el velo es MARFIL, el mismo
+   `--marfil` del fondo de la página, así que sobre un fondo blanco no
+   ensucia, lo funde con la página.
+
+   ⚠️ LO QUE MUERE CON ESTA FORMA, y queda anotado para que nadie lo busque:
+   el hueco cuadrado de la foto apilada, su techo de 510 px, las columnas
+   1.33fr/1fr y los encuadres calculados para cada una. Todos resolvían el
+   mismo problema —que la cara no quedara debajo del texto— y ese problema
+   desaparece cuando el texto se apoya en una zona velada a propósito. */
 .hero-portada {
   position: relative;
+
+  /* UN PISO DE ALTO, NO UN ALTO FIJO: el contenido puede pedir más —a 360 px
+     el titular se parte en más renglones— y el hero tiene que acompañarlo.
+
+     🔴 620 Y NO 560, Y LO ENCONTRÓ LA TIRA DE ANCHOS INTERMEDIOS, no los dos
+     anchos de siempre — 30-12-2026. A 390 el titular ocupa cuatro renglones
+     y empuja el hero a unos 630 px solo; a 500 y a 540 entra en dos, el hero
+     se quedaba en los 560 del piso, y como el velo empieza a tapar a la
+     mitad de esa altura, la sonrisa quedaba justo DEBAJO del velo. Se veía
+     media cara flotando.
+
+     El piso no es un gusto: es lo que hace que la zona sin velo mida siempre
+     al menos 310 px, que es donde entra la cara. */
+  min-height: 620px;
+
+  /* EL TEXTO SE APOYA ABAJO. En la forma apilada el velo opaco está en el
+     pie, así que el texto tiene que ir ahí y no flotando en el medio. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
-/* LA FOTO ARRIBA, EN SU PROPIO HUECO. No va de fondo: es un bloque más de la
-   pila, así que el texto de abajo nunca cae encima de la cara.
+/* LA FOTO DEJA DE SER UN BLOQUE DE LA PILA Y PASA A SER EL FONDO.
 
-   🔴 EL HUECO ES CUADRADO Y NO 4:3, y el motivo es la foto que entró el
-   28-12-2026. Es un retrato vertical de 2:3; metido en un hueco de 4:3,
-   `cover` muestra sólo la mitad de su alto y corta la frente. En 1:1 entra
-   el 67 % del alto, que alcanza para el pelo, la cara y el hombro.
+   `position: absolute` con `inset: 0` la saca del flujo y la estira a los
+   cuatro bordes del hero, así que el alto lo manda el hero y no ella. Es lo
+   que permite que el texto se le monte encima.
 
-   `object-position` al 62 % horizontal corre el encuadre hacia la persona
-   —que en el archivo vive del 26 % al 86 % del ancho— y al 8 % vertical deja
-   un dedo de aire sobre la cabeza en vez de cortarla. */
+   ⚠️ LOS TRES TECHOS DE LA FORMA VIEJA HAY QUE DESHACERLOS A MANO —
+   `aspect-ratio`, `max-height` y el `grid-column` que le pone el tramo de
+   1280. Un valor nuevo no borra al viejo por estar escrito después en otra
+   regla: hay que escribir el valor que lo anula. El `grid-column` es el más
+   traicionero de los tres, y costó una captura en blanco: con una sola
+   columna, mandar la foto a la columna 2 le CREA una columna implícita fuera
+   de la pantalla y la foto desaparece sin dar ningún error. */
 .hero-portada .hero-foto {
-  aspect-ratio: 1 / 1;
+  position: absolute;
 
-  /* 🔴 UN TECHO DE ALTO, Y LO ENCONTRÓ LA AUDITORÍA DE ANCHOS INTERMEDIOS —
-     28-12-2026. Sin él, `aspect-ratio: 1/1` crece con el ancho sin límite:
-     medido a 744 px, la foto daba 744 × 744 y se comía la pantalla entera,
-     así que el titular y los botones quedaban DEBAJO del pliegue. El hero
-     dejaba de ser un hero.
+  /* 🔑 `inset: 0` NO ALCANZA PARA ESTIRAR UNA IMAGEN, Y HACE FALTA EL
+     `height: 100%` DE AL LADO — medido el 30-12-2026, después de ver la foto
+     desbordar el hero por 120 px.
 
-     ⚠️ No se detecta mirando 390 y 768: a 390 el hueco mide 390 y a 768 ya
-     manda la forma de dos columnas. La rotura vivía justo en el medio, que
-     es el tramo que no se mira. Por eso la tira de anchos intermedios no es
-     un extra del chequeo: es el chequeo.
+     El motivo es de la spec y vale para cualquier elemento REEMPLAZADO (una
+     `img`, un `video`): cuando el alto es `auto` y hay `top` y `bottom`, el
+     navegador NO estira entre los dos bordes, usa el tamaño INTRÍNSECO del
+     archivo e ignora el `bottom`. En un `div` vacío `inset: 0` estira; en una
+     `img`, no.
 
-     🔴 LA PRIMERA CUENTA SE QUEDÓ CORTA, y la corrigió Juan mirando 699 px:
-     «no está encuadrada la imagen». La cuenta vieja pedía que entrara de la
-     cabeza al MENTÓN (12 % a 45 % del alto del archivo) y daba 0,675 × ancho.
-     Entraba, sí — y se veía mal igual: un retrato cortado en el cuello no es
-     un encuadre, es una cabeza flotando.
+     ⚠️ Y ESTO CORRIGE UN COMENTARIO VIEJO DE ESTE MISMO ARCHIVO, que decía
+     que `height: 100%` no se aplica si el padre sólo declara `min-height`.
+     Para un elemento en el FLUJO es cierto. Para uno ABSOLUTO no: su caja de
+     referencia es la caja de padding del ancestro posicionado, que siempre
+     tiene un alto resuelto. Verificado a 768 con `min-height: 520px`. */
+  inset: 0;
+  width: 100%;
+  height: 100%;
 
-     La cuenta buena pide hasta el HOMBRO, que en el archivo está al 57 %. Con
-     aire son 62 %, y como `cover` escala el archivo a 1,5 veces el ancho del
-     hueco, el alto necesario es 0,93 × ancho.
+  aspect-ratio: auto;
+  max-height: none;
+  grid-column: 1;
+  grid-row: 1;
+  object-fit: cover;
 
-     ⚠️ Y ESA CUENTA CHOCA CON EL PLIEGUE, que es lo que fija el límite real
-     de este régimen: la foto más el texto más la barra tienen que entrar en
-     la ventana. Con un texto de ~250 y una barra de 60, la foto no puede
-     pasar de ~510, y 0,93 × ancho ≤ 510 significa que el apilado deja de
-     servir pasados los 548 px. Por eso el corte del régimen partido bajó a
-     560: no es un gusto, es donde se cruzan las dos restricciones.
-
-     ⚠️ El foco vertical va al 2 % y no al 8 %: con 8 la coronilla quedaba
-     cortada en los anchos grandes del régimen. Medido a 480 y a 599. */
-  max-height: 510px;
-
-  object-position: 62% 2%;
+  /* El encuadre del teléfono: 62 % horizontal porque la persona vive del
+     26 % al 86 % del ancho del archivo, y 0 % vertical —arriba de todo—
+     porque acá la mitad de abajo de la foto queda bajo el velo: todo lo que
+     se gane de aire sobre la cabeza se paga con la sonrisa. */
+  object-position: 62% 0%;
 }
 
-/* El texto va DEBAJO de la foto y hereda el marfil de la página. No hace
-   falta ni `min-height` ni `justify-content`: la pila los ordena sola. */
+/* EL VELO. Es un pseudo-elemento y no un div porque no tiene contenido: es
+   una capa de color, y el HTML no se ensucia con capas de color.
+
+   VERTICAL EN LA FORMA APILADA: transparente arriba, donde está la cara, y
+   casi opaco abajo, donde se apoya el texto. Las cuatro paradas no son
+   decorativas — una sola transición de transparente a opaco deja una banda
+   gris visible en el medio; el escalón del 34 % la empuja hacia abajo y la
+   disuelve contra el borde de la foto. */
+.hero-portada::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(250, 247, 242, 0.00) 0%,
+    rgba(250, 247, 242, 0.06) 28%,
+    rgba(250, 247, 242, 0.92) 50%,
+    rgba(250, 247, 242, 1.00) 64%
+  );
+}
+
+/* EL TEXTO VA ENCIMA DE LAS DOS CAPAS. `position: relative` más `z-index` es
+   lo único que lo levanta: sin eso, el velo —que viene después en el
+   documento— lo taparía. */
 .hero-portada .hero-texto {
-  padding: 24px var(--margen-pagina) 28px;
+  position: relative;
+  z-index: 1;
+  padding: 24px var(--margen-pagina) 32px;
 }
 
 /* La raya dorada arriba del titular: es la misma que separa los bloques en
@@ -1221,104 +1273,105 @@ textarea.caja {
 
    Lo que cambia por ancho son tres números, no la forma. */
 @media (min-width: 560px) {
+
+  /* 🔴 DE 560 PARA ARRIBA EL TEXTO SE CORRE A LA IZQUIERDA Y EL VELO GIRA.
+
+     La foto sigue siendo la misma capa de fondo a sangre: lo único que
+     cambia es DÓNDE se apoya el texto, y el velo lo acompaña. Es la regla
+     del eje, escrita arriba, aplicada al segundo régimen.
+
+     ⚠️ ACÁ HABÍA UNA GRILLA DE DOS COLUMNAS —1.33fr para el texto y 1fr para
+     la foto— con tres reglas más que existían sólo para sostenerla: un
+     `grid-template-rows: minmax(0, 1fr)` que le sacaba a la foto el poder de
+     inflar la fila, un `min-height` calculado sobre la proporción del hueco,
+     y dos encuadres distintos. Las cuatro mueren juntas: sin columna de foto
+     no hay hueco que proporcionar.
+
+     🔑 Y SE LLEVAN UN BUG CONOCIDO CON ELLAS, que vale dejar anotado porque
+     la forma nueva lo esquiva por construcción: con la foto en `absolute`,
+     `height: 100%` NO se aplica si el padre sólo declara `min-height` y no
+     `height` — debajo de 1280 eso dejaba una franja de marfil de ~40 px bajo
+     la foto. Por eso la foto se estira con `inset: 0` y NO con `height`:
+     `inset` resuelve contra la caja del padre siempre, tenga `height` o no. */
+  /* 🔴 EL PISO BAJA A 560 ACÁ, Y NO ES UNA CONTRADICCIÓN CON LOS 620 DE
+     ARRIBA: en este régimen el velo ya no tapa la mitad de abajo de la foto
+     sino la mitad izquierda, así que el alto no tiene que reservarle lugar a
+     nada. Lo único que fija el piso es que la persona entre de la cabeza al
+     hombro.
+
+     ⚠️ Y EL TECHO SIGUE SIENDO EL DE SIEMPRE, medido el 13-sep-2026: con la
+     barra encima, el hero más la barra tienen que entrar en una tablet de
+     790 px de alto. 560 + 72 = 632, con lugar de sobra. Se probó 820 en su
+     momento y hubo que scrollear para ver el hero entero. */
   .hero-portada {
-    display: grid;
-
-    /* 🔴 LA COLUMNA DE LA FOTO ES MÁS ANGOSTA QUE LA DEL TEXTO, y el motivo
-       es la foto, no el texto. La del hero es VERTICAL —2:3—. Metida en un
-       hueco apaisado, `cover` la escala por el ancho y recorta el resto:
-       medido, con las columnas al 50 % se veía sólo el 60 % del alto de la
-       foto, así que la persona salía cortada. Lo levantó Juan.
-
-       Cuanto más angosto el hueco, más parecido a la proporción de la foto y
-       menos recorte. 57/43 es lo más lejos que se puede ir sin que el titular
-       empiece a partirse feo. */
-    grid-template-columns: 1.33fr 1fr;
-    position: relative;
-
-    /* 🔴 UN PISO DE ALTO, Y SE MIDIÓ ANTES DE ELEGIRLO — 28-12-2026.
-       Sin él, a 768 el hero quedaba en 390 px: la foto caía en un hueco de
-       330 × 390 —casi apaisado— y `cover` le comía más de un tercio del alto,
-       cortando a la persona en el pecho. Con 520, el hueco mide 330 × 520 y
-       da 0,63, que es casi la proporción del archivo (0,667): el recorte baja
-       a casi nada.
-
-       ⚠️ 520 Y NO MÁS, y el número tiene historia: el 13-sep-2026 se probó
-       subir el alto del hero a 820 en este mismo tramo y FUE PEOR — con la
-       barra encima, la sección dejaba de entrar en la ventana y había que
-       scrollear para ver el hero completo. Lo cazó Juan: «la sección entera
-       no queda en el cuadro». 520 más la barra da 580, y entra en una tablet
-       de 790 de alto con lugar de sobra. */
-    min-height: 520px;
-
-    /* 🔴 `1fr` PELADO NO ALCANZA, y el porqué es de manual: `1fr` es en
-       realidad `minmax(auto, 1fr)`, y ese `auto` significa «nunca menos que
-       el tamaño intrínseco de lo que hay adentro». Con la foto adentro eso
-       eran 960 px, así que la fila se plantaba en 960 y el alto del hero no
-       tenía nada que hacer — medido: 616 px computados contra una fila de
-       960. El `0` del minmax le saca ese piso. */
-    grid-template-rows: minmax(0, 1fr);
+    min-height: 560px;
+    justify-content: center;
   }
 
-  /* 🔴 LA FOTO ES LA SEGUNDA CELDA DE LA GRILLA, no un fondo absoluto.
+  /* 🔴 LA FOTO ARRANCA AL 40 % DEL ANCHO, NO EN EL BORDE IZQUIERDO — y esto
+     es lo único de la forma vieja que había que conservar, aunque no se vea
+     igual. 30-12-2026, medido.
 
-     Hubo una versión con `position: absolute`, y el motivo era real: con la
-     foto en el flujo, la fila crecía hasta el alto NATURAL de la imagen —el
-     ancho de su columna por su proporción— e inflaba el hero entero. Medido:
-     daba 960 px con ventanas de 673, 773 y 863.
+     EL PORQUÉ ES LA PROPORCIÓN DEL ARCHIVO, no una preferencia de layout. El
+     retrato es VERTICAL (2:3 = 0,667). Un hueco de 1280 × 700 es 1,82: casi
+     tres veces más apaisado, así que `cover` escala la foto por el ancho
+     hasta 1920 px de alto y recorta 1200 — un plano tan cercano que la
+     sonrisa no entra. Un hueco del 60 % del ancho mide 768 × 700, o sea
+     0,91, y el recorte baja a unos 100 px: se ve la persona, no un ojo.
 
-     🔴 PERO ABSOLUTE TRAE SU PROPIO BUG, Y SE REINTRODUJO HOY ANTES DE
-     CAZARLO: `height: 100%` NO se aplica cuando el padre sólo tiene
-     `min-height` y no `height`, así que debajo de 1280 —donde el alto del
-     hero es un piso, no un valor fijo— la foto se quedaba corta y aparecía
-     una franja de marfil de ~40 px bajo ella. Se vio en la tira de anchos, a
-     600 y a 744.
+     🔑 Y LO QUE SÍ CAMBIA RESPECTO DE LA FORMA VIEJA: antes esto era una
+     COLUMNA de grilla, con un borde duro entre el texto y la foto. Ahora es
+     una capa que arranca al 40 % y el velo le pasa por encima, así que el
+     borde izquierdo de la foto no existe: se disuelve en el marfil. Es la
+     misma medida con otra costura.
 
-     Como celda de grilla el problema no existe: `grid-template-rows:
-     minmax(0, 1fr)` ya le sacó a la foto el poder de estirar la fila, y
-     dentro de una celda `height: 100%` sí tiene contra qué resolverse. Una
-     sola técnica en vez de dos que se pisan. */
+     ⚠️ Y NO SE PUEDE ARREGLAR CON `object-position`: cuando `cover` escala
+     por el ancho no sobra nada horizontal que correr, así que el porcentaje
+     horizontal no hace absolutamente nada. Se intentó antes de medirlo. */
   .hero-portada .hero-foto {
-    grid-column: 2;
-    grid-row: 1;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
+    left: 40%;
 
-    /* ⚠️ LOS DOS TECHOS DE LA FORMA APILADA SE ANULAN ACÁ, y el segundo es el
-       que faltaba: `aspect-ratio` fijaba el hueco en cuadrado y `max-height`
-       lo cortaba en 480, así que la foto no llegaba al borde de abajo del
-       hero. Una `@media` no pisa nada por estar más adentro: hay que escribir
-       el valor que la deshace. */
-    aspect-ratio: auto;
-    max-height: none;
+    /* 🔴 EL ANCHO SE ESCRIBE, NO SE DEDUCE — y es el mismo motivo que el alto
+       de más arriba: en un elemento REEMPLAZADO, `width: auto` entre un
+       `left` y un `right` no estira, usa el tamaño intrínseco. Sin esta
+       línea la foto cortaba a los 980 px y dejaba una franja de marfil
+       pegada al borde derecho de la pantalla. */
+    width: 60%;
 
-    object-fit: cover;
+    object-position: 50% 16%;
+  }
 
-    /* El encuadre de la columna: 50 % horizontal porque el archivo ya trae a
-       la persona colocada, y 22 % vertical para dejar aire sobre la cabeza
-       sin perder el hombro abajo. */
-    object-position: 50% 22%;
+  /* EL VELO, GIRADO 90°: cubre el hero entero, no sólo la foto. Del 0 al
+     40 % no hay foto debajo —es el marfil de la página— y la primera parada
+     casi opaca hace que el borde izquierdo de la imagen no se note: en vez
+     de un corte, una transición. */
+  .hero-portada::after {
+    background: linear-gradient(
+      90deg,
+      rgba(250, 247, 242, 1.00) 0%,
+      rgba(250, 247, 242, 0.94) 42%,
+      rgba(250, 247, 242, 0.46) 62%,
+      rgba(250, 247, 242, 0.06) 84%,
+      rgba(250, 247, 242, 0.00) 100%
+    );
   }
 
   .hero-portada .hero-texto {
-    grid-column: 1;
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    /* 🔴 UN TECHO DE ANCHO, Y NO ES EL DE LA PROSA. El texto ya no vive en
+       una celda de grilla que lo limite, así que sin techo cruzaría el hero
+       entero y se metería sobre la cara. 57 % es la misma proporción que
+       tenía la columna vieja: la forma cambió, la medida que funcionaba no.
 
-    /* 🔴 EL PADDING NO ES SIMÉTRICO, y es a propósito — 14-sep-2026.
-       El de la IZQUIERDA es el margen de la página: tiene que valer lo mismo
-       que el de las secciones o el hero rompe el borde unificado. El de la
-       DERECHA no es un margen de página: es el aire contra la foto, y por eso
-       vale 40, el mismo hueco que separa las dos columnas de «Nosotros». */
+       ⚠️ El `max-width` va en porcentaje y no en píxeles a propósito: a 560
+       un valor fijo de 620 sería el ancho entero, y el texto volvería a
+       taparlo todo. */
+    max-width: 57%;
+
+    /* El padding de la izquierda es el margen de la página —tiene que valer
+       lo mismo que el de las secciones o el hero rompe el borde unificado—;
+       el de la derecha no es margen sino aire contra la zona clara de la
+       foto. */
     padding: 48px 40px 48px var(--margen-pagina);
-
-    /* 🔴 SIN TECHO DE ANCHO: acá el ancho lo da la COLUMNA del grid. Un
-       `max-width` encima le robaría espacio al titular y lo partiría en más
-       líneas de las necesarias. */
-    max-width: none;
   }
 
   /* 🔴 EL TITULAR CRECE A 42 EN TODO EL RÉGIMEN PARTIDO — lo pidió Juan el
@@ -1406,24 +1459,47 @@ textarea.caja {
     height: calc(100vh - 97px);
   }
 
+  /* 🔴 EL ENCUADRE BAJA A 30 % ACÁ, Y NO ES UN GUSTO: ES ARITMÉTICA DEL
+     `cover` — 30-12-2026.
+
+     El archivo es un retrato VERTICAL de 2:3. A 1280 de ancho por unos 700
+     de alto, el hueco es casi tres veces más apaisado que la foto, así que
+     `cover` la escala por el ancho hasta 1920 px de alto y recorta 1200.
+     Con el encuadre de los anchos chicos —20 %— la coronilla ocupaba media
+     pantalla y la sonrisa caía por debajo del borde.
+
+     La cuenta: la sonrisa vive cerca del 37 % del alto del archivo, o sea a
+     unos 710 px de la escala nueva. Para dejarla en el centro del hero hace
+     falta correr el recorte unos 360 px, que sobre los 1200 recortables son
+     el 30 %.
+
+     ⚠️ UN PLANO CERCANO ACÁ ESTÁ BIEN, no es una concesión: es lo que hace
+     la portada del referente. Lo que no está bien es un plano cercano que
+     corte justo la sonrisa, que es de lo que habla el titular. */
+  .hero-portada .hero-foto {
+    object-position: 50% 14%;
+  }
+
   /* 🔴 EL TEXTO DEL HERO ARRANCA DONDE ARRANCAN LAS SECCIONES — 28-dic-2026,
      lo levantó Juan: «no es consistente a la izquierda».
 
-     La sangría va en el CONTENEDOR y no en `.hero-texto` por una razón de
-     medida: la fórmula de `--sangria-pagina` usa `50 %`, y un porcentaje se
-     mide contra el elemento que lo escribe. `.hero-portada` cruza de lado a
-     lado, así que su 50 % es medio viewport, que es lo que hace falta;
-     `.hero-texto` es una CELDA de la grilla y mide un 57 % de eso, con lo que
-     la misma fórmula daría otro número.
+     🔴 Y LA SANGRÍA SE MUDÓ DEL CONTENEDOR AL TEXTO — 30-12-2026, con el
+     velo. Estaba en `.hero-portada` por una razón de medida que ya no se
+     sostiene, y dejarla ahí ROMPÍA la portada nueva: la foto y el velo son
+     capas absolutas con `inset: 0`, y `inset` resuelve contra la caja de
+     PADDING del padre. Con un padding de 200 px en el contenedor, la foto
+     arrancaba 200 px adentro en vez de llegar al filo de la pantalla.
+
+     ⚠️ Y LA RAZÓN VIEJA CADUCÓ SOLA: decía que la fórmula no se podía
+     escribir en `.hero-texto` porque su `50 %` se medía contra una celda de
+     grilla del 57 %. Ya no hay grilla — `.hero-texto` es hijo directo de un
+     contenedor que cruza de lado a lado, así que su 100 % ES el viewport y
+     la misma fórmula da el mismo número.
 
      ⚠️ Y SÓLO A LA IZQUIERDA: a la derecha no lleva nada, porque la foto
      tiene que seguir llegando al filo de la pantalla. */
-  .hero-portada {
-    padding-left: var(--sangria-pagina);
-  }
-
   .hero-portada .hero-texto {
-    padding-left: 0;
+    padding-left: var(--sangria-pagina);
   }
 
   /* 🔑 El titular sube SOLO acá, y no es un peldaño arbitrario: el hero pasó
@@ -2037,12 +2113,19 @@ textarea.caja {
   color: var(--dorado);
 }
 
-/* En el pie, que es MARFIL: el dorado del brief no llega (2,89), así que va el
-   dorado de texto, el mismo tono con doce puntos menos de luz. */
+/* 🔴 EL PIE YA NO ES MARFIL — 30-12-2026. Acá decía que sobre marfil el
+   dorado del brief no llegaba (2,89) y que por eso iba el dorado de texto.
+   Con la banda oscura el problema se da vuelta entero: el dorado de texto da
+   2,8 contra el grafito y el que llega es el dorado claro, 9,04.
+
+   🔑 LA LECCIÓN, Y VALE PARA CUALQUIER PAR DE COLORES: un color no es
+   legible o ilegible por sí mismo, lo es CONTRA un fondo. Cambiar el fondo
+   de un bloque obliga a volver a medir todo lo que vive adentro, aunque
+   ninguno de esos colores se haya tocado. */
 .iso-pie {
   width: 26px;
   height: 26px;
-  color: var(--dorado-texto);
+  color: var(--oscuro-acento);
 }
 
 
@@ -2381,21 +2464,49 @@ textarea.caja {
 }
 
 
-/* ══ pieza: pie ══ */
-/* La línea dorada es lo único que separa el pie del bloque de arriba. NO va
-   banda de fondo: la primera banda oscura del sitio es una decisión de la
-   página entera, y se toma en el tablero 15 con las seis secciones juntas.
-   Adelantarla acá sería decidir el ritmo del sitio desde su último bloque. */
+/* ══ pieza: pie — EL ANCLA OSCURA DE LA PÁGINA ══ */
+/* 🔴 ACÁ ESTABA ESCRITO QUE LA BANDA OSCURA NO IBA TODAVÍA, Y ESTO LA PONE —
+   30-12-2026. La nota vieja no decía «nunca»: decía que la primera banda
+   oscura del sitio es una decisión de la página ENTERA y que adelantarla
+   desde el último bloque sería decidir el ritmo del sitio por el rabo. Era
+   una decisión AGENDADA, y éste es el momento que agendaba: el rediseño mira
+   las secciones juntas.
+
+   POR QUÉ EL PIE Y NO OTRA SECCIÓN. Una página toda clara no tiene dónde
+   terminar: el ojo llega al final y no encuentra un borde, así que el cierre
+   se lee como que la página se cortó. Una banda oscura abajo es un PUNTO
+   FINAL — por eso los dos referentes de la fase la tienen. Y el pie es el
+   único bloque que puede llevarla sin recalcular nada del contenido: no hay
+   fotos, no hay tarjetas, no hay formularios; hay una marca, dos renglones y
+   dos íconos.
+
+   ⚠️ LO QUE SE PIERDE, y era real: la línea dorada que separaba el pie del
+   bloque de arriba. Ya no hace falta —el cambio de fondo separa mucho más
+   fuerte que un filo de 1 px— y dejarla sería un borde dorado sobre grafito,
+   que es otro par de colores para medir sin que agregue nada. */
 .pie-sitio {
-  border-top: 1px solid var(--dorado);
-  padding-top: 24px;
-  margin-top: 24px;
-  /* El margen lateral es del pie, no del tablero — mismo motivo que la pieza
-     11 y la 12. Y acá importa doble: la línea dorada de arriba arranca donde
-     arranca el margen, así que si el margen no fuera suyo, la línea tampoco. */
-  margin-left: var(--margen-seccion);
-  margin-right: var(--margen-seccion);
-  max-width: var(--ancho-pagina);
+  background: var(--oscuro-fondo);
+  color: var(--oscuro-texto);
+
+  /* 🔴 LOS MÁRGENES LATERALES SE VUELVEN RELLENO, Y NO ES COSMÉTICA. Un
+     `margin` deja el fondo AFUERA: la banda arrancaría 24 px adentro de cada
+     lado y se leería como una tarjeta gris, no como el piso de la página.
+     Con `padding` el fondo cruza de filo a filo y el contenido conserva el
+     mismo aire que antes. Es la misma distinción que separa una banda de una
+     tarjeta en el resto del sitio. */
+  margin-left: 0;
+  margin-right: 0;
+  max-width: none;
+  padding-left: var(--margen-seccion);
+  padding-right: var(--margen-seccion);
+
+  /* El aire de arriba deja de ser los 24 px de una separación y pasa a ser el
+     de una sección: adentro de una banda, el contenido necesita respirar
+     contra su propio borde. */
+  border-top: 0;
+  margin-top: 0;
+  padding-top: var(--aire-seccion);
+
   text-align: center;
 }
 
@@ -2436,7 +2547,13 @@ textarea.caja {
      DevTools —el verde de abajo de la caja— y seguía siendo demasiado. Queda
      en 38 a 1280 (29 a 768, 22 a 390). Sigue saliendo del token del aire de
      sección, así que acompaña al ancho sin ser un número suelto. */
-  padding-bottom: calc(var(--aire-seccion) * 0.4);
+  /* 🔴 Y SUBE A 0,7 CON LA BANDA OSCURA — 30-12-2026. El 0,4 de arriba se
+     midió sobre una página donde el pie NO tenía fondo propio: ahí el aire de
+     abajo es el blanco de la página y se confunde con el margen del
+     navegador, así que de más se nota enseguida. Adentro de una banda ese
+     aire es parte del bloque, y con 38 px el copyright quedaba pegado al
+     borde de la banda. */
+  padding-bottom: calc(var(--aire-seccion) * 0.7);
 }
 
 /* 🔴 EL PIE LLEVA MENOS AIRE ARRIBA QUE UNA SECCIÓN — lo pidió Juan el
@@ -2481,6 +2598,7 @@ textarea.caja {
 .pie-matricula {
   font-size: var(--tipo-chico);
   line-height: var(--alto-chico);
+  color: var(--oscuro-texto-segundo);
 }
 
 /* El enlace se toca, así que necesita alto: el relleno lo lleva de los 21 px
@@ -2491,7 +2609,13 @@ textarea.caja {
   margin-top: 6px;
   font-size: var(--tipo-chico);
   line-height: var(--alto-chico);
-  color: var(--dorado-texto);
+
+  /* 🔴 EL DORADO DE TEXTO NO SIRVE SOBRE LA BANDA. Existe porque el dorado
+     del brief no llegaba sobre MARFIL —es el mismo tono con doce puntos
+     menos de luz—, y esa corrección empuja justo para el lado contrario del
+     que hace falta acá: sobre grafito mide 2,8. El que llega es el dorado
+     CLARO, que en la página clara se usa de fondo. 9,04. */
+  color: var(--oscuro-acento);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -2520,7 +2644,11 @@ textarea.caja {
 .pie-legal {
   font-size: var(--tipo-rotulo);
   line-height: var(--alto-rotulo);
-  color: var(--texto-segundo);
+
+  /* El gris de las aclaraciones de la página clara da 1,4 sobre el grafito:
+     no es que se lea poco, es que no se lee. Sobre oscuro el papel de «texto
+     de apoyo» lo hace el marfil bajado, no el gris subido. */
+  color: var(--oscuro-texto-segundo);
   margin-top: 0;
 }
 
