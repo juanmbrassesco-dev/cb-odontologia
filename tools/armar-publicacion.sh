@@ -134,3 +134,11 @@ echo
 echo "— verificando lo que se va a publicar —"
 python3 tools/verificar-enlaces.py dist/
 
+# Y el mismo criterio para el CONTENIDO: durante la fase ⑬ hay secciones que se
+# maquetan antes de tener su dato real, llenas con texto de relleno y anotadas
+# al lado. Esto corta el build si alguna llegó hasta acá.
+#
+# Un «lorem ipsum» en un sitio de salud no es un error de estilo: es texto sin
+# sentido donde el paciente espera un horario o una credencial. El porqué
+# completo está en el encabezado del verificador.
+python3 tools/verificar-rellenos.py dist/
