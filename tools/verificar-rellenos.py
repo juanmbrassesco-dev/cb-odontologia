@@ -70,6 +70,10 @@ COMENTARIO = re.compile( r"<!--\s*FALTA:\s*(.+?)\s*-->", re.S )
 # La clase que marca el texto de relleno.
 CLASE = re.compile( r'class\s*=\s*"[^"]*\bfalta-dato\b[^"]*"' )
 
+# Un comentario HTML entero. Sirve para TAPARLOS al buscar la clase: ver el
+# porqué largo abajo, en `revisar_la_pagina`.
+SOLO_COMENTARIO = re.compile( r"<!--.*?-->", re.S )
+
 # El relleno clásico, por si alguien lo pega sin poner ninguna marca.
 LOREM = re.compile( r"lorem\s+ipsum", re.I )
 
@@ -111,7 +115,24 @@ def revisar_la_pagina( pagina ):
         lineas_anotadas[ linea ] = encontrado.group( 1 )
 
     # 1 y 2. Cada relleno marcado con la clase.
-    for encontrado in CLASE.finditer( texto ):
+    # 🔴 LA CLASE SE BUSCA SOBRE EL MARKUP, NO SOBRE LOS COMENTARIOS —
+    # 30-12-2026. Se cazó al estrenar el verificador sobre la página
+    # nueva: su comentario de cabecera EXPLICA el mecanismo y escribe
+    # `class="falta-dato"` como ejemplo, y el chequeo lo contó como un
+    # relleno sin anotar. Un falso positivo en un chequeo que corta el
+    # build es peor que no tenerlo: enseña a ignorarlo.
+    #
+    # ⚠️ Los comentarios NO se pueden borrar antes de todo el análisis:
+    # las anotaciones `FALTA:` viven justamente ahí, y se leen arriba
+    # contra el texto completo para que los números de línea sean los
+    # del archivo de verdad. Por eso se tapan acá y sólo acá, dejando
+    # un relleno del mismo largo para no correr ni una línea.
+    sin_comentarios = SOLO_COMENTARIO.sub(
+        lambda m: re.sub( r"[^\n]", " ", m.group( 0 ) ),
+        texto
+    )
+
+    for encontrado in CLASE.finditer( sin_comentarios ):
 
         linea = numero_de_linea( texto, encontrado.start() )
 
