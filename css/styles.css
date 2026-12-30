@@ -125,6 +125,50 @@ h1, h2, h3 {
    coincidían y las maneras eran dos.
    ============================================================ */
 
+/* ============================================================
+   LAS BANDAS DE SECCIÓN — cómo se separa una sección de la siguiente
+   Fase ⑬, Sesión 1. Tomado del referente, que no usa NINGÚN borde entre
+   bloques: el padding entre ellos es 0 y lo que los separa es el cambio de
+   fondo, a todo el ancho de la pantalla.
+
+   QUÉ REEMPLAZA: hasta hoy «Contacto» era una TARJETA blanca con filo dorado
+   y esquina redondeada, flotando sobre el marfil. Una tarjeta dice «esto es un
+   objeto dentro de la página»; una banda dice «esto es una parte de la
+   página». Para una sección entera, lo segundo es lo que corresponde.
+
+   🔑 POR QUÉ NO SE PIERDE LA SEPARACIÓN AL SACAR EL FILO: la costura entre dos
+   secciones la marca el CAMBIO DE FONDO, que cruza los 1280 px enteros. Un
+   filo de 1 px marcaba el borde de una caja; esto marca el borde de la página.
+   Es más señal, no menos.
+
+   ⚠️ Y el piso que la § 4 ya había fundado sigue mandando: el aire entre dos
+   secciones tiene que superar al aire más grande de adentro de un componente
+   (44 px), o la costura se lee como parte de la sección anterior. Por eso las
+   bandas no tocan `--aire-seccion`: sólo cambian el fondo. */
+
+.banda-clara {
+  background: var(--marfil);
+}
+
+.banda-blanca {
+  background: var(--blanco);
+}
+
+/* La tarjeta se disuelve en su banda: el fondo ya lo pone la sección, así que
+   repetirlo adentro dibuja una caja encima de otra.
+
+   🔑 Y las de tratamientos se disuelven por la MISMA razón, que se ve sola en
+   cuanto la banda es blanca: una tarjeta blanca con filo sobre un fondo blanco
+   deja un rectángulo de borde flotando, sin nada adentro que lo justifique.
+   Lo que separa una tarjeta de la de al lado pasa a ser el AIRE de la grilla,
+   que es lo que hace el referente con sus tres bloques. */
+.banda-blanca .contacto,
+.banda-blanca .tratamiento {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
 .foto {
   display: block;
   width: 100%;
