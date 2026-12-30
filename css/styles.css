@@ -94,6 +94,67 @@ h1, h2, h3 {
 /* El titular grande lleva SU medida, no la de la prosa. El porqué está en
    `--columna-titulo`, en tokens.css: `--columna` existe para que una línea de
    texto no pase de 66 caracteres, y un titular no se lee así. */
+/* ============================================================
+   CÓMO LLEVA FILO UNA FOTO — LA REGLA ES DEL CONTEXTO, NO DE LA FOTO
+   Decidida por Juan el 29-dic-2026, Sesión 1 de la fase ⑬.
+
+   EL PROBLEMA: el referente del rediseño no le pone NINGÚN borde a sus fotos,
+   y la regla del 4-sep-2026 dice "filo de 1 px siempre". Chocan.
+
+   QUÉ SE MIDIÓ, mirando nuestras dos fotos a tamaño real con filo y sin:
+   · `fachada.jpg` es oscura y se sostiene sola contra el marfil: casi no se
+     nota la diferencia.
+   · `nosotros.jpg` es un retrato de estudio sobre fondo BLANCO, y sin filo se
+     funde con la página por arriba y por los costados. La cabeza queda
+     flotando. Es el caso que septiembre había medido: el borde de abajo daba
+     2,78 contra un piso de 3,0.
+
+   🔑 POR QUÉ NO SE PUEDE COPIAR "CERO BORDES": el referente recorta sus fotos
+   o las lleva a sangre. Las nuestras son retratos de estudio sobre blanco — el
+   71 % del material lo es. La diferencia no es de gusto, es de MATERIAL.
+
+   🔴 Y POR QUÉ ESTO NO REABRE LA REGLA DE SEPTIEMBRE, que es lo que importa:
+   aquel argumento era de proceso — "un filo que aparece cuando hace falta
+   obliga a medir cada archivo nuevo y falla en silencio el día que nadie
+   mide". Sigue siendo cierto, y esta regla NO lo toca: no depende de la FOTO,
+   depende del LUGAR. El lugar lo decide este archivo, no quien sube la foto.
+   Una foto puesta en la columna lleva filo siempre, la suba quien la suba.
+
+   ⚠️ Y unifica, que es la otra mitad: hasta hoy el mismo filo estaba escrito
+   DOS veces, en `.nosotros-retrato` y en `.fachada img`. Los números
+   coincidían y las maneras eran dos.
+   ============================================================ */
+
+.foto {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--dorado-claro);
+}
+
+/* Sin fondo claro contra el que disolverse, el filo no hace falta y resta. */
+.foto.a-sangre,
+.foto.sobre-oscuro {
+  border: 0;
+}
+
+/* 🔴 Y EL CONTEXTO SE DECLARA DE DOS MANERAS, A PROPÓSITO. No es desprolijidad
+   y no se "unifica":
+
+   · POR CLASE —`.a-sangre`, `.sobre-oscuro`— cuando el contexto es fijo: la
+     foto del hero va a sangre en los tres anchos.
+   · POR `@media` cuando el contexto DEPENDE DEL ANCHO. Es el caso de la foto
+     de «Nosotros»: en el teléfono va adentro de la columna y lleva filo, y a
+     1280 pasa a llenar su celda a sangre, así que el filo se quita ahí
+     (`border: 0`, más abajo, dentro del @media de 1280).
+
+   Una clase estática no puede decir "a sangre sólo arriba de 1280". El día que
+   alguien quiera dejar una sola forma, va a romper ese caso.
+
+   ⚠️ Esa media query YA EXISTÍA antes de esta regla: el sitio venía aplicando
+   el criterio por contexto sin nombrarlo. Lo que se agregó acá es el nombre y
+   el mecanismo único; el comportamiento de «Nosotros» no cambió. */
+
 h1 {
   font-size: var(--tipo-h1);
   line-height: var(--alto-h1);
@@ -1587,9 +1648,7 @@ textarea.caja {
    puesto es una regla sola que no se puede incumplir.
 
    El color es el mismo filo que ya usan las tarjetas: no estrena nada. */
-.nosotros-dentro .nosotros-retrato {
-  border: 1px solid var(--dorado-claro);
-}
+/* El filo ya no se escribe acá: lo pone `.foto`, el mecanismo único de arriba. */
 
 .nosotros {
   /* Mismo mecanismo que «Testimonios»: el margen lo lleva por dentro, así que
@@ -2274,7 +2333,7 @@ textarea.caja {
   height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
-  border: 1px solid var(--dorado-claro);
+  /* El filo lo pone `.foto`. Acá queda sólo el recorte, que es de esta foto. */
 }
 
 
