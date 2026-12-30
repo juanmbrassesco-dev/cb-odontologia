@@ -78,17 +78,37 @@ cp js/*.js dist/js/
 # sin un solo error en ningún log.** Es el mismo modo de falla que las
 # tipografías caídas del 1-oct: una lista escrita a mano no se entera de que
 # el HTML cambió de archivo.
-cp brand/fotos/hero.jpg brand/fotos/nosotros.jpg dist/brand/fotos/
-cp brand/fotos/entrar.jpg brand/fotos/entrar-ancha.jpg dist/brand/fotos/
-cp brand/fotos/og-compartir.jpg dist/brand/fotos/
-# 🔴 Y VOLVIÓ A PASAR EL 29-dic-2026, con `fachada.jpg`: entró al repo, el HTML
-# la pidió, y esta lista no se enteró. Es la TERCERA vez que el mismo modo de
-# falla muerde —las tipografías el 1-oct, las tres fotos el 28-dic, ésta—.
-# Lo cazó `verificar-enlaces.py` corriendo sobre `dist/`, que es justo para lo
-# que se enganchó al build. Si el chequeo no estuviera, la foto se publicaba
-# en 404 y nadie se enteraba.
-cp brand/fotos/fachada.jpg dist/brand/fotos/
-cp brand/fotos/iconos-del-brief.png dist/brand/fotos/
+# 🏁 ACÁ HABÍA UNA LISTA DE FOTOS ESCRITA A MANO, Y SE CAMBIÓ EL 29-dic-2026
+# porque el mismo modo de falla mordió TRES VECES: las tipografías el 1-oct,
+# tres fotos el 28-dic, y `fachada.jpg` el 29. Siempre igual — la foto entra al
+# repo, el HTML la pide, y la lista no se entera.
+#
+# Ahora se copian TODAS las imágenes de `brand/fotos/` menos las de ejemplo.
+# Lo decidió Juan con la contra sobre la mesa: con el glob, una foto que entre
+# al repo se publica SOLA, sin que nadie la revise. Eso pasa a ser un problema
+# de proceso —mirar lo que se commitea— y deja de ser un modo de falla silencioso
+# del script.
+#
+# Qué queda afuera, y es lo único: `*-ejemplo.*`, que son las fotos de banco que
+# ya no se publican. `PROCEDENCIA.md` no entra porque no es imagen.
+for foto in brand/fotos/*.jpg brand/fotos/*.png; do
+
+    # Si una de las dos extensiones no existe, el glob queda sin resolver y
+    # llega acá como texto. Sin esta guarda, `cp` falla y el `set -e` corta
+    # el build por un archivo que nunca existió.
+    [ -e "$foto" ] || continue
+
+    case "$( basename "$foto" )" in
+        *-ejemplo.*)
+            continue
+            ;;
+    esac
+
+    cp "$foto" dist/brand/fotos/
+
+done
+
+echo "✓ $( ls -1 dist/brand/fotos | wc -l | tr -d ' ' ) imágenes copiadas (las *-ejemplo quedan afuera)"
 cp brand/fonts/*.ttf dist/brand/fonts/
 
 # EL QR DE WHATSAPP DE LA SECCIÓN CONTACTO. Va nombrado a mano como todo lo
