@@ -91,7 +91,14 @@ h1, h2, h3 {
   text-wrap: balance;
 }
 
-h1 { font-size: var(--tipo-h1); line-height: var(--alto-h1); }
+/* El titular grande lleva SU medida, no la de la prosa. El porqué está en
+   `--columna-titulo`, en tokens.css: `--columna` existe para que una línea de
+   texto no pase de 66 caracteres, y un titular no se lee así. */
+h1 {
+  font-size: var(--tipo-h1);
+  line-height: var(--alto-h1);
+  max-width: var(--columna-titulo);
+}
 
 h2 { font-size: var(--tipo-h2); line-height: var(--alto-h2); }
 
@@ -1514,6 +1521,10 @@ textarea.caja {
 .pagina .prueba-titulo {
   font-size: var(--tipo-h1);
   line-height: var(--alto-h1);
+  /* Misma medida que el `h1`: estos tres usan el TAMAÑO del titular grande,
+     así que les toca su ancho y no el de la prosa. Si no, quedan dos titulares
+     de 52 px con medidas distintas en la misma página. */
+  max-width: var(--columna-titulo);
 }
 
 /* Y EL FILO ENCIMA DEL TÍTULO, que es el mismo recurso que ya usa el hero
