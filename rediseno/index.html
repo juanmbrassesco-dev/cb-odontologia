@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CB Odontología y Estética — Dra. Cecilia Brassesco, Santa Fe</title>
+
+<!--
+  ════════════════════════════════════════════════════════════════════════
+  LA PÁGINA NUEVA — escrita de cero el 30-12-2026.
+
+  EL REPARTO, y es la regla que ordena cada decisión de este archivo:
+
+  · PALAMÓS (dentistapalamos.com) aporta LA ESTRUCTURA Y NADA MÁS: qué
+    secciones hay y en qué orden. Portada · horarios · la clínica ·
+    nombre en la puerta · cómo se trabaja · tratamientos · lo que dicen ·
+    dónde estamos. Ni una decisión de forma sale de ahí.
+
+  · SHABRI (drshabri.com) aporta LA ESTÉTICA ENTERA, medida con el sitio
+    abierto el 30-12: fondo BLANCO de punta a punta —beige sólo en la
+    portada y en el pie—, titular serif de 60 px con interlínea 1,0,
+    rótulos de 11 px en mayúsculas, cuerpo de 16 px, botones de ESQUINA
+    VIVA, fotos sin borde ni sombra ni esquina redondeada, y bloques
+    centrados separados por aire, no por color.
+
+  · NUESTRO: las dos tipografías del manual, el dorado #B08D57 —Shabri no
+    tiene acento de color, así que el nuestro vive en los rótulos, que es
+    donde no compite con el titular—, y el texto de los tratamientos tal
+    como está escrito: cada uno dice qué NO hace, y eso es una decisión
+    del proyecto, no una omisión que haya que «mejorar».
+
+  ⚠️ QUÉ SE CAYÓ AL MEDIRLO, para que nadie lo reponga creyendo que falta:
+  la banda oscura, la alternancia de fondos entre secciones, el velo sobre
+  la foto de portada y las tarjetas con borde. Ninguna está en Shabri. El
+  velo y la foto a sangre son de Palamós, que acá no decide forma.
+
+  ⚠️ LO QUE TODAVÍA NO ES REAL va con `class="falta-dato"` y un comentario
+  `FALTA:` al lado. El verificador los cuenta y el build falla si alguno
+  llega a publicarse.
+  ════════════════════════════════════════════════════════════════════════
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+
+<body>
+
+<!-- ═══ LA BARRA ═══
+     Marca a la izquierda, navegación al centro, una sola acción a la
+     derecha, en botón de esquina viva. La barra comparte el beige de la
+     portada: no es una franja aparte, es el borde de arriba del primer
+     bloque. -->
+<header class="barra">
+  <a class="barra-marca" href="#portada">
+    <img src="../brand/logo/curvas/cb-wordmark-curvas.svg"
+         alt="CB Odontología y Estética"
+         width="200"
+         height="40">
+  </a>
+
+  <nav class="barra-menu" aria-label="Secciones">
+    <a href="#horarios">Horarios</a>
+    <a href="#clinica">La clínica</a>
+    <a href="#tratamientos">Tratamientos</a>
+    <a href="#donde">Dónde estamos</a>
+  </nav>
+
+  <a class="boton barra-accion" href="/reservar">Reservar</a>
+</header>
+
+
+<!-- ═══ ① PORTADA ═══
+     La forma es la de Shabri: texto a la izquierda, foto en su caja a la
+     derecha, sobre el beige. El texto NO se monta sobre la foto y la foto
+     NO va a sangre — eso es la portada de Palamós, y Palamós acá no
+     decide forma.
+
+     🔑 LA FOTO SOBRESALE POR ABAJO DEL BEIGE, que es el único gesto
+     "raro" de la portada de Shabri y el que la hace suya: la franja de
+     color termina antes que la imagen, así que la imagen pisa el blanco
+     del bloque siguiente y las dos secciones quedan cosidas. -->
+<section class="portada" id="portada">
+  <div class="portada-dentro">
+
+    <div class="portada-texto">
+      <h1>Odontología y estética dental
+          con la calma que tu sonrisa merece</h1>
+
+      <p class="portada-bajada">Consultorio de la Dra. Cecilia Brassesco, en el
+         centro de Santa Fe. Una sola profesional y turnos espaciados.</p>
+
+      <a class="boton" href="/reservar">Pedir un turno</a>
+    </div>
+
+    <figure class="portada-figura">
+      <img src="../brand/fotos/hero.jpg"
+           alt="Cecilia Brassesco sonriendo, de perfil, sobre un fondo claro">
+    </figure>
+
+  </div>
+</section>
+
+
+<!-- ═══ ② HORARIOS Y URGENCIAS ═══
+     SECCIÓN NUEVA, y es la primera de las tres que Palamós tiene y la
+     landing vieja no. Contesta «¿está abierto ahora?», que es la pregunta
+     que alguien se hace con el teléfono en la mano — y hasta hoy la
+     página no la contestaba en ninguna parte.
+
+     La FORMA es de Shabri: sin tarjeta, sin borde, sin fondo. Rótulo y
+     titular centrados, y los días en una fila de columnas separadas sólo
+     por aire. El día de hoy se marca con el dorado, no con una caja.
+
+     ⚠️ El horario está escrito acá Y en la base Y en el JSON-LD: son tres
+     copias del mismo dato. Está anotado como deuda, no resuelto. -->
+<section class="bloque" id="horarios">
+  <p class="rotulo">Horarios</p>
+  <h2>Atiende con turno,<br>de lunes a viernes</h2>
+
+  <p class="estado" id="estado-ahora">
+    <span class="estado-punto" aria-hidden="true"></span>
+    <span class="estado-texto">Consultá los horarios de abajo</span>
+  </p>
+
+  <ul class="dias" id="dias">
+    <li data-dia="1">
+      <span class="dia">Lunes</span>
+      <span class="franja">08:00 – 14:00</span>
+    </li>
+    <li data-dia="2">
+      <span class="dia">Martes</span>
+      <span class="franja">11:00 – 12:30</span>
+      <span class="franja">13:00 – 17:00</span>
+    </li>
+    <li data-dia="3">
+      <span class="dia">Miércoles</span>
+      <span class="franja">08:00 – 14:00</span>
+    </li>
+    <li data-dia="4">
+      <span class="dia">Jueves</span>
+      <span class="franja">11:00 – 12:30</span>
+      <span class="franja">13:00 – 17:00</span>
+    </li>
+    <li data-dia="5">
+      <span class="dia">Viernes</span>
+      <span class="franja">08:00 – 14:00</span>
+    </li>
+  </ul>
+
+  <!-- FALTA: si atiende urgencias fuera de horario y con qué teléfono — lo contesta Cecilia -->
+  <p class="urgencias falta-dato">Urgencias fuera de horario: por confirmar.</p>
+</section>
+
+
+<!-- ═══ ③ LA CLÍNICA ═══
+     Bloque de dos columnas: foto a un lado, texto al otro. La foto va sin
+     borde, sin sombra y sin esquina redondeada — las tres cosas que
+     Shabri no usa en ninguna imagen de su página.
+
+     El texto es el que ya estaba escrito y no se reescribe: lo firma
+     Cecilia en primera persona, y eso es justo lo que lo hace valer. -->
+<section class="bloque bloque-partido" id="clinica">
+  <!--
+    🔴 ESTA FOTO NO ES CECILIA Y NO PUEDE PUBLICARSE ASÍ. El archivo
+    `nosotros.jpg` sale del grupo de retratos de la MODELO con ambo lila
+    que la Sesión 0 clasificó el 29-12-2026 (`jfp-49` a `jfp-68`), no de
+    los 19 retratos de Cecilia.
+
+    POR QUÉ IMPORTA MÁS ACÁ QUE EN CUALQUIER OTRO LADO: el texto de al
+    lado está escrito en PRIMERA PERSONA —«soy odontóloga», «trabajo
+    sola»— y lo firma Cecilia con su matrícula debajo. Una foto de otra
+    persona bajo ese texto no es un desprolijo de maquetación: le dice al
+    paciente que quien lo va a atender tiene otra cara. En un sitio de
+    salud eso es el tipo de cosa que no se arregla pidiendo disculpas
+    después.
+
+    ⚠️ Y VENÍA DE LA PÁGINA VIEJA: no lo introduce el rediseño, lo
+    DESTAPA. Queda escrito para que conste cuándo se detectó.
+  -->
+  <figure class="figura">
+    <!-- FALTA: el retrato de Cecilia para esta sección (hay 19 en la sesión) — lo elige Juan -->
+    <img class="falta-dato"
+         src="../brand/fotos/nosotros.jpg"
+         alt="Provisorio: la foto que va acá es un retrato de Cecilia Brassesco">
+    <!-- FALTA: este pie de foto se borra entero cuando entre el retrato correcto — lo hace Claude -->
+    <figcaption class="falta-dato">Provisorio: esta foto es de la modelo, no de Cecilia</figcaption>
+  </figure>
+
+  <div class="columna-texto">
+    <p class="rotulo">La clínica</p>
+
+    <h2>Te atiende la misma persona,
+        de principio a fin</h2>
+
+    <p>Soy odontóloga y atiendo en Santa Fe desde 2015. Trabajo sola y con
+       turnos espaciados: prefiero que cada persona tenga su tiempo antes
+       que ver a mucha gente por día. Hago tratamientos generales y
+       estética dental.</p>
+
+    <p class="firma">Dra. Cecilia Brassesco
+       <span class="firma-dato">Matrícula 3636/01</span></p>
+  </div>
+</section>
+
+
+<!-- ═══ ④ UNA CLÍNICA CON NOMBRE Y APELLIDO ═══
+     SECCIÓN NUEVA. Contesta «¿es de verdad?» con NÚMEROS COMPROBABLES en
+     vez de con adjetivos.
+
+     🔴 POR QUÉ NOS IMPORTA MÁS QUE A PALAMÓS: el Código de Ética Dental
+     nos prohíbe el antes/después y los testimonios como prueba de
+     resultado. Un número verificable es la única prueba que SÍ podemos
+     mostrar, así que esta sección no es decoración: ocupa el lugar que la
+     prueba prohibida deja vacío. -->
+<section class="bloque" id="nombre">
+  <p class="rotulo">Nombre y apellido</p>
+
+  <h2>El nombre que está en la puerta<br>
+      es el de quien te atiende</h2>
+
+  <p class="bajada">La matrícula la otorga el Círculo Odontológico de Santa Fe y
+     figura en su padrón. En el consultorio atiende una sola profesional: no hay
+     rotación de prestadores.</p>
+
+  <ul class="numeros">
+    <li>
+      <span class="numero">2015</span>
+      <span class="numero-pie">atendiendo en Santa Fe</span>
+    </li>
+    <li>
+      <span class="numero">3636/01</span>
+      <span class="numero-pie">matrícula provincial</span>
+    </li>
+    <li>
+      <!-- FALTA: el tercer número verificable (¿registro del establecimiento? ¿años de posgrado?) — lo contesta Cecilia -->
+      <span class="numero falta-dato">0000</span>
+      <span class="numero-pie">por confirmar</span>
+    </li>
+  </ul>
+</section>
+
+
+<!-- ═══ ⑤ CÓMO SE TRABAJA ═══
+     SECCIÓN NUEVA, y la más corta de la página a propósito: es el respiro
+     entre dos bloques densos. Rótulo, titular y un par de párrafos
+     centrados, sin imagen.
+
+     Contesta «¿qué me va a pasar si voy?», que es la pregunta que más
+     frena a alguien que hace años que no pisa un consultorio. -->
+<section class="bloque bloque-angosto" id="como">
+  <p class="rotulo">Cómo se trabaja</p>
+
+  <h2>Primero se mira,<br>después se decide</h2>
+
+  <!-- FALTA: los pasos reales de una primera consulta, en el orden en que pasan — los contesta Cecilia -->
+  <p class="falta-dato">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
+     do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim
+     veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.</p>
+
+  <!-- FALTA: qué se lleva el paciente de la primera consulta (presupuesto, plan, plazos) — lo contesta Cecilia -->
+  <p class="falta-dato">Duis aute irure dolor in reprehenderit in voluptate velit esse
+     cillum dolore eu fugiat nulla pariatur excepteur sint occaecat.</p>
+</section>
+
+
+<!-- ═══ ⑥ TRATAMIENTOS ═══
+     Las nueve tarjetas pasan a TRES FAMILIAS. Nueve tarjetas obligan a
+     leer nueve veces para saber si lo que uno necesita está; tres
+     familias se leen de un vistazo y los nombres quedan adentro.
+
+     LA FORMA ES LA DE LAS «TRES DISCIPLINAS» DE SHABRI: tres columnas
+     iguales, cada una con su rótulo numerado —`01 ·`, `02 ·`, `03 ·`— y
+     su texto debajo. Sin tarjeta, sin borde, sin fondo: lo único que
+     separa una columna de la otra es el aire.
+
+     ⚠️ SHABRI PONE UNA FOTO ARRIBA DE CADA COLUMNA Y ACÁ NO VA NINGUNA, y
+     no es un recorte de ambición: la Sesión 0 revisó las 69 fotos de la
+     sesión y NO HAY UNA SOLA de tratamiento. Poner una foto de retrato
+     haciendo de «limpieza» sería ilustrar con lo que hay, que es
+     exactamente como se llega a una página que no dice nada. -->
+<section class="bloque" id="tratamientos">
+  <p class="rotulo">Tratamientos</p>
+
+  <h2>Todo lo que tu sonrisa necesita,<br>en un solo consultorio</h2>
+
+  <ul class="familias">
+
+    <li class="familia">
+      <p class="familia-numero">01 · Odontología general</p>
+
+      <p class="familia-resumen">Lo que mantiene la boca sana y lo que resuelve un
+         problema antes de que crezca.</p>
+
+      <dl class="familia-lista">
+        <dt>Limpieza</dt>
+        <dd>Cuando la placa se endurece en sarro, el cepillado ya no la remueve:
+            se saca con instrumental.</dd>
+
+        <dt>Restauración</dt>
+        <dd>Saca el tejido cariado y reconstruye la pieza. La caries no se detiene
+            sola: cuanto antes, menos pieza se pierde.</dd>
+
+        <dt>Endodoncia</dt>
+        <dd>Conserva la pieza en lugar de extraerla cuando la pulpa se infecta.
+            Después lleva una restauración que la proteja.</dd>
+      </dl>
+    </li>
+
+    <li class="familia">
+      <p class="familia-numero">02 · Estética y ortodoncia</p>
+
+      <p class="familia-resumen">Lo que cambia la forma, el color o la posición de
+         los dientes.</p>
+
+      <dl class="familia-lista">
+        <dt>Blanqueamiento</dt>
+        <dd>Aclara manchas y el tono del esmalte natural. No cambia el color de
+            restauraciones, coronas ni carillas.</dd>
+
+        <dt>Carillas</dt>
+        <dd>Corrigen color y forma, y no refuerzan el diente. Para colocarlas se
+            desgasta esmalte, y eso no se revierte.</dd>
+
+        <dt>Ortodoncia</dt>
+        <dd>Mueve los dientes y la mordida a lo largo de meses. Al terminar lleva
+            contención, o vuelven a moverse.</dd>
+
+        <dt>Strass dentales</dt>
+        <dd>Piedra adherida al esmalte, con fin estético. La coloca y la retira la
+            profesional, sin tallar el diente.</dd>
+      </dl>
+    </li>
+
+    <li class="familia">
+      <p class="familia-numero">03 · Cirugía bucal</p>
+
+      <p class="familia-resumen">Lo que se resuelve en una intervención, cuando
+         conservar la pieza ya no es posible.</p>
+
+      <dl class="familia-lista">
+        <dt>Extracción</dt>
+        <dd>Se retira la pieza cuando ya no se puede conservar. El espacio que
+            queda se planifica: las vecinas se mueven.</dd>
+
+        <dt>Cirugía</dt>
+        <dd>Muelas de juicio retenidas y otras intervenciones en encía y hueso.
+            No toda muela de juicio hay que sacarla.</dd>
+      </dl>
+    </li>
+
+  </ul>
+</section>
+
+
+<!-- ═══ ⑦ LO QUE DICEN ═══
+     SE MAQUETA Y SE DEJA APAGADA. No hay reseñas reales todavía, y el
+     Código de Ética prohíbe fabricarlas o usarlas como prueba de
+     resultado. El bloque existe para que el día que haya reseñas de
+     Google entren sin rediseñar nada.
+
+     ⚠️ `hidden` no alcanza para una decisión así: el verificador también
+     cuenta los rellenos de adentro, para que nadie lo destape sin datos. -->
+<section class="bloque bloque-angosto" id="resenas" hidden>
+  <p class="rotulo">Lo que dicen</p>
+
+  <h2>Lo que cuentan los pacientes</h2>
+
+  <!-- FALTA: las reseñas reales de Google, cuando existan — las trae Juan -->
+  <p class="falta-dato">Lorem ipsum dolor sit amet consectetur adipiscing elit.</p>
+</section>
+
+
+<!-- ═══ ⑧ DÓNDE ESTAMOS ═══
+     Cierra la página con lo práctico: la dirección, cómo llegar y cómo
+     escribir. La foto de la fachada va al lado porque es lo que de verdad
+     hace reconocible la casa: es baja, gris, y la placa no se lee desde
+     la vereda de enfrente. -->
+<section class="bloque bloque-partido" id="donde">
+  <div class="columna-texto">
+    <p class="rotulo">Dónde estamos</p>
+
+    <h2>En el centro<br>de Santa Fe</h2>
+
+    <p class="direccion">25 de Mayo 3725 · Santa Fe</p>
+
+    <ul class="contacto">
+      <li><a href="tel:+543426293920">+54 342 629-3920</a></li>
+      <li><a href="https://wa.me/5493426293920">Escribinos por WhatsApp</a></li>
+      <li><a href="mailto:contacto@cbodontologiayestetica.com.ar">contacto@cbodontologiayestetica.com.ar</a></li>
+      <li><a href="https://www.google.com/maps/search/?api=1&amp;query=-31.632821,-60.701736">Cómo llegar</a></li>
+    </ul>
+  </div>
+
+  <figure class="figura">
+    <img src="../brand/fotos/fachada.jpg"
+         alt="Frente del consultorio en 25 de Mayo 3725: una casa baja gris con la puerta de entrada abierta entre dos ventanas"
+         width="960"
+         height="640">
+    <figcaption>La puerta blanca entre las dos ventanas.</figcaption>
+  </figure>
+</section>
+
+
+<!-- ═══ EL PIE ═══
+     Beige, como el de Shabri, no oscuro. Es el mismo color que la
+     portada: la página abre y cierra con el mismo tono y queda blanca en
+     el medio. -->
+<footer class="pie">
+  <img class="pie-marca"
+       src="../brand/logo/curvas/cb-apilado-curvas.svg"
+       alt="CB Odontología y Estética"
+       width="600"
+       height="316">
+
+  <p class="pie-nombre">Dra. Cecilia Brassesco</p>
+  <p class="pie-dato">Matrícula 3636/01 · 25 de Mayo 3725, Santa Fe</p>
+
+  <nav class="pie-redes" aria-label="Redes">
+    <a href="https://instagram.com/cbodontologiayestetica">Instagram</a>
+    <a href="https://wa.me/5493426293920">WhatsApp</a>
+  </nav>
+
+  <p class="pie-legal">© 2026 CB Odontología y Estética</p>
+</footer>
+
+
+<script src="estado-horarios.js"></script>
+</body>
+</html>
