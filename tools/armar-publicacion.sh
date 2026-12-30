@@ -81,6 +81,13 @@ cp js/*.js dist/js/
 cp brand/fotos/hero.jpg brand/fotos/nosotros.jpg dist/brand/fotos/
 cp brand/fotos/entrar.jpg brand/fotos/entrar-ancha.jpg dist/brand/fotos/
 cp brand/fotos/og-compartir.jpg dist/brand/fotos/
+# 🔴 Y VOLVIÓ A PASAR EL 29-dic-2026, con `fachada.jpg`: entró al repo, el HTML
+# la pidió, y esta lista no se enteró. Es la TERCERA vez que el mismo modo de
+# falla muerde —las tipografías el 1-oct, las tres fotos el 28-dic, ésta—.
+# Lo cazó `verificar-enlaces.py` corriendo sobre `dist/`, que es justo para lo
+# que se enganchó al build. Si el chequeo no estuviera, la foto se publicaba
+# en 404 y nadie se enteraba.
+cp brand/fotos/fachada.jpg dist/brand/fotos/
 cp brand/fotos/iconos-del-brief.png dist/brand/fotos/
 cp brand/fonts/*.ttf dist/brand/fonts/
 
@@ -126,3 +133,4 @@ du -sh dist
 echo
 echo "— verificando lo que se va a publicar —"
 python3 tools/verificar-enlaces.py dist/
+
