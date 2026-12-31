@@ -52,7 +52,7 @@ import type { Database } from './tipos-de-la-base.ts'
 // ruidoso si no coincide con esta línea. Sin ese chequeo la regla dependería de
 // que alguien se acuerde, y lo que se olvida es exactamente el caso que la
 // regla vino a cubrir -- el texto cambió y nadie volvió a aceptar.
-export const VERSION_DE_LOS_TERMINOS = '2026-12-31-284b8cfa'
+export const VERSION_DE_LOS_TERMINOS = '2026-12-31-f6c67db5'
 
 
 /**
