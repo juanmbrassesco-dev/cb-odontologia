@@ -138,10 +138,25 @@ function prepararLaPantallaDeQuien( pacientes ) {
   // una opción de la lista, y acá no hay lista de la que colgar.
   if ( pacientes.length === 0 ) {
 
-    document.querySelector( '#quien-titulo' ).textContent = '¿Cómo te llamás?';
+    // EL TÍTULO YA NO PUEDE SER «¿Cómo te llamás?»: la pantalla pasó a pedir
+    // dos cosas, y un encabezado que anuncia una sola deja al teléfono
+    // pareciendo un campo colado de otro formulario.
+    document.querySelector( '#quien-titulo' ).textContent = 'Tus datos';
 
     document.querySelector( '#quien-ayuda' ).textContent =
-      'Es la primera vez que reservás con este correo. Con esto queda tu turno a tu nombre.';
+      'Es la primera vez que reservás con este correo. Con estos datos queda tu turno a tu nombre.';
+
+    // ── EL TELÉFONO, SÓLO ACÁ ───────────────────────────────────────────────
+    //
+    // Va en esta rama y no antes de los dos casos a propósito. El portero
+    // guarda el teléfono únicamente cuando CREA la fila del paciente, así que
+    // preguntarlo junto a la lista dejaría que alguien escriba su número,
+    // elija a una persona que ya existe, y el número se pierda sin que nada
+    // avise. Acá la pregunta vive en el único momento en que se guarda.
+    //
+    // Del segundo paciente en adelante no hace falta: el portero copia el
+    // número que la casilla ya tenía.
+    document.querySelector( '#quien-telefono' ).hidden = false;
 
     otra.closest( '.opcion' ).hidden = true;
 
@@ -215,6 +230,28 @@ document.querySelector( '#quien-continuar' ).addEventListener( 'click', () => {
   const alta     = document.querySelector( '#quien-alta' );
   const nombre   = document.querySelector( '#nombre' );
   const apellido = document.querySelector( '#apellido' );
+  const caja     = document.querySelector( '#quien-telefono' );
+  const telefono = document.querySelector( '#telefono' );
+
+  // ── EL TELÉFONO, QUE SE VALIDA PRIMERO PORQUE SE PREGUNTA PRIMERO ─────────
+  //
+  // Mismo criterio que los campos de abajo: sólo cuenta cuando está a la vista.
+  // Si la casilla ya nos dio un número, esta caja está escondida y vacía, y
+  // exigirla dejaría trabado a quien no tiene nada que completar.
+  if ( !caja.hidden ) {
+
+    const numero = telefonoNormalizado( telefono.value );
+
+    if ( numero === null ) {
+      telefono.focus();
+      return;
+    }
+
+    // Se escribe de vuelta lo normalizado, y no es cosmética: la persona ve
+    // exactamente el número que se va a guardar. Si escribió +54 9 342…, acá
+    // lee los diez dígitos y puede corregir antes de seguir.
+    telefono.value = numero;
+  }
 
   // Los campos sólo cuentan cuando están A LA VISTA: si el turno es para
   // alguien que ya figura en la lista, están escondidos y vacíos, y exigirlos
@@ -241,13 +278,23 @@ document.querySelector( '#quien-continuar' ).addEventListener( 'click', () => {
   // otra persona» terminan acá con los campos abiertos, y los dos son un alta.
   if ( !alta.hidden ) {
 
+    const nuevo = {
+      nombre: nombre.value.trim(),
+      apellido: apellido.value.trim()
+    };
+
+    // EL TELÉFONO SE MANDA SÓLO SI SE PREGUNTÓ.
+    //
+    // 🔑 No mandarlo no es lo mismo que mandarlo vacío, y de esa diferencia
+    // depende el caso de la madre que anota al segundo hijo: el portero, si no
+    // le llega un teléfono, copia el que la casilla ya tenía. Mandarle una
+    // cadena vacía sería decirle «la persona escribió esto», y rebotaría.
+    if ( !caja.hidden ) {
+      nuevo.telefono = telefono.value;
+    }
+
     pacienteElegido = {
-      pedido: {
-        paciente_nuevo: {
-          nombre: nombre.value.trim(),
-          apellido: apellido.value.trim()
-        }
-      },
+      pedido: { paciente_nuevo: nuevo },
       nombre: nombre.value.trim() + ' ' + apellido.value.trim()
     };
 

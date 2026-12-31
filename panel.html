@@ -805,9 +805,17 @@
           <input class="caja" id="alta-apellido" type="text" autocomplete="off">
         </div>
 
+        <!--
+          EL TELÉFONO NO LLEVA «(si tiene)» COMO EL CORREO DE ABAJO, y la
+          diferencia es la decisión: sin número no se crea la ficha. Es el dato
+          con el que Cecilia reacomoda un turno, y una ficha con el teléfono
+          vacío no se distingue de una completa hasta el día que hay que llamar.
+        -->
         <div class="campo">
           <label class="etiqueta" for="alta-telefono">Teléfono</label>
           <input class="caja" id="alta-telefono" type="tel" autocomplete="off">
+          <p class="ayuda-campo">El código de área sin el 0 y el número sin
+            el&nbsp;15. Por ejemplo, para Santa Fe: 342 512 3456.</p>
         </div>
 
         <!--
@@ -1193,6 +1201,7 @@
   <script src="js/auth.js"></script>
   <script src="js/terminos.js"></script>
   <script src="js/fechas.js"></script>
+  <script src="js/telefono.js"></script>
   <script src="js/pasos.js"></script>
   <script src="js/panel.js"></script>
 </body>

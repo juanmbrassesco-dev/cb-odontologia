@@ -756,6 +756,24 @@ async function crearLaFicha() {
     return;
   }
 
+  // 🔴 EL TELÉFONO ES OBLIGATORIO, y acá se rebota por el mismo motivo que los
+  // correos de arriba: quien atiende todavía tiene a la persona en la línea y
+  // puede preguntarle el número. Rebotar recién en el portero la obligaría a
+  // volver a llamar.
+  //
+  // `telefonoNormalizado` vive en `js/telefono.js`, que esta página carga.
+  const telefono = telefonoNormalizado(
+    document.querySelector( '#alta-telefono' ).value
+  );
+
+  if ( telefono === null ) {
+    avisarEnLaCarga(
+      'Falta el teléfono: código de área sin el 0 y número sin el 15.'
+    );
+    document.querySelector( '#alta-telefono' ).focus();
+    return;
+  }
+
   const respuesta = await fetch(
     DIRECCION_DE_FICHA,
     {
@@ -767,7 +785,7 @@ async function crearLaFicha() {
       body: JSON.stringify( {
         nombre: document.querySelector( '#alta-nombre' ).value,
         apellido: document.querySelector( '#alta-apellido' ).value,
-        telefono: document.querySelector( '#alta-telefono' ).value,
+        telefono: telefono,
         email: correo,
         email_repetido: repetido
       } )

@@ -52,6 +52,8 @@ import { estadoDeLaPareja } from '../_shared/parejas.ts'
 
 import { yaAcepto } from '../_shared/consentimiento.ts'
 
+import { telefonoNormalizado } from '../_shared/telefono.ts'
+
 import { conQueArranca } from '../_shared/arranque.ts'
 
 // Los avisos por correo. Van al final de todo y no pueden cambiar la
@@ -66,7 +68,6 @@ import {
   LARGO_MAXIMO_DNI,
   LARGO_MAXIMO_NOMBRE,
   LARGO_MAXIMO_OBSERVACIONES,
-  LARGO_MAXIMO_TELEFONO,
   textoLimpio,
 } from '../_shared/texto.ts'
 
@@ -562,20 +563,63 @@ export default {
           return pedidoInvalido( 'El paciente nuevo va con nombre y apellido' )
         }
 
-        // Los tres opcionales. `undefined` significa "no lo mandaron" y se
-        // guarda `null`; mandarlos mal sí es un error, porque el que llama
-        // creyó que estaba cargando un dato que no se cargó.
-        let telefono: string | null = null
+        // El DNI y la fecha de nacimiento siguen siendo opcionales.
+        // `undefined` significa "no lo mandaron" y se guarda `null`; mandarlos
+        // mal sí es un error, porque el que llama creyó que estaba cargando un
+        // dato que no se cargó.
         let dni: string | null = null
         let fechaNacimiento: string | null = null
 
-        if ( nuevo.telefono !== undefined ) {
+        // ── EL TELÉFONO, QUE NO ES OPCIONAL ─────────────────────────────────
+        //
+        // 🔴 POR QUÉ SE EXIGE ACÁ Y NO SÓLO EN LA PANTALLA: un campo obligatorio
+        // del navegador no frena a nadie que le hable al endpoint con su token.
+        // La validación del lado del cliente no es un control (client-side
+        // validation is not a control). La pantalla hace que este 400 no pase
+        // nunca en la práctica; esto hace que pase cuando tiene que pasar.
+        let telefono = telefonoNormalizado( nuevo.telefono )
 
-          telefono = textoLimpio( nuevo.telefono, LARGO_MAXIMO_TELEFONO )
+        // Lo mandaron y no sirve: eso SÍ es un error del que llama, y no se
+        // tapa buscando otro número en la base. Decirle "no es válido" cuando
+        // escribió algo es distinto de no haber preguntado.
+        if ( telefono === null && nuevo.telefono !== undefined ) {
+          return pedidoInvalido(
+            'El teléfono va con el código de área sin el 0 y el número sin el 15'
+          )
+        }
 
-          if ( !telefono ) {
-            return pedidoInvalido( 'El teléfono no es válido' )
+        // 🔑 NO LO MANDARON: SE COPIA EL DE LA CUENTA, y esto es lo que hace que
+        // la pregunta salga UNA SOLA VEZ. La madre que anota a su segundo hijo
+        // no vuelve a tipear su número: el portero lo busca entre los pacientes
+        // que ya tiene esa casilla. Y lo busca ACÁ, no en el navegador, para no
+        // depender de que el navegador se acuerde de mandarlo.
+        if ( telefono === null ) {
+
+          // ⚠️ EL `order` NO ES ADORNO: un grupo de contacto puede tener varios
+          // números distintos, así que sin ordenar quien elige cuál es la base.
+          // Se toma el de la fila más nueva, que es el último que esa persona
+          // confirmó.
+          const yaCargado = await ctx.supabaseAdmin
+            .from( 'pacientes' )
+            .select( 'telefono' )
+            .eq( 'email', correo )
+            .not( 'telefono', 'is', null )
+            .order( 'id', { ascending: false } )
+            .limit( 1 )
+            .maybeSingle()
+
+          if ( yaCargado.error ) {
+            return falloDeBase()
           }
+
+          if ( yaCargado.data !== null ) {
+            telefono = yaCargado.data.telefono
+          }
+        }
+
+        // Ni lo mandaron ni la cuenta tenía uno: no hay por dónde seguir.
+        if ( telefono === null ) {
+          return pedidoInvalido( 'Hace falta un teléfono de contacto' )
         }
 
         if ( nuevo.dni !== undefined ) {

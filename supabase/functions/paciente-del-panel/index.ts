@@ -46,9 +46,10 @@ import {
   LARGO_MAXIMO_CORREO,
   LARGO_MAXIMO_DNI,
   LARGO_MAXIMO_NOMBRE,
-  LARGO_MAXIMO_TELEFONO,
   textoLimpio,
 } from '../_shared/texto.ts'
+
+import { telefonoNormalizado } from '../_shared/telefono.ts'
 
 
 function falloDeBase(): Response {
@@ -171,18 +172,26 @@ export default {
         correo = correoCrudo
       }
 
-      // ── 4. Lo opcional ────────────────────────────────────────────────────
+      // ── 4. EL TELÉFONO, que NO es opcional ────────────────────────────────
+      //
+      // 🔴 POR QUÉ SE EXIGE TAMBIÉN ACÁ, que es la parte que se olvida: la
+      // mayoría de los turnos entra por este canal -- los que llaman o vienen
+      // al mostrador y los carga Cecilia. Exigirlo sólo en el sitio mudaría el
+      // agujero a la puerta por la que entra casi todo el mundo.
+      //
+      // ⚠️ Y SÍ TRABA A CECILIA A PROPÓSITO, decidido por Juan: si el paciente
+      // no da el número, la ficha no se crea. El modo de falla de la
+      // alternativa era peor -- una ficha con el teléfono vacío no se
+      // distingue de una completa hasta el día que hay que llamar.
+      const telefono = telefonoNormalizado( cuerpo.telefono )
 
-      let telefono: string | null = null
-
-      if ( cuerpo.telefono !== undefined && cuerpo.telefono !== '' ) {
-
-        telefono = textoLimpio( cuerpo.telefono, LARGO_MAXIMO_TELEFONO )
-
-        if ( !telefono ) {
-          return pedidoInvalido( 'El teléfono no es válido' )
-        }
+      if ( telefono === null ) {
+        return pedidoInvalido(
+          'Hace falta el teléfono, con el código de área sin el 0 y el número sin el 15'
+        )
       }
+
+      // ── 5. Lo que sigue siendo opcional ───────────────────────────────────
 
       let dni: string | null = null
 
@@ -214,7 +223,7 @@ export default {
         fechaNacimiento = cuerpo.fecha_nacimiento
       }
 
-      // ── 5. El alta ────────────────────────────────────────────────────────
+      // ── 6. El alta ────────────────────────────────────────────────────────
       //
       // 🔑 NO SE DEDUPLICA ACÁ, y es la misma decisión del 23-ago-2026 que
       // tomó `reservar`: fundir en una sola ficha a dos personas que comparten

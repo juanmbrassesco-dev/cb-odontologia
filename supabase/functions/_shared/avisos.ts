@@ -29,6 +29,19 @@
 // de esas tres personas. El aviso dice QUE HAY una observación; el texto se lee
 // donde vive, que es la base. El término es MINIMIZACIÓN DE DATOS (data
 // minimization): no mover un dato sensible más lejos de lo que el trabajo pide.
+//
+// ⚠ Y EL TELÉFONO DEL PACIENTE TAMPOCO VIAJA, por la misma razón y por una más.
+// La misma: un correo se copia solo, y un número de teléfono repartido en seis
+// casillas es un dato de contacto suelto que nadie puede recoger después. La
+// otra, que es la que lo decidió: el teléfono existe para que Cecilia pueda
+// LLAMAR y reacomodar un turno, y para eso lo lee en el panel, que es donde
+// vive. Un aviso no necesita el número para avisar.
+//
+// 🔑 HOY ESTO ES CIERTO Y NO HAY NADA QUE LO SOSTENGA: ninguna línea de este
+// archivo nombra `telefono`, y es a propósito. Si alguna vez parece que un
+// aviso «quedaría más completo» con el número adentro, la respuesta ya está
+// tomada —Juan, 31-dic-2026, al hacerlo obligatorio— y está escrita también en
+// el comentario de la columna, en la base.
 
 import { ZONA } from './disponibilidad.ts'
 
