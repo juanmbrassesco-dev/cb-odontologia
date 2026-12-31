@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portada — pieza sola</title>
+
+  <!--
+    PIEZA DE LABORATORIO, no es la página.
+    Está sola a propósito: se mira a tamaño real y se aprueba o se tira
+    ANTES de que exista el resto. Cuando esté aprobada, se integra.
+
+    La forma sale del hero de drshabri.com, medido el 30-12-2026.
+    El porqué de cada número está en portada.css.
+  -->
+  <link rel="stylesheet" href="portada.css">
+</head>
+<body>
+
+  <header class="barra">
+    <div class="barra-interior">
+
+      <a class="barra-marca" href="#">
+        <img src="../../brand/logo/curvas/cb-wordmark-curvas.svg"
+             alt="CB Odontología y Estética">
+      </a>
+
+      <nav>
+        <ul class="barra-menu">
+          <li><a href="#tratamientos">Tratamientos</a></li>
+          <li><a href="#clinica">La clínica</a></li>
+          <li><a href="#donde">Dónde estamos</a></li>
+        </ul>
+      </nav>
+
+      <a class="boton" href="#reservar">Reservar un turno</a>
+
+    </div>
+  </header>
+
+  <section class="portada">
+    <div class="portada-interior">
+
+      <div class="portada-texto">
+
+        <h1>La <em>calma</em> que tu sonrisa merece</h1>
+
+        <p class="portada-bajada">Odontología general y estética en el centro
+          de Santa Fe, con la Dra. Cecilia Brassesco.</p>
+
+        <a class="boton" href="#reservar">Reservar un turno</a>
+
+      </div>
+
+      <!--
+        PROVISORIA: es Cecilia, pero es un retrato vertical (1200×1500) en un
+        hueco casi cuadrado, así que «cover» le recorta el 21 % del alto.
+        Hay varias fotos más de ella sin revisar; ésta sirve para juzgar la
+        FORMA de la portada, no para quedarse.
+      -->
+      <img class="portada-foto"
+           src="../../brand/fotos/nosotros.jpg"
+           alt="La Dra. Cecilia Brassesco en su consultorio">
+
+    </div>
+  </section>
+
+</body>
+</html>

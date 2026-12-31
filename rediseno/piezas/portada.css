@@ -1,0 +1,371 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LA PORTADA, SOLA — pieza de laboratorio, 30-12-2026.
+
+   Esto NO es la página: es UNA pieza en un archivo aparte, para mirarla a
+   tamaño real antes de que exista nada más. La regla que lo manda: ninguna
+   pieza entra a la página sin aprobarse sola.
+
+   TODA la forma sale de UNA fuente: el hero de drshabri.com, medido con el
+   sitio abierto el 30-12. Los números de abajo son los medidos, no
+   estimaciones:
+
+     · banda beige      461 px de alto, ancho completo
+     · columna de texto 548 px de ancho, arranca a 75 px del tope de la banda
+     · titular          63 px, peso 300, interlínea 63 px (exactamente 1,0)
+     · botón            230 × 34, 12 px peso 500, espaciado 1,4 px, radio 0
+     · foto             553 × 513 (ratio 1,08), cover, sin borde ni sombra
+
+   🔑 Y LA TÉCNICA QUE HAY QUE MIRAR PRIMERO: la banda termina en 461 y la
+   foto termina en 588. LA FOTO SOBRESALE 127 px POR DEBAJO DE LA BANDA,
+   sobre el blanco. Eso es lo único que cose la portada con la sección que
+   venga después: no hay borde, no hay tarjeta, no hay separador.
+
+   LO QUE CAMBIA RESPECTO DEL REFERENTE, y es a propósito:
+     · la paleta es NUESTRA: el fondo es --marfil #FAF7F2, de css/tokens.css.
+       🔴 ACÁ DECÍA QUE #F3EDE4 ERA "EL NUESTRO" Y ERA FALSO: ese valor no
+       existe en la paleta de CB, salió del referente (#F4EFE9) acercándose
+       a él. Se corrigió el 30-dic-2026, por decisión de Juan, junto con el
+       grafito, que tenía el mismo problema (#2E2D2A en vez de #33322F).
+       La lección: un comentario que dice "esto es nuestro" se verifica
+       contra el archivo de tokens, no contra la memoria de quien lo puso.
+     · su serif es Cormorant Garamond en peso 300. Marcellus tiene UN SOLO
+       peso, el 400. No hay CSS que iguale eso: el titular va a pesar un
+       poco más que el del referente y es una limitación del material.
+   ══════════════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: "Marcellus";
+  src: url("../../brand/fonts/Marcellus-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Jost";
+  src: url("../../brand/fonts/Jost-var.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --blanco: #FFFFFF;
+  --marfil: #FAF7F2;   /* el fondo base de CB (css/tokens.css). Reemplaza al
+                          beige #F3EDE4, que era del referente y no de la marca. */
+  --grafito: #33322F;   /* el de la paleta de CB (css/tokens.css), NO el del referente */
+  --gris: #615E58;
+
+  /* Los dos dorados de la marca. El `--dorado` es el de los botones y los
+     acentos; el `--dorado-texto` es el que se puede leer en cuerpo chico.
+     Son colores de MARCA: la frontera del plan los pone fuera de juego. */
+  --dorado: #B08D57;
+  --dorado-texto: #896D41;
+
+  --serif: "Marcellus", Georgia, serif;
+  --sans: "Jost", system-ui, sans-serif;
+
+  /* El contenedor nuestro es 1180; el del referente, 1166 de ancho útil.
+     Entran los dos con el mismo reparto, así que las columnas van en los
+     píxeles medidos y lo que se estira es la columna de texto. */
+  --ancho: 1180px;
+  --margen: 40px;
+
+  /* Los tres números que hacen la técnica. Están juntos a propósito: si se
+     toca uno sin los otros dos, la foto deja de cruzar la junta. */
+  --banda: 461px;
+  --foto-alto: 513px;
+  --foto-arranca: 75px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--blanco);
+  color: var(--grafito);
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.5;
+
+  /* Jost dibuja los números con alturas distintas por defecto. */
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+
+  /* Escrito como regla, no como ausencia: en el referente las fotos van
+     peladas, y ese es el rasgo que más define su estética. */
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+
+/* ══ LA BARRA ══
+   69 px de alto, y va del MISMO marfil que el hero — no blanca.
+
+   🔴 Esto estaba mal medido y lo cazó Juan mirando: «tiene un mínimo
+   espaciado blanco entre el header y el hero». Barrido de la captura del
+   referente, píxel por píxel en tres columnas distintas:
+     y 0        blanco
+     y 1 a 68   #F4EFE9  ← la barra, del mismo beige que el hero
+     y 69       blanco   ← UNA línea, y es todo el separador que hay
+     y 70+      #F4EFE9  ← el hero
+   Con la barra blanca sólida la portada se parte en dos bloques; con el
+   mismo color y un filo de 1 px se lee como una sola pieza. */
+.barra {
+  height: 69px;
+  padding: 0 var(--margen);
+  background: var(--marfil);
+  border-bottom: 1px solid var(--blanco);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.barra-interior {
+  width: 100%;
+  max-width: var(--ancho);
+  margin: 0 auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.barra-marca img {
+  width: 150px;
+}
+
+.barra-menu {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.barra-menu a {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--grafito);
+  text-decoration: none;
+
+  /* 0,4 s ease es el patrón dominante del referente: 138 elementos lo
+     usan. Se copia el tiempo, no el efecto. */
+  transition: color 0.4s ease;
+}
+
+.barra-menu a:hover {
+  color: var(--dorado-texto);
+}
+
+
+/* ══ EL BOTÓN ══
+   Del referente se copia la FORMA: esquina viva, mayúsculas, espaciado de
+   1,4 px, padding generoso a los lados.
+
+   EL COLOR ES GRAFITO, Y LO DECIDIÓ JUAN EL 30-dic-2026 MIRANDO LA PIEZA.
+   Reemplaza la decisión del 2-sep-2026, que ponía el botón principal en
+   dorado con letra blanca. El motivo que dio: le gustó más el grafito, en
+   tamaño y en color, y el dorado tiene que estar en otra parte de la pieza.
+
+   Lo que el cambio GANA, y conviene que quede escrito: el dorado con letra
+   blanca mide 3,09 de contraste y sólo pasa como texto grande, lo que
+   obligaba a no bajar de 19 px. El grafito con letra blanca pasa sobrado a
+   cualquier tamaño, así que el botón vuelve al tamaño chico del referente,
+   que es el que a Juan le había gustado. No es una concesión: es mejor
+   accesibilidad y la forma que él eligió. */
+.boton {
+  display: inline-block;
+  padding: 11px 28px;
+  background: var(--grafito);
+  color: var(--blanco);
+
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 1.4px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-decoration: none;
+
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background 0.3s ease;
+
+  /* Un botón de acción partido en dos líneas deja de leerse como botón y
+     además rompe el alto de la barra. Antes que partirse, cede el entorno:
+     el logo y el espacio entre ambos. */
+  white-space: nowrap;
+}
+
+.boton:hover {
+  background: #1F1E1C;
+}
+
+
+/* ══ LA PORTADA ══ */
+.portada {
+  position: relative;
+  padding: 0 var(--margen);
+
+  /* El blanco de abajo tiene que existir para que la foto tenga sobre qué
+     sobresalir: sin este padding la página termina donde termina la foto y
+     no se ve que cruza nada. */
+  padding-bottom: 96px;
+}
+
+/* La banda marfil va de pseudo-elemento y no de fondo del bloque porque
+   tiene que terminar ANTES que el contenido: es justamente lo que deja a
+   la foto medio cuerpo afuera. */
+.portada::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--banda);
+  background: var(--marfil);
+}
+
+.portada-interior {
+  position: relative;
+  max-width: var(--ancho);
+  margin: 0 auto;
+  padding-top: var(--foto-arranca);
+
+  display: grid;
+  grid-template-columns: 1fr 522px;
+  gap: 61px;
+
+  /* Las dos columnas arrancan a la misma altura: en el referente el
+     titular y el borde de arriba de la foto están los dos en y145. */
+  align-items: start;
+}
+
+.portada-texto h1 {
+  margin: 0 0 26px;
+  font-family: var(--serif);
+  font-size: 63px;
+  font-weight: 400;
+  line-height: 1.0;
+  color: var(--grafito);
+
+  /* Sin esto el titular deja una palabra sola en la última línea. */
+  text-wrap: balance;
+}
+
+/* Una palabra en cursiva, como hace el referente con «inevitable.». Es lo
+   único que lleva el titular: ni color distinto, ni subrayado. */
+.portada-texto h1 em {
+  font-style: italic;
+}
+
+.portada-bajada {
+  margin: 0 0 28px;
+  max-width: 440px;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 24px;
+  color: var(--gris);
+}
+
+.portada-foto {
+  width: 522px;
+  height: var(--foto-alto);
+  object-fit: cover;
+
+  /* La foto de Cecilia es vertical (1200×1500) y el hueco es casi cuadrado,
+     así que «cover» recorta arriba y abajo. Con el encuadre alto quedaban
+     130 px de pared vacía sobre la cabeza: el 55 % baja la ventana del
+     recorte y la cara sube dentro del cuadro. */
+  object-position: 50% 55%;
+
+  /* AQUÍ ESTÁ LA TÉCNICA. El margen negativo no mueve la foto: le dice al
+     grid que la columna mide 127 px menos de lo que ocupa, así que la banda
+     de arriba se cierra antes y la foto queda medio cuerpo sobre el blanco.
+     Si este renglón se borra, la portada deja de coserse con lo que sigue. */
+  margin-bottom: -127px;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   EL TELÉFONO — y este sitio se mira en el teléfono antes que en ninguna
+   otra pantalla.
+
+   Las dos columnas se apilan y la foto queda ABAJO, que es lo que conserva
+   la técnica: sigue sobresaliendo de la banda. Invertir el orden sólo
+   tendría sentido mientras hay dos columnas.
+   ══════════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+
+  :root {
+    --margen: 22px;
+
+    /* Apilado, la banda la corta el ALTO del texto, no el de la foto: con
+       430 terminaba a mitad de la cara. 520 la deja cruzando el tercio de
+       abajo, que es la misma proporción que en escritorio. */
+    --banda: 520px;
+    --foto-alto: 330px;
+    --foto-arranca: 40px;
+  }
+
+  /* El menú del medio no entra en un teléfono. Hasta que haya un
+     desplegable se oculta: el botón de reservar cubre la acción. */
+  .barra-menu {
+    display: none;
+  }
+
+  /* Los dos botones dicen lo MISMO, que es lo que pidió Juan, y a 390 px
+     «Reservar un turno» entero más el logo no entran en los 346 px útiles.
+     Lo que cede es el entorno —el logo baja a 110 y el espacio a 20—,
+     nunca el texto del botón: ése tiene que ser idéntico en los dos
+     lugares o deja de ser la misma acción. */
+  .barra-marca img {
+    width: 110px;
+  }
+
+  .barra-interior {
+    gap: 20px;
+  }
+
+  .barra .boton {
+    padding: 10px 16px;
+    font-size: 12px;
+  }
+
+  .portada-interior {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+
+  .portada-texto h1 {
+    font-size: 38px;
+    margin-bottom: 20px;
+  }
+
+  .portada-bajada {
+    max-width: none;
+    margin-bottom: 24px;
+  }
+
+  .portada-foto {
+    width: 100%;
+    margin-bottom: -60px;
+  }
+
+  .portada {
+    padding-bottom: 72px;
+  }
+}

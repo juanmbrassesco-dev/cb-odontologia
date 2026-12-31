@@ -1,30 +1,29 @@
 /* ══════════════════════════════════════════════════════════════════════
-   LA HOJA DE LA PÁGINA NUEVA — 30-12-2026, escrita de cero.
+   LA HOJA DE LA PÁGINA NUEVA — 30-12-2026.
 
-   TODA la forma de este archivo sale de UNA fuente: drshabri.com, medido
-   con el sitio abierto. Palamós no aporta ni una regla acá: aporta qué
-   secciones existen, que es asunto del HTML.
+   EL REPARTO, y cada regla de abajo responde a uno de los tres:
 
-   LAS SEIS MEDICIONES QUE ORDENAN TODO, y conviene tenerlas juntas
-   porque cada una explica un grupo entero de reglas:
+     · EL FORMATO ES DE PALAMÓS. Dónde va cada cosa dentro de cada
+       sección: la portada a sangre con el texto encima, la tarjeta de
+       horarios pisando su borde, los bloques partidos que alternan el
+       lado de la foto, la banda oscura de tratamientos, la fachada al
+       lado del mapa, el pie oscuro.
 
-     ① El fondo es BLANCO de punta a punta. Barrido de la página de
-        Shabri cada 200 px: beige de 0 a 500, blanco de 700 a 5700,
-        beige de 5900 al final. O sea: color sólo en la portada y en el
-        pie. NO hay bandas, NO hay alternancia, NO hay sección oscura.
-     ② El titular mide 63 px con `line-height: 63px` — interlínea 1,0
-        exacta — contra un cuerpo de 16 px. Son 3,9 veces.
-     ③ Los rótulos miden 10 px, en mayúsculas, con 2 px de espaciado.
-     ④ Los botones tienen `border-radius: 0`. Esquina viva, sin
-        excepción, en los tres que tiene la página.
-     ⑤ Las fotos no tienen NADA: ni borde, ni sombra, ni esquina
-        redondeada. Son rectángulos pelados.
-     ⑥ Lo que separa un bloque del siguiente es AIRE —120 a 150 px— y el
-        salto de escala tipográfica. No el color.
+     · LA TÉCNICA ES DE SHABRI. Cómo se ve cada elemento: titular serif
+       con interlínea 1,0 contra un cuerpo chico (3,5 veces de salto),
+       rótulos de 11 px con 2 px de espaciado, botones de ESQUINA VIVA,
+       y fotos peladas —sin sombra, sin radio, sin marco—. Donde Palamós
+       redondea esquinas y tira sombras, acá no hay ninguna.
 
-   🔑 Y ES ⑥ LO QUE EXPLICA POR QUÉ SHABRI SE VE CARO: no gasta recursos
-   en separar. Donde nosotros poníamos una tarjeta con borde, un fondo
-   distinto y un filete dorado, ahí hay blanco y 130 px de aire.
+     · LA PALETA ES NUESTRA. Marfil, grafito y dorado. La banda oscura va
+       en grafito y no en el verde petróleo del referente.
+
+   🔴 EL AIRE SE MIDIÓ, NO SE ELIGIÓ, y es lo que estaba mal en la
+   versión anterior: tenía 130 px arriba Y abajo de cada bloque, o sea
+   260 px entre uno y el siguiente, con bloques flacos adentro. Se veía
+   una página vacía con texto suelto. Palamós tiene unos 90 px por lado y
+   bloques DENSOS —foto grande, texto largo, una fila de datos—, así que
+   el aire se lee como respiro y no como falta de contenido. Acá: 88.
    ══════════════════════════════════════════════════════════════════════ */
 
 
@@ -32,59 +31,52 @@
 :root {
 
   /* ── Color ──
-     El blanco es el fondo del sitio, no una superficie: las secciones no
-     tienen fondo propio. El marfil es el beige de Shabri traducido a
-     nuestro manual (#F4EFE9 allá, #FAF7F2 acá: dos puntos de luz de
-     diferencia) y aparece exactamente dos veces, en la portada y en el
-     pie.
+     El blanco es el fondo del cuerpo. El marfil agrupa dos bloques
+     —«nombre y apellido» y «dónde estamos»— como hace el crema del
+     referente. El grafito es la banda oscura y el pie.
 
-     🔴 EL DORADO SE QUEDA, Y ES LA ÚNICA LICENCIA QUE SE TOMA ESTA HOJA
-     CONTRA EL REFERENTE. Shabri no tiene color de acento: sus rótulos
-     son gris oscuro. Pero el dorado es la marca de CB, no un adorno, y
-     sacarlo sería copiar en vez de aplicar. Va SÓLO en los rótulos de
-     11 px, que es donde no compite con el titular ni con la foto. */
+     🔴 EL DORADO ES LA ÚNICA LICENCIA QUE SE TOMA ESTA HOJA CONTRA
+     SHABRI, que no tiene color de acento: sus rótulos son gris oscuro.
+     Pero el dorado es la marca de CB, no un adorno, y sacarlo sería
+     copiar en vez de aplicar. Va en los rótulos y en nada más. */
   --blanco: #FFFFFF;
   --marfil: #FAF7F2;
-  --grafito: #33322F;
+  --crema: #F3EDE4;
+  --grafito: #2E2D2A;
   --gris: #615E58;
   --dorado: #B08D57;
   --dorado-texto: #896D41;
+  --dorado-claro: #D8C39B;
+  --filo: #E6E1D8;
 
   /* ── Tipografía ──
      Marcellus donde Shabri usa Cormorant Garamond, Jost donde usa DM
      Sans.
 
-     ⚠️ Y HAY UNA DIFERENCIA QUE NO SE PUEDE TAPAR: Cormorant tiene peso
-     300 y Marcellus tiene UN SOLO peso, el 400. A 60 px eso se nota —
-     nuestro titular va a pesar más que el del referente. No hay ajuste
-     de CSS que lo arregle: o se vive con eso, o entra una tercera
-     tipografía. Queda medido acá para decidirlo mirando, no de memoria. */
+     ⚠️ Y HAY UNA DIFERENCIA QUE NO SE TAPA: Cormorant tiene peso 300 y
+     Marcellus tiene UN SOLO peso, el 400. A 60 px se nota — nuestro
+     titular pesa más que el del referente. No hay CSS que lo arregle: o
+     se vive con eso, o entra una tercera tipografía. Queda escrito para
+     decidirlo mirando. */
   --serif: Marcellus, Georgia, "Times New Roman", serif;
   --sans: Jost, "Helvetica Neue", Arial, sans-serif;
 
   /* ── Escala ──
-     Los valores de escritorio. El contraste titular/cuerpo da 60/17 =
-     3,5 veces, contra el 2,7 que tenía la página vieja y el 3,9 de
-     Shabri.
+     60/17 da 3,5 veces de salto, contra el 2,7 de la página vieja y el
+     3,9 de Shabri.
 
      🔴 EL CUERPO BAJA DE 19 A 17 Y ESO TOCA UNA DECISIÓN DE JUAN del
-     13-sep-2026, que había subido el cuerpo a 19 px mirando la página
-     entera. No se cambia por capricho: el contraste no se arregla
-     agrandando el titular —ya está en 60— sino bajando el cuerpo, y 17
-     es el piso cómodo de Jost para texto corrido. Es una decisión que
-     tiene que ver Juan al tamaño real antes de quedar firme. */
+     13-sep-2026. No es capricho: el contraste no se arregla agrandando
+     el titular —ya está en 60— sino bajando el cuerpo. Tiene que verlo
+     al tamaño real antes de quedar firme. */
   --h1: 60px;
-  --h2: 46px;
+  --h2: 42px;
   --cuerpo: 17px;
   --chico: 15px;
   --rotulo: 11px;
 
-  /* ── Medidas ──
-     `--ancho` es el contenedor, `--prosa` el ancho máximo de un párrafo
-     centrado, `--aire` la separación entre bloques. */
   --ancho: 1180px;
-  --prosa: 740px;
-  --aire: 130px;
+  --aire: 88px;
   --margen: 40px;
 }
 
@@ -105,8 +97,8 @@ body {
   font-weight: 300;
   line-height: 1.55;
 
-  /* Jost dibuja los números con alturas distintas por defecto. En una
-     tabla de horarios eso se ve enseguida: las cifras bailan. */
+  /* Jost dibuja los números con alturas distintas por defecto, y en una
+     tabla de horarios las cifras bailan. */
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -117,13 +109,13 @@ h2 {
   color: var(--grafito);
   margin: 0;
 
-  /* La interlínea 1,0 del referente, que es la mitad de lo que hace un
-     titular «normal». A este tamaño las líneas se tocan casi, y eso es
-     el efecto: el bloque de titular se lee como una sola forma. */
-  line-height: 1.02;
+  /* La interlínea 1,0 del referente: a este tamaño las líneas casi se
+     tocan, y el bloque de titular se lee como una sola forma. */
+  line-height: 1.04;
 
-  /* Reparte las palabras entre todas las líneas en vez de dejar la
-     última corta. Sin esto el borde derecho baila. */
+  /* Sin esto los titulares de dos líneas dejan una palabra sola abajo:
+     el borde derecho queda desparejo y la forma se rompe. balance
+     reparte el texto entre las líneas que haya. */
   text-wrap: balance;
 }
 
@@ -133,10 +125,11 @@ h1 {
 
 h2 {
   font-size: var(--h2);
+  margin-bottom: 24px;
 }
 
 p {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
 }
 
 img {
@@ -144,10 +137,10 @@ img {
   max-width: 100%;
   height: auto;
 
-  /* ⑤ del encabezado: las fotos van peladas. Ni borde, ni sombra, ni
-     esquina redondeada. Está escrito como regla y no como ausencia
-     porque el sitio viejo SÍ les ponía un filo dorado, y alguien que
-     venga de allá va a creer que se olvidó. */
+  /* La técnica de Shabri: las fotos van peladas. Está escrito como regla
+     y no como ausencia porque el sitio viejo les ponía un filo dorado y
+     el referente de FORMATO les pone esquinas redondeadas: quien venga
+     de cualquiera de los dos va a creer que acá falta algo. */
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -160,9 +153,9 @@ a {
 
 /* ══ PIEZAS COMPARTIDAS ══ */
 
-/* EL RÓTULO — la pieza más chica del sistema y la que más trabajo hace.
-   Anuncia de qué habla el bloque antes de que el titular lo diga, y al
-   medir 11 px contra 60 del titular, abre la escala de un saque. */
+/* EL RÓTULO — la pieza más chica del sistema y la que más trabajo hace:
+   anuncia de qué habla el bloque antes de que el titular lo diga, y al
+   medir 11 contra 60 abre la escala de un saque. */
 .rotulo {
   font-family: var(--sans);
   font-size: var(--rotulo);
@@ -170,15 +163,21 @@ a {
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--dorado-texto);
-  margin: 0 0 18px;
+  margin: 0 0 14px;
 }
 
-/* EL BOTÓN — esquina viva, que es ④.
+/* Sobre fondo oscuro el dorado de texto no llega: mide 2,8 contra el
+   grafito. El que llega es el dorado claro, 7,6. */
+.rotulo-claro {
+  color: var(--dorado-claro);
+}
 
-   🔴 Y NO ES UN DETALLE DECORATIVO: el radio de un control es lo
-   primero que delata la época de un sitio. Las esquinas redondeadas que
-   tenía la página vieja la fechaban en los 2010. El referente usa 0 en
-   los tres botones que tiene. */
+/* EL BOTÓN — esquina viva.
+
+   🔴 NO ES UN DETALLE DECORATIVO: el radio de un control es lo primero
+   que delata la época de un sitio. Las esquinas redondeadas de la página
+   vieja la fechaban en los 2010, y las del referente de formato también.
+   Shabri usa 0 en los tres botones que tiene. */
 .boton {
   display: inline-block;
   padding: 15px 28px;
@@ -190,11 +189,13 @@ a {
   letter-spacing: 1.4px;
   text-transform: uppercase;
   text-decoration: none;
+  border: 1px solid var(--grafito);
   border-radius: 0;
 }
 
 .boton:hover {
   background: #000000;
+  border-color: #000000;
 }
 
 .boton:focus-visible {
@@ -202,24 +203,172 @@ a {
   outline-offset: 3px;
 }
 
+/* El botón sobre la foto de portada y sobre la banda oscura: invertido,
+   para que no desaparezca contra un fondo oscuro. */
+.boton-claro {
+  background: var(--marfil);
+  color: var(--grafito);
+  border-color: var(--marfil);
+}
 
-/* ══ LA BARRA ══ */
+.boton-claro:hover {
+  background: var(--blanco);
+  border-color: var(--blanco);
+}
+
+.boton-claro:focus-visible {
+  outline-color: var(--marfil);
+}
+
+/* El enlace con flecha de la cabecera de tratamientos: subrayado fino,
+   sin caja. */
+.enlace-flecha {
+  font-size: var(--rotulo);
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--dorado-claro);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 6px;
+  white-space: nowrap;
+}
+
+
+/* ══ ① LA PORTADA ══
+   La foto cruza la pantalla, el texto va encima abajo a la izquierda y
+   la barra flota arriba sin franja propia. Es el formato del referente. */
+.portada {
+  position: relative;
+
+  /* 🔴 ALTO FIJO, NO `100vh` — el referente mide 828 px y lo tiene
+     escrito como `min-height`. Con `100vh` una pantalla de portátil
+     chica deja el titular flotando en el medio de nada, y una de
+     escritorio alta lo estira hasta que la portada ya no entra de un
+     vistazo. 780 es ese mismo criterio a nuestra escala. */
+  min-height: 780px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 var(--margen) 64px;
+  overflow: hidden;
+}
+
+.portada-foto {
+  position: absolute;
+
+  /* `inset` sola NO estira una imagen: en un elemento reemplazado, el
+     alto `auto` entre un `top` y un `bottom` usa el tamaño del archivo e
+     ignora el `bottom`. Hacen falta las dos medidas escritas. */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  /* 🔴 EL ENCUADRE ESTÁ PELEANDO CONTRA EL ARCHIVO, Y HAY QUE DECIRLO:
+     la foto es un RETRATO VERTICAL de 2:3 y el hueco de una portada a
+     sangre es apaisado, 1,64. `cover` la escala por el ancho hasta 1920
+     px de alto y recorta el 59 %: la cara ocupa la pantalla entera.
+     No hay `object-position` que lo arregle — mover el recorte cambia
+     QUÉ se ve, no CUÁNTO.
+
+     🔑 LO QUE PIDE ESTE FORMATO ES OTRA FOTO. El referente pone un
+     atardecer sobre la ciudad: una imagen de ESPACIO, apaisada, donde
+     el texto encima no le tapa la cara a nadie. La sesión de noviembre
+     tiene 11 fotos de recepción y sala de espera que sirven para eso;
+     ninguna está todavía en `brand/fotos/`. Queda anotado como lo que
+     es: una limitación del material, no del CSS.
+
+     Mientras tanto, 28 % deja la cara en el tercio de arriba y el
+     hombro al pie del velo, que es lo menos malo de lo que hay. */
+  object-position: 54% 28%;
+}
+
+/* EL VELO. El referente no lo necesita porque su foto es un atardecer
+   oscuro; la nuestra es un retrato sobre fondo BLANCO, así que sin velo
+   no hay texto que se lea encima.
+
+   Va de abajo hacia arriba y no de izquierda a derecha: el texto se
+   apoya en el pie de la portada, y así la cara —que está arriba a la
+   derecha— queda despejada. */
+.portada::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  /* 🔴 DOS VELOS, NO UNO, Y EL DE ARRIBA ES OBLIGATORIO: la barra flota
+     sobre la foto con la marca y el menú en blanco, y la parte de
+     arriba de este retrato es fondo de estudio CLARO. Sin el segundo
+     gradiente el logo desaparecía — se vio en la primera captura. El de
+     arriba es corto y suave; sólo tiene que sostener 72 px de barra. */
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(28, 27, 25, 0.55) 0%,
+      rgba(28, 27, 25, 0.22) 9%,
+      rgba(28, 27, 25, 0.00) 20%
+    ),
+    linear-gradient(
+      to top,
+      rgba(28, 27, 25, 0.90) 0%,
+      rgba(28, 27, 25, 0.74) 26%,
+      rgba(28, 27, 25, 0.28) 56%,
+      rgba(28, 27, 25, 0.04) 82%,
+      rgba(28, 27, 25, 0.00) 100%
+    );
+}
+
+.portada-texto {
+  position: relative;
+  z-index: 1;
+  max-width: var(--ancho);
+  width: 100%;
+  margin: 0 auto;
+  color: var(--marfil);
+}
+
+.portada-texto h1 {
+  color: var(--marfil);
+  max-width: 740px;
+  margin-bottom: 30px;
+}
+
+/* La bajada y el botón en la misma fila al pie, que es como los pone el
+   referente: el texto a la izquierda y la acción a su derecha, no
+   debajo. */
+.portada-pie {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.portada-bajada {
+  max-width: 420px;
+  margin: 0;
+  color: #E8E3DB;
+}
+
+
+/* ══ LA BARRA ══
+   Flota sobre la foto. No tiene fondo propio ni línea: lo que la separa
+   de la portada es que su contenido es claro sobre la parte más oscura
+   de la imagen. */
 .barra {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 0 var(--margen);
-  height: 72px;
-
-  /* Comparte el beige de la portada a propósito: así no se lee como una
-     franja pegada arriba, sino como el borde de arriba del primer
-     bloque. Es lo que hace Shabri. */
-  background: var(--marfil);
+  padding: 22px var(--margen);
 }
 
 .barra-marca img {
-  width: 170px;
+  width: 165px;
   height: auto;
 }
 
@@ -234,126 +383,166 @@ a {
   letter-spacing: 1.6px;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--grafito);
+  color: var(--marfil);
 }
 
 .barra-menu a:hover {
-  color: var(--dorado-texto);
+  color: var(--dorado-claro);
 }
 
 .barra-accion {
-  padding: 13px 24px;
+  padding: 12px 22px;
 }
 
 
-/* ══ ① LA PORTADA ══ */
-.portada {
-  background: var(--marfil);
-
-  /* 🔑 EL BEIGE TERMINA ANTES QUE LA FOTO, y ése es el gesto de la
-     portada del referente. La franja de color mide menos que su
-     contenido, así que la imagen sobresale por abajo y pisa el blanco
-     del bloque siguiente: las dos secciones quedan cosidas en vez de
-     apiladas.
-
-     Se consigue con un relleno de abajo más chico que lo que la foto se
-     corre hacia afuera. El número de abajo —130— es cuánto baja la
-     imagen; el relleno es 60, así que sobresalen 70 px. */
-  padding: 70px var(--margen) 60px;
+/* ══ ② HORARIOS ══
+   La tarjeta PISA el borde de abajo de la portada, que es lo que hace el
+   referente: con un margen negativo queda a caballo entre la foto y el
+   blanco, y las dos secciones se cosen. */
+.horarios {
+  /* Sin aire abajo A PROPÓSITO: el bloque que sigue ya trae el suyo, y
+     sumando los dos quedaban 176 px de hueco. Una sola fuente de aire
+     entre dos secciones, y es siempre la de abajo. */
+  padding: 0 var(--margen);
 }
 
-.portada-dentro {
+.tarjeta-horarios {
+  position: relative;
+  z-index: 3;
+  max-width: var(--ancho);
+  margin: -46px auto 0;
+  padding: 34px 40px;
+  background: var(--blanco);
+
+  /* Un filo de 1 px y nada más: ni sombra ni esquina redondeada, que es
+     lo que el referente SÍ le pone. Acá manda la técnica de Shabri. */
+  border: 1px solid var(--filo);
+
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 290px 1fr;
+  gap: 40px;
   align-items: center;
-  gap: 60px;
-  max-width: var(--ancho);
-  margin: 0 auto;
 }
 
-.portada-texto h1 {
-  margin-bottom: 26px;
+.horarios-nota {
+  font-size: var(--chico);
+  margin-bottom: 12px;
 }
 
-.portada-bajada {
-  max-width: 420px;
-  margin-bottom: 30px;
+.estado {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: var(--chico);
+  color: var(--grafito);
+  margin-bottom: 10px;
 }
 
-.portada-figura {
+.estado-punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gris);
+  flex: none;
+}
+
+/* Abierto y cerrado se distinguen por el punto Y por el texto, nunca
+   sólo por el color: quien no distingue verde de rojo tiene que poder
+   leerlo igual. */
+.estado.abierto .estado-punto {
+  background: #2E7D4F;
+}
+
+.estado.cerrado .estado-punto {
+  background: #B0564F;
+}
+
+.horarios-urgencias {
+  font-size: var(--chico);
   margin: 0;
-
-  /* Lo que la hace sobresalir del beige. Ver el comentario de arriba. */
-  margin-bottom: -130px;
 }
 
-.portada-figura img {
-  width: 100%;
-
-  /* La foto es un retrato vertical 2:3. En un hueco de 4:5 entra casi
-     entera: se recorta un 17 % del alto, que es aire, no persona. */
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  /* La cara arriba: con 12 % quedaba medio cuerpo abajo y la cabeza
-     pegada al borde de arriba. 4 % deja un dedo de aire sobre el pelo y
-     corta a la altura de la cintura, que es el encuadre del referente. */
-  object-position: 52% 4%;
+.dias {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-
-/* ══ LOS BLOQUES DEL CUERPO ══
-   Todos comparten la misma caja: blanco, centrados, separados por aire.
-   Lo único que cambia entre uno y otro es si llevan dos columnas o no. */
-.bloque {
-  max-width: var(--ancho);
-  margin: 0 auto;
-  padding: var(--aire) var(--margen);
+.dias li {
+  padding: 0 14px;
   text-align: center;
 }
 
-/* El titular y la bajada de un bloque centrado no pueden ocupar todo el
-   ancho: una línea de 1180 px no se lee. */
-.bloque > h2,
-.bloque > .bajada,
-.bloque > p:not([class]) {
-  max-width: var(--prosa);
+.dias li + li {
+  border-left: 1px solid var(--filo);
+}
+
+.dia {
+  display: block;
+  font-size: var(--rotulo);
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--grafito);
+  margin-bottom: 8px;
+}
+
+.franja {
+  display: block;
+  font-size: var(--chico);
+}
+
+/* El día de hoy se marca con el dorado, no con un recuadro de fondo: en
+   una fila sin cajas, un fondo sería el único objeto relleno de la
+   página. */
+.dias li.hoy .dia {
+  color: var(--dorado-texto);
+}
+
+.dias li.hoy .franja {
+  color: var(--grafito);
+}
+
+
+/* ══ LOS BLOQUES DEL CUERPO ══ */
+.bloque {
+  padding: var(--aire) var(--margen);
+}
+
+.bloque > * {
+  max-width: var(--ancho);
   margin-left: auto;
   margin-right: auto;
 }
 
-.bloque > h2 {
-  margin-bottom: 26px;
+.crema {
+  background: var(--crema);
 }
 
-.bloque-angosto {
-  max-width: 880px;
+.centrado {
+  text-align: center;
 }
 
-/* EL BLOQUE PARTIDO — foto a un lado, texto al otro.
-
-   ⚠️ Acá el texto se alinea a la IZQUIERDA y no al centro, y es la única
-   excepción a la página centrada. El motivo es de lectura, no de gusto:
-   un párrafo centrado dentro de media pantalla deja los dos bordes
-   irregulares y el ojo pierde dónde empieza el renglón siguiente. */
-.bloque-partido {
+/* EL BLOQUE PARTIDO — foto a un lado, texto al otro. El referente
+   alterna el lado de una sección a la siguiente, y por eso existe
+   `.invertido`: sin alternar, tres bloques seguidos con la foto a la
+   izquierda se leen como una lista. */
+.partido {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
-  gap: 70px;
-  text-align: left;
+  gap: 64px;
+  max-width: calc(var(--ancho) + var(--margen) * 2);
+  margin: 0 auto;
 }
 
-.bloque-partido .columna-texto {
-  max-width: 460px;
+.partido > * {
+  max-width: none;
 }
 
-/* ⚠️ EL TITULAR DE UNA COLUMNA NECESITA SU PROPIO MARGEN. La regla de
-   `.bloque > h2` no lo alcanza porque acá el titular no es hijo directo
-   del bloque sino de la columna, y sin margen el primer párrafo le queda
-   pegado al descendente de la última línea. Se vio en la captura: la
-   dirección tocaba la «F» de «Santa Fe». */
-.columna-texto h2 {
-  margin-bottom: 22px;
+.invertido .columna {
+  order: -1;
 }
 
 .figura {
@@ -366,178 +555,132 @@ a {
   object-fit: cover;
 }
 
-.figura figcaption {
-  margin-top: 12px;
-  font-size: var(--chico);
-  color: var(--gris);
-}
-
-/* En «Dónde estamos» la foto es apaisada —es una fachada, no un
-   retrato—, así que su hueco también. */
+/* La fachada es apaisada: es un frente, no un retrato. */
 #donde .figura img {
   aspect-ratio: 3 / 2;
 }
 
-
-/* ══ ② HORARIOS ══ */
-.estado {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-size: var(--chico);
-  margin-bottom: 40px;
-}
-
-.estado-punto {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--gris);
-}
-
-/* Abierto y cerrado se distinguen por el punto Y por el texto, nunca
-   sólo por el color: quien no distingue verde de gris tiene que poder
-   leerlo igual. */
-.estado.abierto .estado-punto {
-  background: #2E7D4F;
-}
-
-.estado.cerrado .estado-punto {
-  background: #B0564F;
-}
-
-.dias {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0;
-  list-style: none;
-  margin: 0 0 30px;
-  padding: 0;
-}
-
-.dias li {
-  padding: 0 12px;
-}
-
-/* Lo único que separa un día del otro es una línea de un píxel, y sólo
-   entre columnas: no hay caja, no hay fondo, no hay borde alrededor.
-   Una tarjeta acá haría de esta sección la pieza más pesada de la
-   página, y es la más chica. */
-.dias li + li {
-  border-left: 1px solid #E6E1D8;
-}
-
-.dia {
-  display: block;
-  font-size: var(--rotulo);
-  font-weight: 400;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-  color: var(--grafito);
-  margin-bottom: 8px;
-}
-
-.franja {
-  display: block;
-  font-size: var(--chico);
-}
-
-/* EL DÍA DE HOY se marca con el dorado y con negrita, no con una caja
-   de fondo: en una fila sin bordes, un recuadro sería el único objeto
-   con fondo de toda la página. */
-.dias li.hoy .dia {
-  color: var(--dorado-texto);
-}
-
-.dias li.hoy .franja {
-  color: var(--grafito);
-  font-weight: 400;
-}
-
-.urgencias {
-  font-size: var(--chico);
+.columna {
+  max-width: 480px;
 }
 
 
-/* ══ ③ LA CLÍNICA ══ */
-.firma {
-  font-family: var(--serif);
-  font-size: 20px;
-  color: var(--grafito);
-  margin-top: 26px;
-}
-
-.firma-dato {
-  display: block;
-  font-family: var(--sans);
-  font-size: var(--chico);
-  color: var(--gris);
-  margin-top: 4px;
-}
-
-
-/* ══ ④ LOS NÚMEROS ══
-   Tres columnas, el número en serif grande y la aclaración chica
-   debajo. Es la misma escala del titular aplicada a un dato: el número
-   hace de titular de su propia columna. */
-.numeros {
+/* ══ ③ LA FILA DE DATOS ══
+   Debajo del texto de «la clínica», tres datos separados por filetes
+   verticales. Es la fila de números del referente, con el valor en serif
+   haciendo de titular de su propia columna. */
+.datos-fila {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 40px;
   list-style: none;
-  margin: 50px 0 0;
+  margin: 34px 0 0;
   padding: 0;
 }
 
-.numero {
+.datos-fila li {
+  padding-right: 16px;
+}
+
+.datos-fila li + li {
+  border-left: 1px solid var(--filo);
+  padding-left: 20px;
+}
+
+.dato-valor {
   display: block;
   font-family: var(--serif);
-  font-size: 44px;
-  line-height: 1.05;
+  font-size: 30px;
+  line-height: 1.1;
   color: var(--grafito);
 }
 
-.numero-pie {
+.dato-pie {
   display: block;
-  margin-top: 10px;
+  margin-top: 6px;
   font-size: var(--rotulo);
-  letter-spacing: 1.6px;
+  letter-spacing: 1.4px;
   text-transform: uppercase;
 }
 
 
-/* ══ ⑥ TRATAMIENTOS ══
-   Tres columnas iguales, como las «tres disciplinas» del referente.
-   Sin tarjeta, sin borde, sin fondo: lo único que las separa es el
-   hueco de 60 px. */
+/* ══ ⑤ CÓMO SE TRABAJA ══
+   Rótulo solo a la izquierda, texto a la derecha, separados por un
+   filete vertical. Es la disposición de la sección de filosofía del
+   referente, y es el bloque más corto de la página a propósito. */
+.filosofia {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 40px;
+  max-width: calc(var(--ancho) + var(--margen) * 2);
+  margin: 0 auto;
+}
+
+.filosofia > * {
+  max-width: none;
+}
+
+.filosofia .rotulo {
+  margin-top: 6px;
+}
+
+.filosofia-texto {
+  max-width: 620px;
+  border-left: 1px solid var(--filo);
+  padding-left: 40px;
+}
+
+.filosofia-texto p:last-child {
+  margin-bottom: 0;
+}
+
+
+/* ══ ⑥ TRATAMIENTOS — LA BANDA OSCURA ══ */
+.tratamientos {
+  background: var(--grafito);
+  color: #CFCAC2;
+  padding: var(--aire) var(--margen);
+}
+
+.tratamientos h2 {
+  color: var(--marfil);
+}
+
+.tratamientos-cabeza {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+  max-width: var(--ancho);
+  margin: 0 auto 54px;
+}
+
 .familias {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 60px;
+  gap: 48px;
   list-style: none;
-  margin: 60px 0 0;
+  max-width: var(--ancho);
+  margin: 0 auto;
   padding: 0;
-  text-align: left;
 }
 
 .familia-numero {
   font-size: var(--rotulo);
-  font-weight: 400;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--dorado-texto);
+  color: var(--dorado-claro);
   margin-bottom: 14px;
 
-  /* La línea de arriba es lo único que marca dónde empieza una columna.
-     Un píxel, del ancho entero de la columna: es el recurso con el que
-     el referente abre cada bloque. */
-  border-top: 1px solid var(--grafito);
+  /* La línea de arriba es lo único que marca dónde empieza una columna:
+     un píxel del ancho entero. Es el recurso con el que Shabri abre cada
+     bloque, aplicado acá sobre el fondo oscuro. */
+  border-top: 1px solid rgba(216, 195, 155, 0.5);
   padding-top: 16px;
 }
 
 .familia-resumen {
-  color: var(--grafito);
-  margin-bottom: 22px;
+  color: var(--marfil);
+  margin-bottom: 20px;
 }
 
 .familia-lista {
@@ -547,7 +690,7 @@ a {
 .familia-lista dt {
   font-family: var(--serif);
   font-size: 19px;
-  color: var(--grafito);
+  color: var(--marfil);
   margin-top: 18px;
 }
 
@@ -562,22 +705,38 @@ a {
   font-family: var(--serif);
   font-size: 20px;
   color: var(--grafito);
+  margin-bottom: 22px;
+}
+
+/* El mapa no se carga solo: primero el aviso, después el botón. Cargar
+   Google Maps llama a Google y deja una cookie antes de que nadie lo
+   haya pedido. */
+.mapa {
+  border: 1px solid var(--filo);
+  padding: 20px;
+  margin-bottom: 26px;
+  background: var(--blanco);
+}
+
+.mapa-aviso {
+  font-size: var(--chico);
+  margin-bottom: 14px;
 }
 
 .contacto {
   list-style: none;
-  margin: 24px 0 0;
+  margin: 0;
   padding: 0;
 }
 
 .contacto li + li {
-  margin-top: 12px;
+  margin-top: 10px;
 }
 
 .contacto a {
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: #D6CDBD;
+  text-decoration-color: #CFC6B6;
 }
 
 .contacto a:hover {
@@ -586,24 +745,24 @@ a {
 
 
 /* ══ EL PIE ══
-   Beige, el mismo de la portada. La página abre y cierra con el mismo
-   tono y queda blanca en el medio — que es exactamente el reparto de
-   color del referente, medido. */
+   Oscuro, como la banda de tratamientos: la página queda sostenida por
+   dos bloques del mismo tono. */
 .pie {
-  background: var(--marfil);
-  padding: 80px var(--margen);
+  background: var(--grafito);
+  color: #CFCAC2;
+  padding: 72px var(--margen);
   text-align: center;
 }
 
 .pie-marca {
-  width: 110px;
-  margin: 0 auto 22px;
+  width: 108px;
+  margin: 0 auto 20px;
 }
 
 .pie-nombre {
   font-family: var(--serif);
   font-size: 20px;
-  color: var(--grafito);
+  color: var(--marfil);
   margin-bottom: 4px;
 }
 
@@ -616,7 +775,7 @@ a {
   display: flex;
   gap: 24px;
   justify-content: center;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
 }
 
 .pie-redes a {
@@ -624,7 +783,7 @@ a {
   letter-spacing: 1.6px;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--dorado-texto);
+  color: var(--dorado-claro);
 }
 
 .pie-legal {
@@ -637,18 +796,23 @@ a {
 
 /* ══ LO QUE FALTA ══
    Marca de trabajo, nunca se publica: el verificador corta el build si
-   encuentra uno en `dist/`. Se ve en pantalla para que nadie lo pierda
-   de vista mientras construye. */
+   encuentra una en `dist/`. Se ve en pantalla para que no se pierda de
+   vista mientras se construye. */
 .falta-dato {
+  outline: 2px dashed #C9A227;
+  outline-offset: -2px;
+}
+
+p.falta-dato {
   background: #FFF4CC;
-  outline: 1px dashed #C9A227;
+  color: #4A3C10;
 }
 
 
 /* ══════════════════════════════════════════════════════════════════════
-   EL TELÉFONO — y este sitio se mira en el teléfono antes que en
-   ninguna otra pantalla, así que esto no es «la versión chica»: es la
-   que más gente va a ver.
+   EL TELÉFONO — y este sitio se mira en el teléfono antes que en ninguna
+   otra pantalla, así que esto no es «la versión chica»: es la que más
+   gente va a ver.
 
    Las dos columnas se apilan y la escala baja entera. Lo que NO cambia
    es el reparto de color ni la forma de los botones: el sistema es el
@@ -657,61 +821,54 @@ a {
 @media (max-width: 900px) {
 
   :root {
-    --h1: 36px;
-    --h2: 30px;
+    --h1: 38px;
+    --h2: 29px;
     --cuerpo: 16px;
-    --aire: 72px;
+    --aire: 56px;
     --margen: 22px;
   }
 
-  .barra {
-    height: 60px;
-  }
-
-  /* El menú del medio no entra en un teléfono. Hasta que haya un menú
-     desplegable, se oculta: la acción de reservar y las anclas del pie
+  /* El menú del medio no entra en un teléfono. Hasta que haya un
+     desplegable se oculta: la acción de reservar y los enlaces del pie
      cubren la navegación. Queda anotado como pendiente, no como
      decisión. */
   .barra-menu {
     display: none;
   }
 
+  .barra {
+    padding: 16px var(--margen);
+  }
+
   .barra-marca img {
-    width: 140px;
+    width: 135px;
   }
 
   .portada {
-    padding: 44px var(--margen) 44px;
+    min-height: 580px;
+    padding-bottom: 40px;
   }
 
-  .portada-dentro {
+  .portada-texto h1 {
+    margin-bottom: 22px;
+  }
+
+  .portada-pie {
+    gap: 22px;
+  }
+
+  .tarjeta-horarios {
     grid-template-columns: 1fr;
-    gap: 34px;
-  }
-
-  .portada-bajada {
-    max-width: none;
-  }
-
-  .portada-figura {
-    margin-bottom: -80px;
-  }
-
-  .bloque-partido {
-    grid-template-columns: 1fr;
-    gap: 30px;
-  }
-
-  .bloque-partido .columna-texto {
-    max-width: none;
+    gap: 26px;
+    margin-top: -30px;
+    padding: 26px 22px;
   }
 
   /* Cinco días en cinco columnas a 390 px dan 70 px cada una: no entra
-     «Miércoles» ni el horario. Pasan a lista, con la línea separando
-     uno de otro en horizontal en vez de en vertical. */
+     «Miércoles» ni el horario. Pasan a lista, y la línea que separaba en
+     vertical pasa a separar en horizontal. */
   .dias {
     grid-template-columns: 1fr;
-    text-align: left;
   }
 
   .dias li {
@@ -719,26 +876,68 @@ a {
     flex-wrap: wrap;
     align-items: baseline;
     gap: 10px;
-    padding: 12px 0;
+    padding: 11px 0;
+    text-align: left;
   }
 
   .dias li + li {
     border-left: 0;
-    border-top: 1px solid #E6E1D8;
+    border-top: 1px solid var(--filo);
   }
 
   .dia {
-    flex: 0 0 110px;
+    flex: 0 0 104px;
     margin-bottom: 0;
   }
 
-  .familias,
-  .numeros {
+  .partido,
+  .filosofia {
     grid-template-columns: 1fr;
-    gap: 36px;
+    gap: 28px;
   }
 
-  .numero {
-    font-size: 38px;
+  /* Apilado, la foto va SIEMPRE arriba: invertir el orden sólo tiene
+     sentido mientras hay dos columnas. */
+  .invertido .columna {
+    order: 0;
+  }
+
+  .columna {
+    max-width: none;
+  }
+
+  .filosofia-texto {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--filo);
+    padding-top: 22px;
+    max-width: none;
+  }
+
+  .tratamientos-cabeza {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    margin-bottom: 36px;
+  }
+
+  .familias {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+
+  .datos-fila {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .datos-fila li {
+    padding: 12px 0;
+  }
+
+  .datos-fila li + li {
+    border-left: 0;
+    border-top: 1px solid var(--filo);
+    padding-left: 0;
   }
 }
