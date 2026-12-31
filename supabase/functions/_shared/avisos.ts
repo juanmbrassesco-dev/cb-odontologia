@@ -745,6 +745,7 @@ type Mensaje = {
   subject: string
   text: string
   html?: string
+  bcc?: string[]
 }
 
 // QUÉ ES ESTE AVISO PARA EL PACIENTE, deducido de un solo dato.
@@ -1197,7 +1198,7 @@ export function armarMensajes( datos: DatosDelAviso, motivo: MotivoDelAviso ): M
   }
 
   if ( !casillaDePrueba ) {
-    return mensajes
+    return conCopiaOculta( mensajes )
   }
 
   return mensajes.map(
@@ -1205,6 +1206,39 @@ export function armarMensajes( datos: DatosDelAviso, motivo: MotivoDelAviso ): M
       ...mensaje,
       to: [ casillaDePrueba ],
       subject: `[para: ${ mensaje.to[ 0 ] }] ${ mensaje.subject }`,
+    } ),
+  )
+}
+
+
+// La COPIA OCULTA (bcc), que es un andamio con fecha de vencimiento.
+//
+// PARA QUÉ EXISTE. El día que se borra `CORREO_DE_PRUEBA` los avisos empiezan a
+// ir a sus destinatarios reales, y el que administra el sistema deja de ver si
+// salieron. Esto le manda una copia muda de cada uno, durante las primeras
+// semanas de uso real, para poder arreglar lo que falle.
+//
+// 🔴 SE APAGA BORRANDO EL SECRETO `CORREO_EN_COPIA`, igual que el desvío. Es el
+// mismo mecanismo a propósito: si el secreto no está, no hay copia y no hay
+// nada que recordar apagar en el código. ⚠ Y como el desvío, NO FALLA CON
+// ERROR si queda puesto — el que lo prende se anota la fecha de apagarlo.
+//
+// 🔑 POR QUÉ CUELGA DEL `if` Y NO SE APLICA SIEMPRE: con el desvío puesto los
+// tres avisos ya caen en una sola casilla, así que una copia de cada uno a esa
+// misma casilla sería el mismo correo dos veces. Los dos andamios resuelven lo
+// mismo en momentos distintos y nunca corren juntos.
+function conCopiaOculta( mensajes: Mensaje[] ): Mensaje[] {
+
+  const copia = delEntorno( 'CORREO_EN_COPIA' )
+
+  if ( !copia ) {
+    return mensajes
+  }
+
+  return mensajes.map(
+    ( mensaje ) => ( {
+      ...mensaje,
+      bcc: [ copia ],
     } ),
   )
 }
