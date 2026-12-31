@@ -11,7 +11,7 @@
 // deja un poco más vieja, y una foto vencida es peor que no tenerla porque se
 // lee como un hecho verificado.
 //
-// GENERADA EL 31-dic-2026, contra la base real, con:
+// GENERADA EL 31-dic-2026 (segunda vez el mismo día), contra la base real, con:
 //
 //   supabase gen types typescript --linked --schema public
 //
@@ -20,8 +20,17 @@
 // vez anterior el porqué de arriba se escribió una sola vez y la regeneración
 // del 14-oct se lo llevó.
 //
-// Lo que esta foto suma respecto de la del 14-oct: la tabla `consentimientos`,
-// que es la constancia del muro de consentimiento (consent gate) — la novena.
+// ⚠️ Y SE PIERDE TAMBIÉN EL `--schema public`, que no es cosmético: sin esa
+// parte el comando trae además el esquema `graphql_public`, que no se usa y
+// mete 28 líneas de ruido. Corrido mal el 31-dic y detectado porque el diff
+// traía tablas que nadie había tocado.
+//
+// Lo que esta foto suma respecto de la de esta misma mañana, y es el cambio
+// entero —se midió, el diff fueron TRES líneas y las tres del mismo campo—:
+// `pacientes.telefono` dejó de ser anulable. 🔑 Y el efecto que vale la pena
+// mirar: en `Insert` el campo pasó de `telefono?: string | null` a
+// `telefono: string`, así que **ahora el editor exige pasarlo al crear un
+// paciente**. La regla de la base se volvió un error de compilación.
 
 export type Json =
   | string
@@ -185,7 +194,7 @@ export type Database = {
           fecha_nacimiento: string | null
           id: number
           nombre: string
-          telefono: string | null
+          telefono: string
         }
         ComputedFields: never
         Insert: {
@@ -196,7 +205,7 @@ export type Database = {
           fecha_nacimiento?: string | null
           id?: number
           nombre: string
-          telefono?: string | null
+          telefono: string
         }
         Update: {
           apellido?: string
@@ -206,7 +215,7 @@ export type Database = {
           fecha_nacimiento?: string | null
           id?: number
           nombre?: string
-          telefono?: string | null
+          telefono?: string
         }
         Relationships: []
       }
