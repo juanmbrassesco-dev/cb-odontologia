@@ -4856,3 +4856,270 @@ textarea.caja {
     padding-top: 8px;
   }
 }
+
+
+/* ══ pieza: texto legal ══ */
+
+/* LA PROSA DEL AVISO DE PRIVACIDAD. Es la única pieza del sistema que se usa en
+   DOS superficies distintas: la página `/privacidad` y la ventana del primer
+   ingreso. Por eso vive en una clase y no en un selector de página — el mismo
+   texto, la misma forma, se abra donde se abra.
+
+   🔑 NO ESTRENA NI UN COLOR NI UNA FAMILIA: es el cuerpo del sitio, en sus
+   tamaños. Lo único propio es el ANCHO DE RENGLÓN y el ritmo entre párrafos,
+   que son los dos que deciden si mil palabras se leen o se abandonan. */
+.texto-legal {
+  color: var(--grafito);
+  font-size: var(--tipo-cuerpo);
+  line-height: var(--alto-cuerpo);
+  text-align: left;
+
+  /* 🔴 ESTO NO SOBRA, Y SE AGREGÓ MIRANDO LA MEDICIÓN, NO LA CAPTURA
+     (31-12-2026). Adentro de la ventana, a 390, el cuerpo del texto aparecía
+     con BARRA HORIZONTAL: dos elementos medían 302 px en un ancho de 286. Los
+     culpables eran las direcciones de correo —`contacto@…com.ar` son 38
+     caracteres sin un solo espacio—, que el navegador trata como UNA palabra y
+     no parte nunca.
+
+     `anywhere` y no `break-word`: el segundo deja que la palabra se salga igual
+     al calcular el ancho mínimo del bloque, que es exactamente el cálculo que
+     acá estaba fallando. */
+  overflow-wrap: anywhere;
+}
+
+/* 🔴 EL ANCHO DE RENGLÓN SE FRENA EN 62 CARACTERES Y NO EN EL ANCHO DE LA
+   PÁGINA. A 1280 un párrafo a todo el ancho mide más de 150 caracteres por
+   renglón: el ojo pierde el principio del siguiente y hay que releer. Es la
+   única medida tipográfica que acá no se podía heredar del sitio, porque el
+   sitio no tenía hasta hoy ninguna página de lectura larga. */
+.texto-legal h1,
+.texto-legal h2,
+.texto-legal p,
+.texto-legal ul {
+  max-width: 62ch;
+}
+
+.texto-legal h1 {
+  font-family: Marcellus, Georgia, serif;
+  font-size: var(--tipo-h1);
+  line-height: var(--alto-h1);
+}
+
+/* Los números de sección mandan menos que el título de la página: van en el
+   tamaño h3, no h2. Con doce secciones, un h2 de 26 px convierte la página en
+   una lista de títulos con texto adentro. */
+.texto-legal h2 {
+  margin-top: 32px;
+  font-family: Marcellus, Georgia, serif;
+  font-size: var(--tipo-h3);
+  line-height: var(--alto-h3);
+}
+
+.texto-legal p {
+  margin-top: 14px;
+}
+
+.texto-legal ul {
+  margin-top: 14px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.texto-legal li + li {
+  margin-top: 10px;
+}
+
+/* El resumen de arriba es lo único que mucha gente va a leer: va más grande y
+   con el fondo suave de los bloques informativos, que ya existe en la paleta. */
+.texto-legal .legal-resumen {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border-radius: var(--radio);
+  background: var(--info-fondo);
+}
+
+.texto-legal .legal-proveedores {
+  list-style: none;
+  padding-left: 0;
+}
+
+.texto-legal .legal-proveedores li {
+  padding-left: 14px;
+  border-left: 2px solid var(--dorado);
+}
+
+.texto-legal .legal-fecha {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--borde);
+  font-size: var(--tipo-chico);
+  line-height: var(--alto-chico);
+  color: var(--texto-segundo);
+}
+
+/* Los enlaces del texto legal se subrayan SIEMPRE. En el resto del sitio el
+   color alcanza para distinguirlos porque están sueltos; acá van en medio de
+   párrafos largos, y un correo de contacto que no se ve como enlace es un
+   derecho que no se puede ejercer. */
+.texto-legal a {
+  color: var(--dorado-texto);
+  text-decoration: underline;
+}
+
+/* ── la página `/privacidad` ───────────────────────────────────────────────── */
+
+/* El contenedor propio de la página. No usa `.pagina` porque acá no hay
+   secciones con bandas: hay un solo bloque de texto. */
+.legal {
+  padding: var(--aire-seccion) var(--margen-pagina);
+}
+
+
+/* ══ pieza: cartel de términos ══ */
+
+/* LA VENTANA DEL PRIMER INGRESO. Es el `.cartel` de cancelar con dos cosas
+   cambiadas, y las dos salen del mismo hecho: adentro va un texto de mil
+   palabras en vez de dos renglones.
+
+   🔴 MÁS ANCHO. El cartel de cancelar se frena en 360 porque un renglón de
+   turno tiene que leerse de un vistazo; un texto legal a 360 en escritorio
+   serían cuarenta renglones de nada. Acá el tope lo pone el ancho de renglón
+   de `.texto-legal`, no el del cartel.
+
+   🔴 Y ALTO ACOTADO, con el texto desplazándose adentro. Sin esto la ventana
+   crece hasta pasarse de la pantalla y los botones quedan abajo de todo, fuera
+   de la vista: el que no scrollea hasta el final no encuentra cómo aceptar. */
+.cartel-terminos {
+  max-width: 560px;
+
+  /* 🔑 `max-height` EN `dvh` Y NO EN `vh`, y la diferencia es el teléfono: `vh`
+     mide la ventana SIN contar la barra del navegador, así que en iOS el pie
+     del cartel queda tapado justo por la barra de direcciones. `dvh` —dynamic
+     viewport height— mide lo que de verdad se ve. */
+  max-height: 88dvh;
+}
+
+/* La caja pasa a columna para que el texto pueda crecer y el pie quedarse
+   quieto. El `min-height: 0` NO SOBRA: sin él, un hijo con scroll adentro de un
+   contenedor flex se niega a achicarse por debajo de su contenido y el scroll
+   nunca aparece. */
+.cartel-terminos .terminos-caja {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 88dvh;
+  text-align: left;
+}
+
+.cartel-terminos .terminos-porque {
+  font-size: var(--tipo-chico);
+  line-height: var(--alto-chico);
+  color: var(--texto-segundo);
+}
+
+/* EL TEXTO ES LO ÚNICO QUE SE DESPLAZA. `overscroll-behavior: contain` corta el
+   «rebote»: sin eso, al llegar al final del texto el gesto sigue y arrastra la
+   página de atrás, que es justo la que la ventana vino a bloquear. */
+.cartel-terminos .terminos-texto {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 16px;
+  padding-right: 4px;
+}
+
+/* Adentro del cartel el título del aviso no compite con nada, así que baja al
+   tamaño de un título de tarjeta. Es el mismo texto en otra superficie, no otro
+   texto. */
+.cartel-terminos .texto-legal h1 {
+  font-size: var(--tipo-h3);
+  line-height: var(--alto-h3);
+}
+
+/* EL PIE QUEDA FIJO. El filo de arriba es lo que dice «el texto terminó acá»
+   cuando todavía queda para desplazar. */
+.cartel-terminos .terminos-pie {
+  flex: 0 0 auto;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--borde);
+}
+
+/* LA CASILLA Y SU TEXTO VAN EN FILA, con el cuadrito arriba a la izquierda y el
+   texto al lado. `align-items: flex-start` y no `center`: con tres renglones de
+   texto, centrado dejaría el cuadrito flotando en el medio, lejos del renglón
+   que lo nombra. */
+.cartel-terminos .terminos-casilla {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: var(--tipo-chico);
+  line-height: var(--alto-chico);
+  color: var(--grafito);
+}
+
+/* 🔴 EL CUADRITO NO SE ACHICA. `flex-shrink: 0` parece de más hasta que se
+   prueba: dentro de un flex, un `<input>` con tres renglones de texto al lado
+   se comprime a un rectángulo de 6 px de ancho. Y el tamaño sube a 20 px porque
+   el del navegador —13 px— queda por debajo del blanco de 24 que pide un dedo.
+   El área real de toque la da el `<label>`, que es todo el bloque. */
+.cartel-terminos .terminos-casilla input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  accent-color: var(--dorado);
+}
+
+.cartel-terminos .terminos-retiro {
+  margin-top: 10px;
+  font-size: var(--tipo-rotulo);
+  line-height: var(--alto-rotulo);
+  color: var(--texto-segundo);
+}
+
+.cartel-terminos .terminos-aviso {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radio);
+  background: var(--error-fondo);
+  color: var(--error);
+  font-size: var(--tipo-chico);
+  line-height: var(--alto-chico);
+}
+
+.cartel-terminos .acciones {
+  margin-top: 16px;
+}
+
+/* 🔴 EL «ACEPTAR» APAGADO TIENE QUE VERSE APAGADO, y hasta hoy el sistema no
+   tenía cómo: `.btn-apagado` existe como CLASE, que sirve para un botón que
+   nace apagado y se queda así, pero acá el estado lo lleva el atributo
+   `disabled` —lo prende y lo apaga el tilde— y ninguna regla lo miraba. Sin
+   esta, el botón se veía dorado y tocable mientras no se podía tocar.
+
+   ⚠️ VA ACOTADO A ESTE CARTEL Y NO AL `.btn` DE TODO EL SITIO, a propósito: que
+   el sistema necesite un estado apagado general es muy probable, pero eso es
+   una decisión sobre la pieza `botón` y se toma mirando dónde más hace falta,
+   no de paso. Los valores son los que `.btn-apagado` ya usa: no se estrena ni
+   un color. */
+.cartel-terminos .btn:disabled {
+  background: var(--boton-apagado-fondo);
+  color: var(--boton-apagado-texto);
+  border: 1px solid var(--boton-apagado-borde);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+@media (min-width: 768px) {
+
+  /* ⚠️ ESTE `max-width` PISA AL DE `.cartel`, que a 768 se frena en el ancho de
+     una tarjeta. Va con la misma especificidad y DESPUÉS en el archivo, que es
+     lo único que lo hace ganar: si alguien mueve este bloque más arriba, el
+     cartel vuelve a achicarse sin que nada dé error. */
+  .cartel-terminos {
+    max-width: 620px;
+  }
+}

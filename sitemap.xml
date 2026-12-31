@@ -6,9 +6,9 @@
   porque alguien la enlaza o porque se la nombran. Este sitio no tiene ni un
   enlace entrante, así que lo segundo es el único camino que hay.
 
-  ⚠️ ACÁ ESTÁN SOLO DOS DE LAS CUATRO PÁGINAS, y es a propósito:
-  `mis-turnos.html` y `panel.html` llevan `noindex` porque muestran datos de
-  pacientes. Listarlas acá sería pedirle al buscador justo lo contrario.
+  ⚠️ ACÁ ESTÁN TRES DE LAS CINCO PÁGINAS, y es a propósito: `mis-turnos.html` y
+  `panel.html` llevan `noindex` porque muestran datos de pacientes. Listarlas
+  acá sería pedirle al buscador justo lo contrario.
 
   ⏱ `lastmod` NO SE ACTUALIZA SOLO: es un dato escrito a mano. Si queda viejo
   no rompe nada —Google lo toma como pista, no como verdad—, pero mentirle
@@ -28,6 +28,18 @@
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+
+  <!--
+    EL AVISO DE PRIVACIDAD SÍ VA, aunque sea la página que nadie busca: un aviso
+    que no se puede encontrar no cumple el deber de información del art. 6 de la
+    Ley 25.326. `priority` baja porque no compite con reservar un turno.
+  -->
+  <url>
+    <loc>https://cbodontologiayestetica.com.ar/privacidad</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
 
 </urlset>

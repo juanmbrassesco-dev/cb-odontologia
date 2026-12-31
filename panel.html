@@ -1077,6 +1077,110 @@
 
     </dialog>
 
+
+    <!--
+      EL MURO DE CONSENTIMIENTO (consent gate) — la ventana del primer ingreso.
+      La forma la decidió Juan el 31-12-2026: la misma lógica que el cartel de
+      cancelar un turno, con el aviso de privacidad completo adentro, una
+      casilla vacía y dos botones.
+
+      🔑 ESTE BLOQUE ESTÁ EN LAS TRES PÁGINAS QUE PIDEN ENTRAR, igual que el
+      cartel de cancelar está en dos. Lo que NO se repite es el texto legal:
+      eso lo trae `js/terminos.js` de `/privacidad`, que es su única fuente.
+
+      🔴 TRES DIFERENCIAS CON `cartel-cancelar`, Y LAS TRES SON LA DECISIÓN:
+
+        ① NO SE CIERRA CON ESCAPE NI TOCANDO EL FONDO. Aquél sí; éste no.
+           Cerrarlo sin contestar dejaría a alguien ADENTRO del sistema, con
+           sesión abierta y sin consentimiento — el estado exacto que el muro
+           existe para impedir. Lo corta `js/terminos.js` con el evento
+           `cancel`.
+        ② EL `autofocus` VA EN LA CASILLA, no en un botón. En el cartel de
+           cancelar va en el «No» para que un Enter de reflejo no cancele un
+           turno; acá el reflejo no puede aceptar nada, porque «Aceptar» nace
+           apagado.
+        ③ NO LLEVA TÍTULO PROPIO. El texto que se inyecta ya empieza con el
+           suyo —«Cómo cuidamos tus datos»—, y dos encabezados seguidos en una
+           ventana se leen como un error de maquetación. Para el lector de
+           pantalla el nombre lo da el `aria-label`.
+    -->
+    <dialog class="cartel cartel-terminos" id="cartel-terminos"
+            aria-label="Aviso de privacidad">
+
+      <div class="cartel-caja terminos-caja">
+
+        <!--
+          POR QUÉ SE ABRIÓ ESTA VENTANA, en un renglón y antes del texto. No es
+          un título: es la respuesta a «¿y esto por qué me sale?», que es lo
+          primero que se pregunta quien venía a sacar un turno.
+        -->
+        <p class="terminos-porque">
+          Para usar la reserva de turnos necesitamos tu conformidad con esto:
+        </p>
+
+        <!--
+          ACÁ ADENTRO ENTRA EL TEXTO DE `/privacidad`, completo y a la vista.
+          🔴 NO VA UN ENLACE EN SU LUGAR: el art. 985 del Código Civil y
+          Comercial dice que en un contrato por adhesión «se tienen por no
+          convenidas aquellas [cláusulas] que efectúan un reenvío a textos o
+          documentos que no se facilitan», y aclara que se aplica a la
+          contratación electrónica. Una casilla con un enlace a otra página
+          puede tenerse por no escrita.
+        -->
+        <div class="terminos-texto" id="terminos-texto"></div>
+
+        <!--
+          EL PIE QUEDA FIJO MIENTRAS EL TEXTO DE ARRIBA SE DESPLAZA. Son unas
+          mil palabras: con todo en un solo bloque, los botones quedarían a dos
+          pantallas de distancia en un teléfono, y el que no scrollea hasta el
+          final no encuentra cómo aceptar.
+        -->
+        <div class="terminos-pie">
+
+          <!--
+            🔴 LA CASILLA NACE VACÍA. Es la decisión de Juan y además es lo que
+            la ley pide: una premarcada no es consentimiento, porque nadie hizo
+            nada. El botón de aceptar nace `disabled` y lo enciende este tilde.
+          -->
+          <label class="terminos-casilla">
+            <input type="checkbox" id="terminos-tilde" autofocus>
+            <span>Declaro que leí el aviso de privacidad y acepto que CB
+            Odontología y Estética trate mis datos personales y de salud para
+            darme el turno y atenderme, y que se guarden en servidores ubicados
+            fuera de la Argentina.</span>
+          </label>
+
+          <p class="terminos-retiro">
+            Podés retirar este consentimiento cuando quieras escribiendo a
+            contacto@cbodontologiayestetica.com.ar
+          </p>
+
+          <!-- Arranca oculto. Lo llena `js/terminos.js` si algo falla. -->
+          <p class="terminos-aviso" id="terminos-aviso" hidden></p>
+
+          <div class="acciones acciones-fila">
+
+            <button class="btn btn-1" type="button" id="terminos-aceptar" disabled>
+              Aceptar</button>
+
+            <!--
+              ⚠️ «RECHAZAR» HABLA DE ESTE FORMULARIO Y DEL SISTEMA DE TURNOS, no
+              de la atención ni de ninguna otra cosa — lo marcó Juan: aclarar
+              todas las situaciones de la vida daría infinitas aclaraciones.
+              Lo que hace es cerrar la sesión; el mensaje que explica la salida
+              por WhatsApp aparece después, en la pantalla de entrar.
+            -->
+            <button class="btn btn-2" type="button" id="terminos-rechazar">
+              Rechazar</button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </dialog>
+
   </main>
 
   <!--
@@ -1087,6 +1191,7 @@
   -->
   <script src="https://accounts.google.com/gsi/client"></script>
   <script src="js/auth.js"></script>
+  <script src="js/terminos.js"></script>
   <script src="js/fechas.js"></script>
   <script src="js/pasos.js"></script>
   <script src="js/panel.js"></script>

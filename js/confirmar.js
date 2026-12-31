@@ -431,7 +431,7 @@ function noticiaSegunLaRespuesta( estado, contenido ) {
  * El ancho no se mueve al cambiar el rótulo porque el botón lleva las dos
  * palabras apiladas y la que no se ve sostiene la medida.
  */
-async function reservar() {
+async function reservar( esUnReintento = false ) {
 
   const boton = document.querySelector( '#confirmar-reservar' );
   const rotulo = boton.querySelector( 'span' );
@@ -475,6 +475,33 @@ async function reservar() {
 
   if ( estado !== 201 ) {
     console.error( 'No se pudo reservar. Estado:', estado, contenido.error );
+  }
+
+  // 🔑 EL 403 POR FALTA DE CONSENTIMIENTO NO SE MUESTRA COMO ERROR: SE CONTESTA
+  // REABRIENDO LA VENTANA.
+  //
+  // Cuándo pasa esto de verdad, porque no es un caso teórico: la ventana se
+  // acepta al entrar, pero la constancia vive en la base y el token dura más que
+  // una tarde. Si alguien aceptó, dejó la pestaña abierta, y mientras tanto se
+  // publicó un texto nuevo, el portero —que pregunta «¿aceptó ESTA versión?»—
+  // contesta 403 en el momento de reservar. Mandarlo a «no pudimos reservar tu
+  // turno» sería mentirle: el turno está bien, lo que falta es un tilde.
+  //
+  // ⚠️ UN SOLO REINTENTO, y la bandera es lo que lo garantiza. Sin ella, un 403
+  // que volviera a aparecer después de aceptar —por ejemplo si la constancia no
+  // se guardó— reabriría la ventana para siempre.
+  if ( !esUnReintento && faltanLosTerminos( estado, contenido ) ) {
+
+    boton.disabled = false;
+    rotulo.textContent = 'Confirmar turno';
+
+    if ( await pasarElMuro() !== 'ok' ) {
+      return;
+    }
+
+    // Ahora sí, con la constancia puesta. El turno armado no se perdió: sigue
+    // en pantalla y `cuerpoDelPedido( … )` lo vuelve a leer tal cual.
+    return reservar( true );
   }
 
   // El botón vuelve a su rótulo ANTES de cambiar de pantalla: si el paciente

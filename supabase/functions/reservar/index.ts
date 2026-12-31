@@ -50,6 +50,8 @@ import {
 
 import { estadoDeLaPareja } from '../_shared/parejas.ts'
 
+import { yaAcepto } from '../_shared/consentimiento.ts'
+
 import { conQueArranca } from '../_shared/arranque.ts'
 
 // Los avisos por correo. Van al final de todo y no pueden cambiar la
@@ -194,6 +196,44 @@ export default {
       if ( !correo ) {
         return Response.json(
           { error: 'Sesión no válida' },
+          { status: 403 },
+        )
+      }
+
+      // ── El muro de consentimiento (consent gate) ──────────────────────────
+      //
+      // 🔴 VA ACÁ Y NO MÁS ABAJO: antes de leer el cuerpo y antes de tocar la
+      // base. Un 403 que llega después de haber escrito algo no es un muro, es
+      // un aviso.
+      //
+      // 🔴 POR QUÉ ESTÁ, SI LA VENTANA DEL NAVEGADOR YA LO PIDE. Porque un
+      // tilde en una pantalla no frena a nadie que le hable a esta dirección
+      // con su token: la validación del lado del cliente no es un control
+      // (client-side validation is not a control). La ventana hace que este 403
+      // no ocurra nunca en la práctica; esta línea hace que ocurra cuando tiene
+      // que ocurrir. Y lo que se protege no es un dato ajeno -- el que esquiva
+      // la ventana reserva para sí mismo --: es que el sistema no guarde datos
+      // de salud fuera del país sin el consentimiento que el art. 12 inc. 2 de
+      // la Ley 25.326 exige.
+      //
+      // 🔑 EL MENSAJE ES PARA EL NAVEGADOR, NO PARA LA PERSONA: `js/terminos.js`
+      // reconoce este 403 y REABRE LA VENTANA, en vez de mostrar un error muerto
+      // al que acaba de perder el turno que estaba sacando.
+      let aceptoLosTerminos
+
+      try {
+        aceptoLosTerminos = await yaAcepto( ctx )
+      }
+      catch {
+        return Response.json(
+          { error: 'No se pudo verificar el consentimiento' },
+          { status: 500 },
+        )
+      }
+
+      if ( !aceptoLosTerminos ) {
+        return Response.json(
+          { error: 'Faltan los términos' },
           { status: 403 },
         )
       }

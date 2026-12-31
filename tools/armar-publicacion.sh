@@ -47,7 +47,7 @@ cd "$( dirname "$0" )/.."
 rm -rf dist
 mkdir -p dist/css dist/js dist/brand/fotos dist/brand/logo/curvas dist/brand/logo/png dist/brand/fonts
 
-cp index.html reservar.html mis-turnos.html panel.html dist/
+cp index.html reservar.html mis-turnos.html panel.html privacidad.html dist/
 
 # EL SITEMAP va en la RAÍZ del sitio: un sitemap sólo puede listar
 # direcciones que cuelguen de su propia carpeta, así que uno guardado en
@@ -126,3 +126,13 @@ du -sh dist
 echo
 echo "— verificando lo que se va a publicar —"
 python3 tools/verificar-enlaces.py dist/
+
+# 🔴 Y EL SEGUNDO: que la versión que el portero asienta sea la del texto que
+# se publica. Si alguien editó el aviso y no movió `VERSION_DE_LOS_TERMINOS`,
+# el sitio anda igual y nadie ve nada roto — lo único que pasa es que quien ya
+# aceptó NO vuelve a pasar por la ventana, y queda consentido un texto que ya
+# no existe. Es el modo de falla invisible, y por eso corta el build.
+#
+# ⚠️ Mira la página en `dist/` y la constante en el repo: las Edge Functions no
+# se publican con el sitio, así que ahí no están. El propio chequeo lo resuelve.
+python3 tools/verificar-version-de-terminos.py dist/

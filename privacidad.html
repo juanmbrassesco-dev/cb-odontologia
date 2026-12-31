@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Aviso de privacidad — CB Odontología y Estética</title>
+
+  <meta name="description"
+        content="Qué datos guarda CB Odontología y Estética, para qué los usa, con quién se comparten y cómo pedir que se borren.">
+
+  <!--
+    🔴 ESTA PÁGINA SÍ SE INDEXA, al revés que `reservar.html` y
+    `mis-turnos.html`. No es un descuido ni una copia olvidada: un aviso de
+    privacidad que no se puede encontrar no cumple el deber de información del
+    art. 6 de la Ley 25.326. Tiene que poder llegar alguien que todavía no es
+    paciente.
+  -->
+
+  <!-- EL ÍCONO DE LA PESTAÑA — el porqué está en el `head` de `index.html`. -->
+  <link rel="icon" type="image/svg+xml"
+        href="brand/logo/curvas/cb-icono.svg">
+  <link rel="icon" type="image/png" sizes="32x32"
+        href="brand/logo/png/cb-icono-32.png">
+  <link rel="apple-touch-icon" sizes="180x180"
+        href="brand/logo/png/cb-icono-180.png">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!--
+    EL MISMO ENCABEZADO QUE `reservar.html`, y acá SIN el botón de salir: esta
+    página no carga `js/auth.js`, así que no hay sesión que cerrar. Un botón que
+    no puede funcionar es peor que no tenerlo.
+  -->
+  <header class="barra">
+    <a class="barra-logo" href="/" aria-label="CB Odontología y Estética, ir al inicio">
+      <img src="brand/logo/curvas/cb-wordmark-curvas.svg"
+           alt="CB Odontología y Estética"
+           width="247" height="40">
+    </a>
+  </header>
+
+  <!--
+    ⚠️ ESTA PÁGINA NO LLEVA EL PIE DEL SITIO, y es decisión con su motivo: el
+    `.pie-sitio` vive sólo en `index.html` y adentro tiene los dos isotipos
+    dibujados a mano. Copiarlo acá serían dos copias de los mismos trazos, que
+    es exactamente la clase de duplicado que se desincroniza sin avisar. Lo que
+    alguien necesita al terminar de leer esto es el contacto, y el contacto está
+    en la sección 1 y repetido al cierre.
+  -->
+  <main class="legal">
+
+    <!--
+      🔴 ESTE `<article>` ES LA FUENTE DE VERDAD DEL TEXTO LEGAL, y el `id` no
+      es decorativo: `js/terminos.js` levanta esta página con `fetch`, saca de
+      acá adentro el contenido y lo mete en la ventana del primer ingreso. UN
+      SOLO TEXTO, DOS DESTINOS.
+      ⚠️ Si se le cambia el `id`, la ventana se queda sin texto y el muro falla
+      cerrado: nadie puede aceptar. Está probado en el paso 15 de la
+      verificación.
+
+      🔴 Y POR ESO EL TEXTO VIVE EN HTML DE VERDAD Y NO EN UNA PLANTILLA DE
+      JAVASCRIPT: esta página tiene que abrir aunque el JS no cargue. Un aviso
+      legal que depende de un script es un aviso que, el día que el script
+      falle, no existió.
+    -->
+    <article class="texto-legal" id="texto-legal">
+
+      <h1>Cómo cuidamos tus datos</h1>
+
+      <p class="legal-resumen">
+        <strong>Lo más importante, en cuatro líneas.</strong> Guardamos tus datos para
+        atenderte y para avisarte de tus turnos, nada más.
+        <strong>No los vendemos ni se los damos a nadie que no haga falta para
+        atenderte.</strong> El sistema que usamos guarda la información en servidores que
+        están <strong>en Brasil</strong>, y por eso te lo pedimos con una casilla antes de
+        reservar. Podés pedir que los borremos cuando quieras, escribiendo a
+        <a href="mailto:contacto@cbodontologiayestetica.com.ar">contacto@cbodontologiayestetica.com.ar</a>.
+      </p>
+
+      <h2>1. Quién es responsable de tus datos</h2>
+
+      <p>
+        La responsable es <strong>Cecilia Brassesco</strong>, odontóloga,
+        <strong>Matrícula 3636/01</strong>, <strong>CUIT 27-35249462-9</strong>, con
+        consultorio en <strong>25 de Mayo 3725, Santa Fe de la Vera Cruz (S3002),
+        provincia de Santa Fe</strong>.
+      </p>
+
+      <p>
+        Para cualquier cosa de este aviso:
+        <a href="mailto:contacto@cbodontologiayestetica.com.ar">contacto@cbodontologiayestetica.com.ar</a>
+        · <a href="https://wa.me/5493426293920">+54 342 629-3920</a>.
+      </p>
+
+      <h2>2. Qué datos te pedimos</h2>
+
+      <p>
+        <strong>Para identificarte y poder contactarte:</strong> nombre y apellido, y
+        —según el caso— tu DNI, tu fecha de nacimiento, tu correo electrónico y tu
+        teléfono.
+      </p>
+
+      <p>
+        <strong>Del turno:</strong> el día y la hora, el profesional que te atiende, el
+        tratamiento o el motivo de la consulta, tu obra social, y <strong>lo que vos nos
+        cuentes en el campo de observaciones</strong> al reservar.
+      </p>
+
+      <p>
+        <strong>Si entrás con tu cuenta de Google</strong> para ver tus turnos, recibimos
+        <strong>sólo tu dirección de correo</strong>. No accedemos a tus contactos, a tu
+        agenda ni a ninguna otra cosa de esa cuenta.
+      </p>
+
+      <p>
+        <strong>Lo que NO hacemos:</strong> este sitio <strong>no usa cookies, ni Google
+        Analytics, ni el píxel de Facebook, ni ninguna herramienta que siga tu
+        navegación.</strong> No armamos perfiles ni hacemos publicidad con tus datos.
+      </p>
+
+      <h2>3. Para qué los usamos</h2>
+
+      <p>
+        Para <strong>darte el turno</strong>, para <strong>avisarte</strong> por correo
+        cuando reservás, cuando se acerca la fecha o si hay que cancelar, y para que
+        <strong>el equipo sepa a qué venís</strong> antes de que llegues.
+      </p>
+
+      <p>
+        <strong>Tu historia clínica no vive en este sistema.</strong> La lleva Cecilia por
+        separado, como corresponde a su profesión. Lo que está acá son tus datos de
+        contacto y tus turnos.
+      </p>
+
+      <p>
+        No los usamos para ninguna otra cosa. Si alguna vez quisiéramos hacerlo —por
+        ejemplo, mandarte novedades del consultorio— te lo vamos a pedir aparte, y vas a
+        poder decir que no sin que eso afecte tu atención.
+      </p>
+
+      <h2>4. Tus datos de salud</h2>
+
+      <p>
+        <strong>Lo que escribís en «observaciones», y lo que después se registra de tu
+        tratamiento, son datos de salud.</strong> La ley argentina los trata como
+        <strong>datos sensibles</strong> y les da una protección más alta que a los demás
+        <em>(Ley 25.326, artículos 7 y 8)</em>.
+      </p>
+
+      <p>
+        <strong>Dos cosas nos habilitan a tratarlos, y las dos hacen falta.</strong>
+        Primero, la ley autoriza expresamente a los profesionales de la salud a tratar los
+        datos de salud de sus pacientes, <strong>respetando el secreto
+        profesional</strong> <em>(art. 8)</em> — Cecilia y los profesionales que trabajan
+        con ella están alcanzados por ese secreto. Y segundo, <strong>te pedimos tu
+        consentimiento expreso</strong> en una casilla al reservar.
+      </p>
+
+      <p>
+        <strong>Sólo los ve el equipo del consultorio</strong> que participa de tu
+        atención. Nadie más.
+      </p>
+
+      <p>
+        <strong>Podés retirar ese consentimiento cuando quieras</strong> escribiéndonos. Si
+        lo hacés, no vamos a poder seguir usando esos datos —y eso puede impedir que te
+        sigamos atendiendo con tu historial a la vista—, pero no afecta lo que hicimos
+        antes de que lo retiraras.
+      </p>
+
+      <h2>5. Con quién se comparten, y dónde están guardados</h2>
+
+      <p>
+        <strong>No le vendemos tus datos a nadie, y no se los damos a nadie para que te
+        haga publicidad.</strong>
+      </p>
+
+      <p>
+        Para que el sistema funcione usamos servicios de otras empresas, que acceden a tus
+        datos <strong>sólo para prestarnos ese servicio y no pueden usarlos para otra
+        cosa</strong>:
+      </p>
+
+      <!--
+        ⚠️ ESTO ERA UNA TABLA DE TRES COLUMNAS EN EL BORRADOR Y ACÁ ES UNA LISTA,
+        y el motivo es el frente que manda: a 390 px una tabla de tres columnas o
+        se desborda o deja «San Pablo, Brasil» partido en cuatro renglones de dos
+        letras. El dato que esta sección tiene que dejar leer es el del medio
+        —dónde están los servidores—, así que va al final de cada ítem, en
+        negrita, donde el ojo cae.
+      -->
+      <ul class="legal-proveedores">
+        <li>
+          <strong>Supabase</strong> <em>(sobre Amazon Web Services)</em> — guarda la base
+          de datos de turnos y pacientes. Servidores en <strong>San Pablo,
+          Brasil</strong>.
+        </li>
+        <li>
+          <strong>Resend</strong> — envía los correos de aviso de turno. Servidores en
+          <strong>Estados Unidos</strong> <em>(lo dice su propia documentación: los datos
+          de la cuenta se guardan allí)</em>.
+        </li>
+        <li>
+          <strong>Cloudflare</strong> — sirve las páginas del sitio y el correo del
+          dominio. Red internacional, <strong>fuera de la Argentina</strong>.
+        </li>
+        <li>
+          <strong>Google</strong> — sólo la verificación de tu cuenta, si entrás con
+          Google. <strong>Fuera de la Argentina</strong>.
+        </li>
+      </ul>
+
+      <p>
+        <strong>Esto significa que tus datos salen del país.</strong> La Ley 25.326 lo
+        contempla, y lo hacemos <strong>con tu consentimiento expreso, que te pedimos en
+        la misma casilla, antes de reservar.</strong> Si no querés que tus datos salgan del
+        país, <strong>podés sacar el turno por teléfono o por WhatsApp</strong>, al
+        <a href="https://wa.me/5493426293920">+54 342 629-3920</a> — pero tené en cuenta
+        que, una vez que el turno se carga en el sistema, los datos van al mismo lugar.
+      </p>
+
+      <p>
+        <strong>También podemos compartirlos</strong> si un juez nos lo exige, o si hace
+        falta derivarte a otro profesional —y en ese caso te lo decimos—. <strong>Y hay un
+        caso en que no es una decisión nuestra sino un deber:</strong> la <strong>Ley
+        17.132 (art. 29, inc. 3)</strong> obliga a los profesionales de la salud a
+        facilitar a las <strong>autoridades sanitarias</strong> los datos que les
+        requieran.
+      </p>
+
+      <h2>6. Si nos escribís por WhatsApp</h2>
+
+      <p>
+        WhatsApp es de <strong>Meta</strong>, y los mensajes pasan por sus servidores, con
+        sus propias reglas, que no controlamos. <strong>Por eso te pedimos que no mandes
+        por ahí información delicada de tu salud</strong>: eso se habla en el consultorio o
+        se escribe en el campo de observaciones del turno.
+      </p>
+
+      <h2>7. Cuánto tiempo los guardamos</h2>
+
+      <p>
+        <strong>Tus datos de contacto y tus turnos: diez años</strong> desde la última vez
+        que te atendimos. <strong>Es una decisión nuestra, no una obligación
+        legal</strong>, y la tomamos para que haya <strong>un solo plazo para todo</strong>
+        y ningún dato quede suelto con una regla distinta.
+      </p>
+
+      <p>
+        <strong>Tu historia clínica, que Cecilia lleva aparte, va por otra regla:</strong>
+        el <strong>artículo 18 de la Ley 26.529</strong> manda conservarla un mínimo de
+        diez años, contados <strong>desde la última actuación registrada</strong>. Es lo
+        único que no podemos borrar antes si nos lo pedís, porque la propia ley lo impide
+        <em>(art. 16, inciso 5, de la Ley 25.326)</em>.
+      </p>
+
+      <p><strong>Si pedís que te borremos</strong>, borramos todo lo demás.</p>
+
+      <h2>8. Tus derechos, y cómo se ejercen</h2>
+
+      <p>
+        Tenés derecho a <strong>saber qué datos tuyos tenemos</strong> (acceso), a
+        <strong>corregir</strong> los que estén mal, a <strong>actualizarlos</strong> y a
+        pedir que los <strong>borremos</strong> (supresión).
+      </p>
+
+      <p>
+        <strong>Se piden escribiendo a
+        <a href="mailto:contacto@cbodontologiayestetica.com.ar">contacto@cbodontologiayestetica.com.ar</a>
+        desde la dirección que tengas registrada, o pasando por el consultorio con tu
+        DNI.</strong> Los plazos que fija la ley son dos, y son distintos:
+      </p>
+
+      <ul>
+        <li>
+          <strong>Para saber qué datos tuyos tenemos: diez días corridos</strong>
+          <em>(art. 14, inciso 2)</em>. <strong>Es gratuito</strong>, con un intervalo de
+          seis meses entre un pedido y el siguiente, salvo que puedas justificar un interés
+          legítimo antes <em>(art. 14, inciso 3)</em>.
+        </li>
+        <li>
+          <strong>Para corregirlos, actualizarlos o borrarlos: cinco días hábiles</strong>
+          <em>(art. 16, inciso 2)</em>. Corregir un dato que está mal <strong>no te cuesta
+          nada</strong> <em>(art. 19)</em>.
+        </li>
+      </ul>
+
+      <p>
+        <strong>Hay un caso en que no podemos borrar:</strong> la propia ley dice que la
+        supresión no procede cuando existe una obligación legal de conservar los datos
+        <em>(art. 16, inciso 5)</em>. En nuestro caso, eso es <strong>sólo la historia
+        clínica</strong> y sólo por el plazo de la sección 7. Todo lo demás se borra.
+      </p>
+
+      <p>
+        <strong>Tu historia clínica tiene un plazo propio, y es mucho más corto:</strong>
+        la <strong>Ley 26.529 (art. 14)</strong> te da derecho a una copia <strong>dentro
+        de las 48 horas</strong> de pedirla. Como esa historia la lleva Cecilia y no este
+        sistema, <strong>se la pedís a ella</strong>, en el consultorio.
+      </p>
+
+      <p>
+        <strong>Quién más puede pedirla</strong> <em>(art. 19)</em>: tu representante
+        legal; tu cónyuge o conviviente y tus herederos forzosos, <strong>con tu
+        autorización</strong>; y otros profesionales, con tu autorización expresa.
+      </p>
+
+      <p>
+        <strong>Si te la negáramos</strong>, tenés la acción directa de <em>habeas
+        data</em>, que en jurisdicción nacional está <strong>exenta de gastos de
+        justicia</strong> <em>(art. 20)</em>.
+      </p>
+
+      <p>
+        Además, podés ver y cancelar tus turnos vos mismo, cuando quieras, entrando a
+        <a href="/mis-turnos">«Mis turnos»</a> en este sitio.
+      </p>
+
+      <h2>9. Cómo los cuidamos</h2>
+
+      <p>
+        El sitio <strong>viaja cifrado</strong> <em>(el candado del navegador)</em>.
+        <strong>El navegador nunca toca la base de datos directamente</strong>: toda
+        consulta pasa por un intermediario del lado del servidor, que revisa quién
+        pregunta y qué puede ver. Cada profesional <strong>sólo ve su propia
+        agenda</strong>. Las claves no viven en el código ni en las páginas. <strong>Se
+        hace una copia de seguridad diaria, cifrada</strong>, con un aviso automático si
+        algún día falla.
+      </p>
+
+      <p>
+        Ningún sistema es infalible. Si llegara a haber un acceso indebido a tus datos, te
+        lo vamos a comunicar.
+      </p>
+
+      <h2>10. Si sos menor de edad</h2>
+
+      <p>
+        <strong>No hay una edad fija, y la ley argentina lo resuelve así:</strong> si sos
+        un adolescente con edad y madurez suficientes para entender qué pasa con tus
+        datos, <strong>podés aceptar vos mismo</strong> —es el principio de
+        <strong>autonomía progresiva</strong>, de los artículos 26 y 639 del Código
+        Civil—. <strong>Si todavía no la tenés, acepta tu madre, tu padre o quien te tenga
+        a cargo</strong>, y nosotros tenemos que poner un esfuerzo razonable en verificar
+        que fue esa persona la que aceptó.
+      </p>
+
+      <p>
+        En la práctica, en el sistema un adulto puede tener anotados a sus hijos bajo su
+        mismo correo, y en ese caso es él quien acepta.
+      </p>
+
+      <h2>11. Autoridad de control</h2>
+
+      <p>
+        Si creés que no cumplimos, podés reclamar ante la <strong>Agencia de Acceso a la
+        Información Pública (AAIP)</strong>, que es el órgano de control de la Ley 25.326:
+        <a href="https://www.argentina.gob.ar/aaip">argentina.gob.ar/aaip</a> ·
+        <a href="mailto:datospersonales@aaip.gob.ar">datospersonales@aaip.gob.ar</a> ·
+        Av. Pte. Julio A. Roca 710, piso 2°, Ciudad Autónoma de Buenos Aires.
+      </p>
+
+      <h2>12. Cambios</h2>
+
+      <p>
+        Si cambiamos este aviso, publicamos la versión nueva en esta misma página con su
+        fecha. Si el cambio es importante —por ejemplo, si cambiamos de proveedor o de
+        país— <strong>te lo avisamos por correo antes de aplicarlo.</strong>
+      </p>
+
+      <!-- FALTA: la fecha de publicación del aviso, que la define Juan con Cecilia -->
+      <p class="legal-fecha">
+        <strong>Última actualización:</strong>
+        <span class="falta-dato">pendiente</span>
+      </p>
+
+    </article>
+
+  </main>
+
+</body>
+</html>

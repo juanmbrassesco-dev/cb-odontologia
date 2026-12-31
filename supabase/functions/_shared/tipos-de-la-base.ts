@@ -1,6 +1,6 @@
 // LOS TIPOS DE LA BASE — ARCHIVO GENERADO. NO SE EDITA A MANO.
 //
-// Qué es: la forma de las 8 tablas escrita en el idioma de TypeScript, para
+// Qué es: la forma de las 9 tablas escrita en el idioma de TypeScript, para
 // que el editor sepa qué columnas existen, de qué tipo es cada una y cuáles
 // pueden venir vacías. Sin esto, TypeScript no tiene de dónde sacarlo y trata
 // a cada columna como imposible: por eso `horarios-disponibles` y `reservar`
@@ -11,7 +11,7 @@
 // deja un poco más vieja, y una foto vencida es peor que no tenerla porque se
 // lee como un hecho verificado.
 //
-// GENERADA EL 14-oct-2026, contra la base real, con:
+// GENERADA EL 31-dic-2026, contra la base real, con:
 //
 //   supabase gen types typescript --linked --schema public
 //
@@ -20,8 +20,8 @@
 // vez anterior el porqué de arriba se escribió una sola vez y la regeneración
 // del 14-oct se lo llevó.
 //
-// Lo que esta foto suma respecto de la del 8-oct: `excepciones` con sus cinco
-// reglas nuevas y `horarios_base.activo` — las dos de la etapa ⑤.5.
+// Lo que esta foto suma respecto de la del 14-oct: la tabla `consentimientos`,
+// que es la constancia del muro de consentimiento (consent gate) — la novena.
 
 export type Json =
   | string
@@ -39,6 +39,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      consentimientos: {
+        Row: {
+          aceptado_en: string
+          email: string
+          id: number
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          aceptado_en?: string
+          email: string
+          id?: number
+          version: string
+        }
+        Update: {
+          aceptado_en?: string
+          email?: string
+          id?: number
+          version?: string
+        }
+        Relationships: []
+      }
       excepciones: {
         Row: {
           activa: boolean
@@ -51,6 +73,7 @@ export type Database = {
           semana_del_mes: number | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           created_at?: string
@@ -94,6 +117,7 @@ export type Database = {
           inicio: string
           profesional_id: number
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -133,6 +157,7 @@ export type Database = {
           nombre: string
           orden: number
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           created_at?: string
@@ -162,6 +187,7 @@ export type Database = {
           nombre: string
           telefono: string | null
         }
+        ComputedFields: never
         Insert: {
           apellido: string
           created_at?: string
@@ -191,6 +217,7 @@ export type Database = {
           profesional_id: number
           tratamiento_id: number
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           id?: number
@@ -232,6 +259,7 @@ export type Database = {
           id: number
           nombre: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           apellido: string
@@ -264,6 +292,7 @@ export type Database = {
           nombre: string
           orden: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duracion_web_min?: number | null
@@ -300,6 +329,7 @@ export type Database = {
           profesional_id: number
           tratamiento_id: number | null
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           aviso_at?: string | null

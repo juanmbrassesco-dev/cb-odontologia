@@ -1264,11 +1264,68 @@ document.querySelector( '#buscar-paciente' ).addEventListener( 'input', ( evento
 // 🔑 Se cambia de pantalla ANTES de que lleguen los datos, a propósito: si se
 // esperara la respuesta, asomaría la pantalla de entrar y desaparecería. Lo
 // que se ve mientras tanto es el título y nada más, que es la verdad.
+/**
+ * EL MURO DE CONSENTIMIENTO (consent gate) — forma decidida por Juan el
+ * 31-12-2026, y acá cubre los dos caminos de entrada igual que en las otras dos
+ * páginas.
+ *
+ * 🔑 LOS PROFESIONALES TAMBIÉN ACEPTAN, Y LO DECIDIÓ JUAN: un solo muro, mismo
+ * criterio. Lo que aceptan es el tratamiento de SUS PROPIOS datos —su nombre,
+ * su correo de acceso, su agenda—, que también salen del país.
+ *
+ * ⚠️ Y LO QUE EL MURO NO CUBRE, que es el otro lado de la misma decisión: el
+ * turno que Cecilia carga a mano va con el consentimiento ORAL del paciente, en
+ * el consultorio. Es otra situación y no pasa por acá.
+ *
+ * ⚠️ AL QUE NO TIENE ACCESO AL PANEL TAMBIÉN LE SALE LA VENTANA, antes de que
+ * se entere de que esta página no es para él. Se acepta a propósito: la regla
+ * queda una sola —el muro primero, siempre— y lo que acepta es el mismo aviso
+ * que le van a pedir al reservar. La alternativa era preguntar antes quién es,
+ * que es pedir datos para decidir si pedir permiso.
+ */
+async function pasarElMuroDelPanel() {
+
+  const contesto = await pasarElMuro();
+
+  // Rechazó: la sesión ya se cerró y la página se está recargando.
+  if ( contesto === 'rechazó' ) {
+    return 'cortado';
+  }
+
+  if ( contesto === 'falló' ) {
+    const avisoEntrar = document.querySelector( '#aviso-entrar' );
+    avisoEntrar.hidden = false;
+    avisoEntrar.textContent =
+      'No pudimos cargar el aviso de privacidad. Probá de nuevo.';
+    return 'cortado';
+  }
+
+  return 'ok';
+}
+
+
+// Si viene de haber rechazado, el aviso explica por qué volvió a la pantalla de
+// entrar.
+avisarSiRechazo( document.querySelector( '#aviso-entrar' ) );
+
+
 if ( haySesion() ) {
 
-  reemplazarPor( '#paso-agenda' );
+  // ⚠️ EL SALTO A LA AGENDA YA NO PUEDE IR PRIMERO. Antes se cambiaba de
+  // pantalla sin esperar los datos, a propósito, para que no asomara la
+  // pantalla de entrar; con el muro en el medio eso dejaría la agenda vacía
+  // detrás de la ventana, y al rechazar se vería un instante de agenda antes de
+  // la recarga.
+  pasarElMuroDelPanel().then( ( paso ) => {
 
-  irAlDia( hoyEnSantaFe() );
+    if ( paso !== 'ok' ) {
+      return;
+    }
+
+    reemplazarPor( '#paso-agenda' );
+
+    irAlDia( hoyEnSantaFe() );
+  } );
 }
 
 
@@ -1282,6 +1339,11 @@ prepararElBoton( {
   contenedor: document.querySelector( '#boton-google' ),
 
   alEntrar: async () => {
+
+    // El muro primero: sin constancia no se mira ninguna agenda.
+    if ( await pasarElMuroDelPanel() !== 'ok' ) {
+      return;
+    }
 
     const resultado = await mostrarElDia( hoyEnSantaFe() );
 

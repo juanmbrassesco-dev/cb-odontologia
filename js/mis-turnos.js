@@ -463,15 +463,66 @@ const aviso = document.querySelector( '#aviso-entrar' );
 // desaparecer. Lo que ve mientras tanto es el título «Mis turnos» y nada más
 // —la lista y el aviso de vacío arrancan los dos escondidos—, que es la
 // verdad: todavía no sabemos cuántos turnos tiene.
+/**
+ * EL MURO DE CONSENTIMIENTO (consent gate) — forma decidida por Juan el
+ * 31-12-2026, y acá cubre los dos caminos de entrada igual que en
+ * `js/entrar.js`.
+ *
+ * ⚠️ POR QUÉ TAMBIÉN EN ESTA PÁGINA, SI ACÁ NO SE RESERVA NADA. Porque el muro
+ * es del SISTEMA DE TURNOS, no del formulario de reserva —así lo marcó Juan— y
+ * porque desde acá se cancela, que es escribir. Un muro que está en una puerta
+ * y no en la otra no es un muro: es un cartel.
+ *
+ * 🔑 Y LA CONSECUENCIA QUE HAY QUE ACEPTAR, dicha para que nadie la descubra
+ * creyendo que es un error: a quien llega desde el enlace del correo para mirar
+ * la hora de su turno también le sale la ventana, la primera vez. El costo es
+ * ése; el de la alternativa es un agujero.
+ */
+async function pasarElMuroYVerLosTurnos() {
+
+  const contesto = await pasarElMuro();
+
+  // Rechazó: la sesión ya se cerró y la página se está recargando.
+  if ( contesto === 'rechazó' ) {
+    return;
+  }
+
+  if ( contesto === 'falló' ) {
+    aviso.hidden = false;
+    aviso.textContent =
+      'No pudimos cargar el aviso de privacidad. Probá de nuevo, o escribinos por WhatsApp.';
+    return 'falló';
+  }
+
+  return 'ok';
+}
+
+
+// SI VIENE DE HABER RECHAZADO, el aviso explica por qué ve la pantalla de
+// entrar en vez de sus turnos.
+avisarSiRechazo( aviso );
+
+
 if ( haySesion() ) {
 
-  reemplazarPor( '#paso-turnos' );
+  // ⚠️ ACÁ NO SE CAMBIA DE PANTALLA ANTES DE TIEMPO, al revés que la versión de
+  // arriba de este comentario. Con el muro en el medio, saltar a `#paso-turnos`
+  // primero dejaría la lista vacía detrás de la ventana, y al rechazar se vería
+  // la pantalla de turnos vacía por un instante antes de la recarga.
+  pasarElMuroYVerLosTurnos().then( ( paso ) => {
 
-  mostrarLosTurnos().then( ( queHacer ) => {
-
-    if ( queHacer === 'falló' ) {
-      darLaNoticia( NOTICIAS.sesionVencida );
+    if ( paso !== 'ok' ) {
+      return;
     }
+
+    reemplazarPor( '#paso-turnos' );
+
+    mostrarLosTurnos().then( ( queHacer ) => {
+
+      if ( queHacer === 'falló' ) {
+        darLaNoticia( NOTICIAS.sesionVencida );
+      }
+    } );
   } );
 }
 
@@ -486,6 +537,11 @@ prepararElBoton( {
   contenedor: document.querySelector( '#boton-google' ),
 
   alEntrar: async () => {
+
+    // El muro primero: si no pasa, no hay nada que mostrar.
+    if ( await pasarElMuroYVerLosTurnos() !== 'ok' ) {
+      return;
+    }
 
     if ( await mostrarLosTurnos() === 'falló' ) {
       aviso.hidden = false;

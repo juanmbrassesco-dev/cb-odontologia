@@ -46,7 +46,13 @@ RAIZ = Path( sys.argv[ 1 ] ).resolve() if len( sys.argv ) > 1 \
 # tres —está en `armar-publicacion.sh`—, así que un enlace roto suyo llegaba
 # al sitio sin que nada lo mirara. Que una página lleve `noindex` la saca del
 # buscador, no del servidor.
-PAGINAS = [ "index.html", "reservar.html", "mis-turnos.html", "panel.html" ]
+PAGINAS = [
+    "index.html",
+    "reservar.html",
+    "mis-turnos.html",
+    "panel.html",
+    "privacidad.html",
+]
 
 # Las hojas de estilo, para mirar adentro lo que piden con `url( … )`.
 HOJAS = [ "css/styles.css", "css/tokens.css" ]
