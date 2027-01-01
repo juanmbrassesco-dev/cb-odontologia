@@ -40,10 +40,12 @@
 //     con el endpoint: por eso el chequeo pasó a mirar también la PROPIEDAD,
 //     y no se afloja ninguno de los dos.
 //
-// ⚠ LO QUE ESTO NO RESUELVE, para que nadie lo lea como resuelto: el
-// consentimiento y el aviso de privacidad de la Ley 25.326 siguen pendientes
-// (ítem 2 de la § 14). Ese frente lo abrió el `insert` que guarda la columna,
-// no este `select`, y se cierra aparte.
+// ✅ YA RESUELTO, y el renglón se deja escrito porque explica DE DÓNDE venía:
+// el consentimiento y el aviso de privacidad de la Ley 25.326 están en
+// producción desde el 31-dic-2026 — el muro que rebota con 403 y `/privacidad`
+// publicada. Ese frente lo abrió el `insert` que guarda la columna, no este
+// `select`, y se cerró aparte, que es exactamente como este renglón decía que
+// iba a cerrarse.
 //
 // 🔑 SON LOS FUTUROS Y ACTIVOS, igual que el conteo de `plantel-del-panel`:
 // las dos pantallas tienen que dar el mismo número o la lupa desmiente a la
