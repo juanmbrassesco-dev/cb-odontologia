@@ -1,4 +1,4 @@
-LOS NUEVE CORREOS, EN TEXTO
+LOS ONCE CORREOS, EN TEXTO
 Generado por tools/armar-prueba-correos.ts — no se edita a mano.
 
 
@@ -250,5 +250,24 @@ Se canceló un turno desde la web.
   Turno número: 428
 
 El horario vuelve a estar disponible en la grilla.
+
+CB Odontología y Estética — Santa Fe
+
+═══════════════════════════════════════════════════════════════
+F. FICHA NUEVA — el alta de un paciente cargada desde el panel
+(no habla de ningún turno: es la relectura de lo que se tipeó)
+═══════════════════════════════════════════════════════════════
+
+───────────────────────────────────────────────────────────────
+Para:    contacto@ejemplo.com.ar
+Asunto:  Ficha nueva — Marta Quiroga
+───────────────────────────────────────────────────────────────
+Se cargó una ficha de paciente nueva.
+
+  Paciente: Marta Quiroga
+  Teléfono: 3425550123
+  Correo: marta.quiroga@gmial.com
+
+Es una relectura de lo que se tipeó: si el teléfono o el correo quedaron mal, conviene verlo ahora, antes de que la ficha tenga turnos.
 
 CB Odontología y Estética — Santa Fe

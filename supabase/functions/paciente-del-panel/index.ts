@@ -51,6 +51,10 @@ import {
 
 import { telefonoNormalizado } from '../_shared/telefono.ts'
 
+// El aviso de que se cargó la ficha. Va al final de todo y no puede cambiar la
+// respuesta: el detalle, abajo, donde se llama.
+import { enviarAvisoDeAlta } from '../_shared/avisos.ts'
+
 
 function falloDeBase(): Response {
 
@@ -247,6 +251,24 @@ export default {
       if ( alta.error ) {
         return falloDeBase()
       }
+
+      // ── 7. El aviso ───────────────────────────────────────────────────────
+      //
+      // 🔴 LO QUE PASE ACÁ NO CAMBIA LA RESPUESTA, igual que en `reservar`. Se
+      // espera a que salga —para que un fallo se vea en el momento y no suelto
+      // media hora después—, pero salga o no, abajo se contesta 201: la ficha
+      // YA está cargada. Si esto devolviera 500, Cecilia la cargaría de nuevo y
+      // quedarían dos fichas de la misma persona, que es justo lo que el punto
+      // 6 de arriba explica que no se puede deshacer solo.
+      //
+      // `enviarAvisoDeAlta` no lanza nunca, así que no lleva `try`: ya trae el
+      // suyo.
+      await enviarAvisoDeAlta( {
+        nombre: alta.data.nombre,
+        apellido: alta.data.apellido,
+        correo: alta.data.email,
+        telefono: alta.data.telefono,
+      } )
 
       return Response.json( { paciente: alta.data }, { status: 201 } )
     },

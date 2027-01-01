@@ -768,7 +768,10 @@ export type DatosDelAviso = {
 // MULTIPART) y el que lo recibe elige: el texto es el respaldo de todo lo que no
 // pueda con el diseño, y un correo que viaja sin él puntúa peor en los filtros
 // de spam. Así que el HTML se SUMA al texto, nunca lo reemplaza.
-type Mensaje = {
+// 🔧 EXPORTADO PARA EL INSTRUMENTO (1-ene-2027), por el mismo motivo que
+// `armarMensajes`: `tools/armar-prueba-correos.ts` escribe cada mensaje a un
+// archivo y necesita nombrar lo que recibe. Ningún endpoint lo importa.
+export type Mensaje = {
   from: string
   to: string[]
   subject: string
@@ -1222,7 +1225,6 @@ export function armarMensajes( datos: DatosDelAviso, motivo: MotivoDelAviso ): M
 
   const remitente = delEntorno( 'CORREO_REMITENTE' ) ?? REMITENTE_DE_PRUEBA
   const consultorio = delEntorno( 'CORREO_DEL_CONSULTORIO' )
-  const casillaDePrueba = delEntorno( 'CORREO_DE_PRUEBA' )
 
   const mensajes: Mensaje[] = [
     correoParaElPaciente( datos, remitente, motivo ),
@@ -1237,6 +1239,26 @@ export function armarMensajes( datos: DatosDelAviso, motivo: MotivoDelAviso ): M
   else if ( consultorio.toLowerCase() !== datos.profesionalCorreo.toLowerCase() ) {
     mensajes.push( avisoOperativo( datos, remitente, consultorio, motivo ) )
   }
+
+  return conLosAndamiosPuestos( mensajes )
+}
+
+
+// LOS DOS ANDAMIOS, EN UN SOLO LUGAR — el desvío a la casilla de prueba y la
+// copia oculta.
+//
+// 🔴 POR QUÉ SE SACÓ DE `armarMensajes` (1-ene-2027): porque dejó de haber UN
+// solo armador. El aviso de alta de un paciente arma sus mensajes por otro
+// camino, y si el desvío viviera adentro de `armarMensajes`, ese aviso nuevo
+// IGNORARÍA `CORREO_DE_PRUEBA` y le escribiría a Cecilia de verdad mientras se
+// lo está probando. No fallaría con error: mandaría el correo.
+//
+// 🔑 Es el mismo argumento por el que este archivo no se partió en dos al
+// principio —está escrito arriba de todo—: lo que tiene que valer para TODOS
+// los avisos vive en un solo lugar, o el día que se agregue uno se olvida.
+function conLosAndamiosPuestos( mensajes: Mensaje[] ): Mensaje[] {
+
+  const casillaDePrueba = delEntorno( 'CORREO_DE_PRUEBA' )
 
   if ( !casillaDePrueba ) {
     return conCopiaOculta( mensajes )
@@ -1294,14 +1316,25 @@ export async function enviarAvisos(
   motivo: MotivoDelAviso,
 ): Promise< boolean > {
 
+  return await mandarElLote( armarMensajes( datos, motivo ) )
+}
+
+
+// EL ÚNICO LUGAR QUE LE HABLA AL PROVEEDOR.
+//
+// 🔴 POR QUÉ SE SEPARÓ DE `enviarAvisos` (1-ene-2027), y es el mismo motivo que
+// los andamios: el aviso de alta de un paciente también tiene que salir, y un
+// segundo `fetch` al proveedor sería un segundo lugar donde arreglar el día que
+// cambie la clave, la URL o el manejo del fallo. Lo que se repite no es el
+// texto: es la decisión de NO LANZAR NUNCA, que es lo que protege a la reserva.
+async function mandarElLote( mensajes: Mensaje[] ): Promise< boolean > {
+
   const clave = delEntorno( 'RESEND_API_KEY' )
 
   if ( !clave ) {
     console.error( 'avisos: no hay RESEND_API_KEY cargada' )
     return false
   }
-
-  const mensajes = armarMensajes( datos, motivo )
 
   try {
 
@@ -1341,4 +1374,128 @@ export async function enviarAvisos(
     console.error( 'avisos: no se pudo hablar con el proveedor' )
     return false
   }
+}
+
+
+// ── EL AVISO DE QUE SE CARGÓ UNA FICHA DE PACIENTE ──────────────────────────
+//
+// 🔴 POR QUÉ ESTE AVISO NO ES «UN MOTIVO MÁS» DE `armarMensajes`. `MotivoDelAviso`
+// tiene dos valores y los dos hablan de un TURNO: `DatosDelAviso` exige hora,
+// duración, tratamiento y profesional. Una ficha de paciente no tiene nada de
+// eso. Meterlo como tercer motivo obligaría a inventar una hora y un
+// tratamiento que no existen, y este proyecto ya paga caro los tipos que
+// mienten sobre lo que contienen. Por eso tiene su propio tipo y su propio
+// armador, y comparte lo que SÍ es común: los bloques, el escapado, la
+// plantilla, los dos andamios y el envío.
+//
+// PARA QUÉ EXISTE, y es un control de un error que no falla con error: Cecilia
+// carga la ficha escuchando los datos por teléfono. Una letra de más en el
+// correo da una dirección QUE EXISTE, no rebota y pasa cualquier validación de
+// formato —el encabezado de `paciente-del-panel` lo describe—, y a partir de
+// ahí los avisos de esa persona le llegan a un desconocido. Este correo es la
+// RELECTURA de lo que se tipeó.
+//
+// 🔴 Y ES LA ÚNICA VENTANA QUE HAY: el sistema todavía no sabe editar la ficha
+// de un paciente —no existe ningún `update` sobre `pacientes`—, así que el
+// momento del alta es el único en que el error es barato, porque la ficha
+// todavía no tiene turnos colgando.
+export type DatosDelAltaDePaciente = {
+  nombre: string
+  apellido: string
+  // Puede no haber: `paciente-del-panel` acepta una ficha sin correo a
+  // propósito, porque Cecilia carga gente que sólo dejó un teléfono.
+  correo: string | null
+  telefono: string
+}
+
+
+// 🔴 NO VIAJAN NI EL DNI NI LA FECHA DE NACIMIENTO, aunque el alta los acepte.
+// Para lo que este correo tiene que lograr —releer el contacto que se tipeó—
+// no hacen falta, y cada dato personal de más es un dato que sale del sistema
+// hacia un buzón que no controlamos. Es la misma regla que ya decidió qué NO va
+// en el correo del paciente.
+function avisoDeAltaDePaciente( datos: DatosDelAltaDePaciente, remitente: string, destino: string ): Mensaje {
+
+  const quien = `${ datos.nombre } ${ datos.apellido }`
+
+  const renglones: RenglonDeFicha[] = [
+    {
+      etiqueta: 'Paciente',
+      valor: quien,
+    },
+    {
+      etiqueta: 'Teléfono',
+      valor: datos.telefono,
+    },
+  ]
+
+  // El renglón se escribe SIEMPRE, también cuando no hay correo, y dice que no
+  // hay. Omitirlo dejaría las dos situaciones con la misma forma: la ficha sin
+  // correo y la ficha cuyo correo se perdió por el camino.
+  renglones.push( {
+    etiqueta: 'Correo',
+    valor: datos.correo ?? 'no dejó',
+  } )
+
+  const cuerpo: CuerpoDelCorreo = {
+    titular: 'Se cargó una ficha de paciente nueva.',
+    bloques: [
+      {
+        tipo: 'ficha',
+        renglones: renglones,
+      },
+      {
+        tipo: 'parrafo',
+        texto: 'Es una relectura de lo que se tipeó: si el teléfono o el correo quedaron mal, conviene verlo ahora, antes de que la ficha tenga turnos.',
+      },
+    ],
+    pie: FIRMA,
+  }
+
+  return {
+    from: remitente,
+    to: [ destino ],
+    subject: `Ficha nueva — ${ quien }`,
+    text: aTexto( cuerpo ),
+    html: aHtml( cuerpo ),
+  }
+}
+
+
+// 🔧 EXPORTADA PARA EL INSTRUMENTO, igual que `armarMensajes`:
+// `tools/armar-prueba-correos.ts` la usa para mostrar el correo sin mandarlo.
+export function armarAvisoDeAlta( datos: DatosDelAltaDePaciente ): Mensaje[] {
+
+  const remitente = delEntorno( 'CORREO_REMITENTE' ) ?? REMITENTE_DE_PRUEBA
+  const consultorio = delEntorno( 'CORREO_DEL_CONSULTORIO' )
+
+  // 🔴 VA SÓLO AL CONSULTORIO, Y NO ES UN RECORTE: un alta no pertenece a
+  // ningún profesional —no hay turno, así que no hay a quién— y el paciente no
+  // tiene por qué enterarse de que lo anotaron en una agenda. Mandárselo a la
+  // dirección recién tipeada tampoco probaría que existe: el caso que preocupa
+  // es una dirección mal tipeada QUE EXISTE, y ésa no rebota.
+  if ( !consultorio ) {
+    console.error( 'avisos: falta CORREO_DEL_CONSULTORIO, el alta no se avisa' )
+    return []
+  }
+
+  return conLosAndamiosPuestos( [
+    avisoDeAltaDePaciente( datos, remitente, consultorio ),
+  ] )
+}
+
+
+// Manda el aviso del alta. Como todo lo de este archivo, NUNCA lanza: una ficha
+// ya cargada no se puede deshacer porque el correo no salga.
+export async function enviarAvisoDeAlta(
+  datos: DatosDelAltaDePaciente,
+): Promise< boolean > {
+
+  const mensajes = armarAvisoDeAlta( datos )
+
+  if ( mensajes.length === 0 ) {
+    return false
+  }
+
+  return await mandarElLote( mensajes )
 }

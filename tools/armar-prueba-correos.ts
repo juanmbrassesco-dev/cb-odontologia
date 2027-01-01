@@ -4,8 +4,8 @@
 // PARA QUÉ EXISTE. Un correo no se juzga leyendo el código que lo arma: se
 // juzga mirándolo. Y hasta hoy la única forma de ver uno era reservar un turno
 // de verdad, lo que tiene dos costos: cada corrida de `probar-reservar.sh` deja
-// dos o tres filas de prueba en la base real, y para comparar las nueve
-// variantes habría que provocar las nueve situaciones.
+// dos o tres filas de prueba en la base real, y para comparar las variantes
+// habría que provocar cada situación una por una.
 //
 // 🔑 IMPORTA `armarMensajes( … )` DE `avisos.ts` Y NO REARMA NADA. Es la regla
 // que este proyecto ya pagó cuatro veces —el falso portero de la prueba del
@@ -14,10 +14,10 @@
 //
 // QUÉ ESCRIBE, los dos en `pruebas/`:
 //
-//   correos.txt   Los nueve textos, con su asunto y su destinatario adelante.
+//   correos.txt   Los once textos, con su asunto y su destinatario adelante.
 //                 Es el lado de arriba del `diff` que prueba que un refactor no
 //                 cambió ni una frase.
-//   correos.html  El índice: los nueve correos, cada uno dentro de un marco de
+//   correos.html  El índice: los once correos, cada uno dentro de un marco de
 //                 600 px, que es el ancho con el que se maqueta un correo.
 //   correos/*.html  Cada correo SOLO, en su propio archivo, tal cual sale.
 //
@@ -39,8 +39,11 @@
 // dirección real de Cecilia ni la de nadie.
 
 import {
+  armarAvisoDeAlta,
   armarMensajes,
+  type DatosDelAltaDePaciente,
   type DatosDelAviso,
+  type Mensaje,
   type MotivoDelAviso,
 } from '../supabase/functions/_shared/avisos.ts'
 
@@ -107,12 +110,41 @@ const TURNO: DatosDelAviso = {
 }
 
 
+// ── La ficha de mentira, para el aviso del alta ──────────────────────────────
+//
+// 🔑 VA APARTE DE LOS CINCO ESCENARIOS Y NO ADENTRO, a propósito: este aviso no
+// habla de un turno, así que no tiene `motivo` ni hora ni profesional. Meterlo
+// en la lista obligaría a que `Escenario` admitiera dos formas distintas, y la
+// que no corresponde quedaría vacía en cada fila. Es el mismo argumento por el
+// que en `avisos.ts` tiene su propio armador.
+//
+// El correo lleva una errata A PROPÓSITO —`gmial`— porque eso es exactamente lo
+// que este aviso existe para que Cecilia vea.
+//
+// 🔴 EL TELÉFONO VA SIN GUIONES, Y ES LO QUE DIFERENCIABA AL VISOR DEL SISTEMA
+// (medido el 1-ene-2027 comparando los dos correos en la misma casilla): el
+// endpoint pasa lo tipeado por `telefonoNormalizado( … )` ANTES de guardarlo,
+// así que al aviso le llega `3425550123` y no `342-5550123`. Con los guiones
+// acá, el visor mostraba un renglón que el sistema no manda nunca — y un
+// instrumento que no refleja lo que sale es exactamente lo que el encabezado de
+// este archivo dice que no puede pasar.
+const FICHA_NUEVA: DatosDelAltaDePaciente = {
+  nombre: 'Marta',
+  apellido: 'Quiroga',
+  correo: 'marta.quiroga@gmial.com',
+  telefono: '3425550123',
+}
+
+
 // ── Los cinco escenarios ─────────────────────────────────────────────────────
 //
-// Cinco y no nueve porque cada uno devuelve DOS mensajes —el del paciente y el
-// operativo—, y las nueve variantes de contenido salen de estas cinco
+// Cinco y no diez porque cada uno devuelve DOS mensajes —el del paciente y el
+// operativo—, y las diez variantes de contenido salen de estas cinco
 // situaciones. La única repetida es el correo del paciente de los dos primeros:
 // a él no le cambia nada que el turno lo haya cargado Cecilia a mano.
+//
+// ⚠ EL AVISO DEL ALTA NO ESTÁ ACÁ y por eso los correos son ONCE, no diez: vive
+// aparte, en `FICHA_NUEVA`, porque no habla de ningún turno.
 //
 // 🔑 `inicioAvisado` ES EL DATO QUE DECIDE QUÉ CLASE DE AVISO ES, y por eso los
 // escenarios se distinguen por él y no por un campo nuevo:
@@ -201,7 +233,7 @@ const LOGO_EN_EL_REPO = '../../brand/logo/png/'
 function comoTexto(): string {
 
   const partes: string[] = [
-    'LOS NUEVE CORREOS, EN TEXTO',
+    'LOS ONCE CORREOS, EN TEXTO',
     'Generado por tools/armar-prueba-correos.ts — no se edita a mano.',
     '',
   ]
@@ -228,6 +260,28 @@ function comoTexto(): string {
         mensaje.text,
       )
     }
+  }
+
+  // El aviso del alta, que cierra la lista. Sale del MISMO armador que usa el
+  // endpoint, igual que los diez de arriba: un instrumento que reimplementa lo
+  // que mide, miente.
+  partes.push(
+    '',
+    '═══════════════════════════════════════════════════════════════',
+    'F. FICHA NUEVA — el alta de un paciente cargada desde el panel',
+    '(no habla de ningún turno: es la relectura de lo que se tipeó)',
+    '═══════════════════════════════════════════════════════════════',
+  )
+
+  for ( const mensaje of armarAvisoDeAlta( FICHA_NUEVA ) ) {
+    partes.push(
+      '',
+      '───────────────────────────────────────────────────────────────',
+      `Para:    ${ mensaje.to.join( ', ' ) }`,
+      `Asunto:  ${ mensaje.subject }`,
+      '───────────────────────────────────────────────────────────────',
+      mensaje.text,
+    )
   }
 
   partes.push( '' )
@@ -363,6 +417,40 @@ function nombreDelArchivo( escenario: Escenario, numero: number, destino: string
 }
 
 
+// UN CORREO, ESCRITO A SU ARCHIVO Y ENVUELTO EN SU SOBRE.
+//
+// 🔑 SE EXTRAJO EL 1-ene-2027 porque el aviso del alta necesitaba exactamente
+// esto y copiarlo habría dejado dos lugares donde arreglar el visor. No es una
+// mejora de estilo: la versión copiada es la que se olvida de actualizar.
+async function escribirYEnvolver( mensaje: Mensaje, archivo: string ): Promise< string[] > {
+
+  // Mientras no haya HTML, el archivo lleva el texto preformateado. Así el
+  // visor sirve desde el primer día y no hay dos caminos que mantener.
+  const documento = mensaje.html
+    ? mensaje.html.replaceAll( LOGO_EN_LA_NUBE, LOGO_EN_EL_REPO )
+    : `<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Sin diseño todavía</title></head>
+<body style="margin:0;background:#FFF">
+<pre style="margin:0;padding:20px;white-space:pre-wrap;font:13px/1.6 ui-monospace,monospace">${ escaparHtml( mensaje.text ) }</pre>
+</body>
+</html>`
+
+  await Deno.writeTextFile( `pruebas/correos/${ archivo }`, documento )
+
+  return [
+    '<div class="sobre">',
+    '  <div class="cabecera">',
+    `    <span>Para</span> ${ escaparHtml( mensaje.to.join( ', ' ) ) }<br>`,
+    `    <span>Asunto</span> ${ escaparHtml( mensaje.subject ) }`,
+    '  </div>',
+    `  <iframe class="marco" src="correos/${ archivo }" title="${ escaparHtml( mensaje.subject ) }"></iframe>`,
+    `  <p class="solo"><a href="correos/${ archivo }">abrir este correo solo →</a></p>`,
+    '</div>',
+  ]
+}
+
+
 async function comoPagina(): Promise< string > {
 
   await Deno.mkdir( 'pruebas/correos', { recursive: true } )
@@ -386,31 +474,21 @@ async function comoPagina(): Promise< string > {
 
       const archivo = nombreDelArchivo( escenario, numero, mensaje.to[ 0 ] )
 
-      // Mientras no haya HTML, el archivo lleva el texto preformateado. Así el
-      // visor sirve desde el primer día y no hay dos caminos que mantener.
-      const documento = mensaje.html
-        ? mensaje.html.replaceAll( LOGO_EN_LA_NUBE, LOGO_EN_EL_REPO )
-        : `<!doctype html>
-<html lang="es">
-<head><meta charset="utf-8"><title>Sin diseño todavía</title></head>
-<body style="margin:0;background:#FFF">
-<pre style="margin:0;padding:20px;white-space:pre-wrap;font:13px/1.6 ui-monospace,monospace">${ escaparHtml( mensaje.text ) }</pre>
-</body>
-</html>`
-
-      await Deno.writeTextFile( `pruebas/correos/${ archivo }`, documento )
-
-      bloques.push(
-        '<div class="sobre">',
-        '  <div class="cabecera">',
-        `    <span>Para</span> ${ escaparHtml( mensaje.to.join( ', ' ) ) }<br>`,
-        `    <span>Asunto</span> ${ escaparHtml( mensaje.subject ) }`,
-        '  </div>',
-        `  <iframe class="marco" src="correos/${ archivo }" title="${ escaparHtml( mensaje.subject ) }"></iframe>`,
-        `  <p class="solo"><a href="correos/${ archivo }">abrir este correo solo →</a></p>`,
-        '</div>',
-      )
+      bloques.push( ...await escribirYEnvolver( mensaje, archivo ) )
     }
+  }
+
+  // El aviso del alta, que no sale de ningún escenario. Su nombre de archivo se
+  // escribe acá y no en `nombreDelArchivo( … )`: esa función deduce la letra del
+  // nombre del escenario y acá no hay escenario del que deducirla.
+  for ( const mensaje of armarAvisoDeAlta( FICHA_NUEVA ) ) {
+
+    bloques.push(
+      '<h2>F. Ficha nueva</h2>',
+      '<p class="porque">el alta de un paciente cargada desde el panel — no habla de ningún turno</p>',
+    )
+
+    bloques.push( ...await escribirYEnvolver( mensaje, 'F-1-operativo.html' ) )
   }
 
   return [
@@ -418,11 +496,11 @@ async function comoPagina(): Promise< string > {
     '<html lang="es">',
     '<head>',
     '  <meta charset="utf-8">',
-    '  <title>Los nueve correos — CB Odontología</title>',
+    '  <title>Los once correos — CB Odontología</title>',
     ESTILO_DEL_VISOR,
     '</head>',
     '<body>',
-    '  <h1>Los nueve correos</h1>',
+    '  <h1>Los once correos</h1>',
     '  <div class="aviso">',
     '    <strong>Esto no es Gmail.</strong> Sirve para iterar la forma, nunca para',
     '    aprobarla: Gmail recorta estilos, bloquea las imágenes y da vuelta los',
@@ -435,7 +513,7 @@ async function comoPagina(): Promise< string > {
   ].join( '\n' )
 }
 
-// ── MODO MANDAR — los nueve, a una casilla real ──────────────────────────────
+// ── MODO MANDAR — los once, a una casilla real ───────────────────────────────
 //
 // PARA QUÉ EXISTE. El visor de arriba lo dice con todas las letras: no es
 // Gmail. No recorta estilos, no bloquea imágenes y no da vuelta los colores.
@@ -444,7 +522,8 @@ async function comoPagina(): Promise< string > {
 //
 // 🔑 LO MANDA EL MISMO ARCHIVO QUE LO ARMA, Y NO ES COMODIDAD. Un instrumento
 // que manda algo distinto de lo que muestra hace aprobar una forma que no es la
-// que sale. Acá los nueve salen de `armarMensajes( … )`, igual que en
+// que sale. Acá los diez del turno salen de `armarMensajes( … )` y el del alta
+// de `armarAvisoDeAlta( … )`, igual que en
 // producción, y de la respuesta sólo se mira si el proveedor los aceptó.
 //
 // 🔴 QUÉ CAMBIA RESPECTO DEL MODO NORMAL, y es TODO lo que cambia:
@@ -456,7 +535,7 @@ async function comoPagina(): Promise< string > {
 //                      una de las cosas que se van a mirar en Gmail.
 //   CORREO_DE_PRUEBA   SE SETEA — al revés que en el modo normal, que lo deja
 //                      vacío a propósito. Con él puesto, `armarMensajes`
-//                      redirige los nueve a una sola casilla: es el mismo
+//                      redirige los once a una sola casilla: es el mismo
 //                      mecanismo que hoy desvía los avisos en producción, y
 //                      por eso no hay que escribir ni una línea para lograrlo.
 //
@@ -497,7 +576,7 @@ async function mandarLosNueve(): Promise< void > {
   }
 
   if ( casilla === undefined ) {
-    console.error( '🔴 Falta CORREO_DE_PRUEBA en el entorno — es la casilla que va a recibir los nueve.' )
+    console.error( '🔴 Falta CORREO_DE_PRUEBA en el entorno — es la casilla que va a recibir los once.' )
     console.error( '   Corré primero:  set -a && source .env && set +a' )
     Deno.exit( 1 )
   }
@@ -528,6 +607,12 @@ async function mandarLosNueve(): Promise< void > {
     for ( const mensaje of armarMensajes( datos, escenario.motivo ) ) {
       lote.push( mensaje )
     }
+  }
+
+  // El aviso del alta también se manda: si no, el único correo que no se
+  // probaría en la casilla real sería justamente el nuevo.
+  for ( const mensaje of armarAvisoDeAlta( FICHA_NUEVA ) ) {
+    lote.push( mensaje )
   }
 
   console.log( `Mandando ${ lote.length } correos a la casilla de prueba…` )
@@ -562,7 +647,7 @@ async function mandarLosNueve(): Promise< void > {
   console.log( '  4. En modo oscuro: que no quede texto oscuro sobre fondo oscuro.' )
   console.log( '  5. El botón «ver mis turnos»: a dónde apunta de verdad.' )
   console.log( '' )
-  console.log( '⚠ Gmail AGRUPA por asunto: tres asuntos se repiten entre los nueve,' )
+  console.log( '⚠ Gmail AGRUPA por asunto: tres asuntos se repiten entre los once,' )
   console.log( '  así que algunos van a entrar dentro de una conversación ya abierta.' )
 }
 
