@@ -31,8 +31,38 @@ PUERTO = 8000
 
 
 class Servidor( http.server.SimpleHTTPRequestHandler ):
-    """El servidor de archivos de siempre, con dos encabezados y una regla de
-    direcciones agregados."""
+    """El servidor de archivos de siempre, con dos encabezados, una regla de
+    direcciones y un portero para los archivos ocultos."""
+
+    def send_head( self ):
+        """Corta el pedido ANTES de abrir nada si apunta a un archivo oculto.
+
+        🔴 POR QUÉ EXISTE, Y NO ES PROLIJIDAD: este servidor sirve la RAÍZ del
+        repo, y ahí vive el `.env` con la llave maestra. Así quedó expuesta el
+        31-dic-2026, y por eso la llave se rotó.
+
+        🔑 EL CHEQUEO VA ACÁ Y NO EN OTRO LADO: `send_head` es el único punto
+        por el que pasan GET y HEAD por igual. Puesto en uno solo de los dos,
+        el otro queda abierto — y un HEAD alcanza para confirmar que el
+        archivo existe.
+
+        ⚠️ SE MIRA LA RUTA YA RESUELTA, no la de la URL: así un pedido escrito
+        `/%2eenv` —que es `/.env` disfrazado— llega acá ya decodificado y no se
+        escapa por la puerta de atrás.
+        """
+        ruta = self.translate_path( self.path )
+        relativa = os.path.relpath( ruta, os.getcwd() )
+        partes = relativa.split( os.sep )
+
+        for parte in partes:
+
+            # El `..` de una ruta que se fue de la carpeta también empieza con
+            # punto, así que este mismo `for` lo ataja de paso.
+            if parte.startswith( '.' ):
+                self.send_error( 404, 'No existe' )
+                return None
+
+        return super().send_head()
 
     def translate_path( self, path ):
         """Resuelve `/reservar` al archivo `reservar.html`, como el sitio.
@@ -90,7 +120,16 @@ def main():
     # segundos siguientes a cortar el servidor: sin esto hay que esperar.
     socketserver.TCPServer.allow_reuse_address = True
 
-    with socketserver.TCPServer( ( '', PUERTO ), Servidor ) as servidor:
+    # 🔴 LA DIRECCIÓN ES `127.0.0.1` Y NO SE VUELVE A DEJAR VACÍA. Con `''` el
+    # servidor escucha en TODA LA RED LOCAL, no en esta máquina: cualquiera
+    # conectado al mismo wifi alcanza la carpeta que se está sirviendo, que es
+    # la raíz del repo. Con `127.0.0.1` sólo contesta a esta máquina.
+    #
+    # ⚠️ EL COSTO, DICHO: así el sitio ya no se abre desde otro dispositivo de
+    # la misma red, como un teléfono. Para eso está el ancho del navegador de
+    # escritorio; si algún día hace falta el teléfono de verdad, se levanta a
+    # mano y se saca el `.env` de la carpeta primero.
+    with socketserver.TCPServer( ( '127.0.0.1', PUERTO ), Servidor ) as servidor:
         print( f'Sirviendo en http://localhost:{ PUERTO }/' )
         print( 'Para cortarlo: Control-C' )
 
