@@ -109,7 +109,15 @@ dia_de_semana () {
 # forma: venga pelado o venga envuelto, de acá sale el array de filas.
 consultar () {
 
+  # 🔴 EL `sed` NO ES DECORACIÓN: la CLI imprime `Initialising login role...` en
+  # la MISMA salida, ANTES del JSON, y con eso adelante `jq` no parsea nada y
+  # devuelve `null`. La red del `if type == "array"` de abajo cubre que el JSON
+  # venga pelado o venga envuelto — NO cubre una línea de ruido adelante, y por
+  # eso el 1-ene los casos 7.b, 14 y 18 dieron `null` sin decir por qué.
+  # Se corta desde la primera línea que ABRE un JSON, no por el texto del
+  # mensaje: el día que la CLI salude distinto, esto sigue andando.
   supabase db query --linked --output-format json --agent no "$1" \
+  | sed -n '/^[[{]/,$p' \
   | jq 'if type == "array" then . else .rows end'
 }
 
@@ -148,6 +156,34 @@ if [ "$TOKEN" = "null" ] || [ -z "$TOKEN" ]; then
 fi
 
 echo "✅ Token obtenido"
+
+
+# ── El consentimiento, que `reservar` exige antes que nada ───────────────────
+#
+# 🔴 SIN ESTE PASO LOS 13 CASOS DE ABAJO REBOTAN CON 403 Y NO PRUEBAN NADA.
+# La batería es del 24-sep-2026; el muro de consentimiento entró el 31-dic-2026
+# y nunca se le agregó el paso. `reservar` chequea el consentimiento ANTES de
+# mirar el cuerpo del pedido, así que un cuerpo roto y uno perfecto contestan el
+# mismo 403: cada caso mide la falta de términos, no lo que dice medir.
+#
+# Se manda UNA vez, con el mismo token de la sesión de prueba y sin cuerpo.
+# Aceptar dos veces no es un error: `registrarQueAcepto` perdona a propósito el
+# 23505 de Postgres —el choque contra el `unique`— porque esa fila repetida
+# significa que el estado que el pedido quería dejar ya estaba.
+
+CODIGO_TERMINOS=$(
+  curl -s -o /dev/null -w '%{http_code}' -X POST "$FUNCIONES/aceptar-terminos" \
+    -H "Authorization: Bearer $TOKEN"
+)
+
+if [ "$CODIGO_TERMINOS" != "204" ]; then
+  echo "❌ No se pudieron aceptar los términos: contestó $CODIGO_TERMINOS y tenía que dar 204."
+  echo "   Se corta acá a propósito: sin los términos los 13 casos dan 403 y la"
+  echo "   corrida entera se lee como un bug de \`reservar\` que no existe."
+  exit 1
+fi
+
+echo "✅ Términos aceptados (204)"
 
 
 # ── El escenario, preguntado al sistema ──────────────────────────────────────
@@ -265,15 +301,15 @@ probar "3. Falta el paciente" \
 
 probar "4. Vienen los DOS pacientes" \
   "400 — uno de los dos, no los dos" \
-  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_LIBRE\", \"paciente_id\": 1, \"paciente_nuevo\": { \"nombre\": \"A\", \"apellido\": \"B\" } }"
+  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_LIBRE\", \"paciente_id\": 1, \"paciente_nuevo\": { \"nombre\": \"A\", \"apellido\": \"B\", \"telefono\": \"342-1234567\" } }"
 
 probar "5. inicio SIN desfase horario" \
   "400 — inicio va con fecha, hora y desfase" \
-  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"${DIA_LIBRE}T15:00:00\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\" } }"
+  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"${DIA_LIBRE}T15:00:00\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\", \"telefono\": \"342-1234567\" } }"
 
 probar "6. Profesional que no existe" \
   "400 — ese profesional no está disponible" \
-  "{ \"profesional\": 99, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_LIBRE\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\" } }"
+  "{ \"profesional\": 99, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_LIBRE\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\", \"telefono\": \"342-1234567\" } }"
 
 # 🔴 ESTA PRUEBA CAMBIÓ DE SIGNIFICADO EL 27-ago-2026, Y NO SE BORRÓ.
 #
@@ -291,15 +327,15 @@ probar "6. Profesional que no existe" \
 
 probar "6b. SIN obra social — el campo es obligatorio" \
   "400 — obra_social es obligatorio y tiene que ser un número" \
-  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"inicio\": \"$HORA_LIBRE\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\" } }"
+  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"inicio\": \"$HORA_LIBRE\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\", \"telefono\": \"342-1234567\" } }"
 
 probar "6c. Obra social que no existe ($OBRA_SOCIAL_FANTASMA)" \
   "400 — esa obra social no está disponible" \
-  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL_FANTASMA, \"inicio\": \"$HORA_LIBRE\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\" } }"
+  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL_FANTASMA, \"inicio\": \"$HORA_LIBRE\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\", \"telefono\": \"342-1234567\" } }"
 
 probar "7. Tratamiento que NO se reserva solo — AHORA SE CONVIERTE" \
   "201 — se agenda una consulta de 30, no el tratamiento elegido" \
-  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": 2, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_DERIVADA\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\" } }"
+  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": 2, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_DERIVADA\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\", \"telefono\": \"342-1234567\" } }"
 
 # Y la respuesta sola no alcanza: dice lo que el endpoint contestó, no lo que
 # la base guardó. Las dos columnas se leen de la fila recién escrita.
@@ -312,23 +348,23 @@ echo
 
 probar "8. Más allá de los 2 meses" \
   "400 — todavía no se puede reservar tan lejos" \
-  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_LEJANA\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\" } }"
+  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_LEJANA\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\", \"telefono\": \"342-1234567\" } }"
 
 probar "9. Ayer" \
   "400 — hay que sacarlo con 12 horas de anticipación" \
-  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_PASADA\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\" } }"
+  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_PASADA\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\", \"telefono\": \"342-1234567\" } }"
 
 probar "10. Día tapado por una excepción ($DIA_TAPADO)" \
   "400 — ese día el consultorio no atiende" \
-  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"${DIA_TAPADO}T09:00:00-03:00\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\" } }"
+  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"${DIA_TAPADO}T09:00:00-03:00\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\", \"telefono\": \"342-1234567\" } }"
 
 probar "11. Una hora que no está en la agenda de ese día" \
   "400 — ese horario no está en la agenda de ese día" \
-  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_SIN_AGENDA\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\" } }"
+  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_SIN_AGENDA\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\", \"telefono\": \"342-1234567\" } }"
 
 probar "12. Limpieza en un bloque donde no entra antes del cierre" \
   "400 — ese tratamiento no entra en ese horario" \
-  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $LIMPIEZA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_NO_ENTRA\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\" } }"
+  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $LIMPIEZA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_NO_ENTRA\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\", \"telefono\": \"342-1234567\" } }"
 
 probar "13. paciente_id que NO existe" \
   "403 — ese paciente no está disponible" \
@@ -351,7 +387,7 @@ echo "▶ Cargando un paciente de OTRA casilla, para el caso 14…"
 # ENUMERACIÓN DE PACIENTES (patient enumeration) y que se saltee en silencio es
 # exactamente lo que no puede pasar.
 SALIDA_AJENO=$(
-  consultar "insert into pacientes ( nombre, apellido, email ) values ( 'Carla', 'Mendez', 'otra-casilla@example.com' ) returning id;"
+  consultar "insert into pacientes ( nombre, apellido, email, telefono ) values ( 'Carla', 'Mendez', 'otra-casilla@example.com', '342-1234567' ) returning id;"
 )
 
 AJENO=$( echo "$SALIDA_AJENO" | jq -r '.[0].id' 2>/dev/null )
@@ -379,7 +415,7 @@ probar "15. LA RESERVA FELIZ" \
 
 probar "16. EL MISMO BLOQUE OTRA VEZ" \
   "409 — esa hora se acaba de ocupar" \
-  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_LIBRE\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\" } }"
+  "{ \"profesional\": $PROFESIONAL, \"tratamiento\": $CONSULTA, \"obra_social\": $OBRA_SOCIAL, \"inicio\": \"$HORA_LIBRE\", \"paciente_nuevo\": { \"nombre\": \"Ana\", \"apellido\": \"Zabala\", \"telefono\": \"342-1234567\" } }"
 
 
 # ── 5. La regresión: ② y ③ tienen que hablar del mismo estado ────────────────

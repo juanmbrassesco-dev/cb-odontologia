@@ -76,7 +76,15 @@ sumar_dias () {
 # medidas, está en `probar-reservar.sh`.
 consultar () {
 
+  # 🔴 EL `sed` NO ES DECORACIÓN: la CLI imprime `Initialising login role...` en
+  # la MISMA salida, ANTES del JSON, y con eso adelante `jq` no parsea nada y
+  # devuelve `null`. La red del `if type == "array"` de abajo cubre que el JSON
+  # venga pelado o venga envuelto — NO cubre una línea de ruido adelante, y por
+  # eso el 1-ene los casos 7.b, 14 y 18 dieron `null` sin decir por qué.
+  # Se corta desde la primera línea que ABRE un JSON, no por el texto del
+  # mensaje: el día que la CLI salude distinto, esto sigue andando.
   supabase db query --linked --output-format json --agent no "$1" \
+  | sed -n '/^[[{]/,$p' \
   | jq 'if type == "array" then . else .rows end'
 }
 
@@ -151,6 +159,28 @@ fi
 echo "✅ Token obtenido"
 
 
+# ── El consentimiento, que `reservar` exige antes que nada ───────────────────
+#
+# 🔴 SIN ESTE PASO TODOS LOS CASOS QUE RESERVAN REBOTAN CON 403. El muro de
+# consentimiento entró el 31-dic-2026, después de esta batería, y `reservar` lo
+# chequea ANTES de mirar el cuerpo del pedido. El porqué largo, con el detalle
+# de por qué aceptar dos veces no es un error, está en `probar-reservar.sh`.
+
+CODIGO_TERMINOS=$(
+  curl -s -o /dev/null -w '%{http_code}' -X POST "$FUNCIONES/aceptar-terminos" \
+    -H "Authorization: Bearer $TOKEN"
+)
+
+if [ "$CODIGO_TERMINOS" != "204" ]; then
+  echo "❌ No se pudieron aceptar los términos: contestó $CODIGO_TERMINOS y tenía que dar 204."
+  echo "   Se corta acá: sin los términos los casos de abajo dan 403 y la corrida"
+  echo "   entera se lee como un bug que no existe."
+  exit 1
+fi
+
+echo "✅ Términos aceptados (204)"
+
+
 # ── El escenario, preguntado al sistema ──────────────────────────────────────
 #
 # Hacen falta TRES bloques libres distintos y uno en el pasado. Los tres libres
@@ -193,11 +223,11 @@ echo
 # cuatro turnos de abajo tienen que colgar del MISMO paciente, y `reservar` da
 # de alta uno nuevo cada vez que se le manda `paciente_nuevo`.
 MIO=$( id_de_insert \
-  "insert into pacientes ( nombre, apellido, email ) values ( 'Ana', 'Zabala', '$PRUEBA_EMAIL' ) returning id;" \
+  "insert into pacientes ( nombre, apellido, email, telefono ) values ( 'Ana', 'Zabala', '$PRUEBA_EMAIL', '342-1234567' ) returning id;" \
   "el paciente propio" )
 
 AJENO=$( id_de_insert \
-  "insert into pacientes ( nombre, apellido, email ) values ( 'Carla', 'Mendez', '$CASILLA_AJENA' ) returning id;" \
+  "insert into pacientes ( nombre, apellido, email, telefono ) values ( 'Carla', 'Mendez', '$CASILLA_AJENA', '342-1234567' ) returning id;" \
   "el paciente ajeno" )
 
 echo "  paciente propio = id $MIO · paciente ajeno = id $AJENO"
