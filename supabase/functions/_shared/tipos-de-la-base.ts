@@ -11,7 +11,7 @@
 // deja un poco más vieja, y una foto vencida es peor que no tenerla porque se
 // lee como un hecho verificado.
 //
-// GENERADA EL 31-dic-2026 (segunda vez el mismo día), contra la base real, con:
+// GENERADA EL 1-ene-2027, contra la base real, con:
 //
 //   supabase gen types typescript --linked --schema public
 //
@@ -24,9 +24,19 @@
 // parte el comando trae además el esquema `graphql_public`, que no se usa y
 // mete 28 líneas de ruido. Corrido mal el 31-dic y detectado porque el diff
 // traía tablas que nadie había tocado.
+//   🔑 Y VOLVIÓ A PASAR EL 1-ene-2027, exactamente igual: se corrió sin
+//   `--schema public` y el diff trajo de nuevo las 28 líneas. No se pisó nada
+//   porque el diff se miró ANTES de copiar el archivo. **Este aviso funciona
+//   sólo si se lee antes de correr el comando, no después.**
 //
-// Lo que esta foto suma respecto de la de esta misma mañana, y es el cambio
-// entero —se midió, el diff fueron TRES líneas y las tres del mismo campo—:
+// Lo que esta foto suma respecto de la del 31-dic-2026, y es el cambio entero
+// —se midió, el diff fue UNA sola línea—: el RPC `reclamar_avisos_pendientes`
+// devuelve ahora `paciente_telefono`, que agregó la migración
+// 20270101211229_agregar_telefono_al_reclamo. 🔑 Para qué: el correo operativo
+// necesita el teléfono para que los avisos sirvan de registro de recuperación
+// de la ventana de 24 h del respaldo (el RPO), y la repesca lo sacaba de acá.
+//
+// Lo que había sumado la foto del 31-dic-2026, y SIGUE VIGENTE:
 // `pacientes.telefono` dejó de ser anulable. 🔑 Y el efecto que vale la pena
 // mirar: en `Insert` el campo pasó de `telefono?: string | null` a
 // `telefono: string`, así que **ahora el editor exige pasarlo al crear un
@@ -442,6 +452,7 @@ export type Database = {
           paciente_apellido: string
           paciente_email: string
           paciente_nombre: string
+          paciente_telefono: string
           profesional_apellido: string
           profesional_email: string
           profesional_nombre: string

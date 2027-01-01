@@ -513,6 +513,11 @@ export default {
       let pacienteId: number
       let pacienteNombre: string
       let pacienteApellido: string
+      // Va al aviso operativo para que el consultorio pueda LLAMAR. Se declara
+      // acá arriba con los otros tres porque los dos caminos de abajo la llenan
+      // desde lugares distintos: el que ya existe la trae de la base, el alta
+      // nueva la tiene del pedido, ya normalizada.
+      let pacienteTelefono: string
 
       if ( tienePacienteId ) {
 
@@ -529,7 +534,7 @@ export default {
         // saber cuál de las dos falló.
         const paciente = await ctx.supabaseAdmin
           .from( 'pacientes' )
-          .select( 'id, nombre, apellido' )
+          .select( 'id, nombre, apellido, telefono' )
           .eq( 'id', pedido )
           .eq( 'email', correo )
           .maybeSingle()
@@ -545,6 +550,7 @@ export default {
         pacienteId = paciente.data.id
         pacienteNombre = paciente.data.nombre
         pacienteApellido = paciente.data.apellido
+        pacienteTelefono = paciente.data.telefono
       }
       else {
 
@@ -675,6 +681,7 @@ export default {
         pacienteId = alta.data.id
         pacienteNombre = nombre
         pacienteApellido = apellido
+        pacienteTelefono = telefono
       }
 
       // ── La reserva ────────────────────────────────────────────────────────
@@ -767,6 +774,7 @@ export default {
         pacienteNombre: pacienteNombre,
         pacienteApellido: pacienteApellido,
         pacienteCorreo: correo,
+        pacienteTelefono: pacienteTelefono,
         profesionalNombre: profesional.data.nombre,
         profesionalApellido: profesional.data.apellido,
         profesionalCorreo: profesional.data.email,

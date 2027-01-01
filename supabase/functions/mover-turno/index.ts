@@ -162,7 +162,7 @@ export default {
           duracion_min,
           canal,
           profesional_id,
-          paciente:pacientes!inner ( nombre, apellido, email ),
+          paciente:pacientes!inner ( nombre, apellido, email, telefono ),
           profesional:profesionales!inner ( nombre, apellido, email ),
           tratamiento:tratamientos!turnos_tratamiento_id_fkey ( nombre ),
           obra_social:obras_sociales!inner ( nombre )
@@ -277,6 +277,7 @@ export default {
         pacienteNombre: turno.data.paciente.nombre,
         pacienteApellido: turno.data.paciente.apellido,
         pacienteCorreo: correoDelPaciente,
+        pacienteTelefono: turno.data.paciente.telefono,
         profesionalNombre: turno.data.profesional.nombre,
         profesionalApellido: turno.data.profesional.apellido,
         profesionalCorreo: turno.data.profesional.email,

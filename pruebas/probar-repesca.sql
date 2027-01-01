@@ -34,8 +34,12 @@ create temporary table ids (
 
 -- ── El escenario base ────────────────────────────────────────────────────────
 
-insert into public.pacientes ( nombre, apellido, email )
-  values ( 'Ana', 'Bateria', 'bateria-repesca@ejemplo.test' );
+-- ⚠ EL TELÉFONO NO ES ADORNO ACÁ: `pacientes.telefono` es `not null` desde la
+-- migración 20261231220728, así que un insert sin él aborta la batería entera
+-- con un 23502. Los números son ficticios (el 555 es la convención) y van con
+-- diez dígitos sin separadores, que es como los deja `telefonoNormalizado`.
+insert into public.pacientes ( nombre, apellido, email, telefono )
+  values ( 'Ana', 'Bateria', 'bateria-repesca@ejemplo.test', '3425550001' );
 
 insert into public.turnos (
     paciente_id, profesional_id, tratamiento_id, motivo_consulta_id, obra_social_id,
@@ -245,8 +249,10 @@ end $$;
 
 create temporary table casos ( caso text, esperado text, turno bigint ) on commit drop;
 
-insert into public.pacientes ( nombre, apellido, email )
-  values ( 'Sin', 'Correo', null );
+-- Sin correo SÍ, sin teléfono NO: el correo acepta nulo a propósito (Cecilia
+-- carga gente que sólo dejó un teléfono), el teléfono no.
+insert into public.pacientes ( nombre, apellido, email, telefono )
+  values ( 'Sin', 'Correo', null, '3425550002' );
 
 insert into public.turnos ( paciente_id, profesional_id, obra_social_id, inicio, duracion_min, canal, activo, aviso_estado, aviso_at )
 select ( select paciente from ids ),

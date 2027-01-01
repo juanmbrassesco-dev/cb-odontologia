@@ -167,6 +167,7 @@ export default {
           pacienteNombre: turno.paciente_nombre,
           pacienteApellido: turno.paciente_apellido,
           pacienteCorreo: turno.paciente_email,
+          pacienteTelefono: turno.paciente_telefono,
           profesionalNombre: turno.profesional_nombre,
           profesionalApellido: turno.profesional_apellido,
           profesionalCorreo: turno.profesional_email,

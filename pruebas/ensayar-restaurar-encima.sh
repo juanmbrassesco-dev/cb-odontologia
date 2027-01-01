@@ -57,8 +57,8 @@ consultar "update public.pacientes
              set apellido = 'APELLIDO-PISADO-POR-ERROR'
              where id = $PACIENTE_ID" | sed 's/^/  ② /'
 
-consultar "insert into public.pacientes ( nombre, apellido )
-             values ( 'Entro', 'DespuesDelRespaldo' )" | sed 's/^/  ③ /'
+consultar "insert into public.pacientes ( nombre, apellido, telefono )
+             values ( 'Entro', 'DespuesDelRespaldo', '3425550006' )" | sed 's/^/  ③ /'
 
 ROTO_TURNOS="$( consultar 'select count(*) from public.turnos' )"
 ROTO_PACIENTES="$( consultar 'select count(*) from public.pacientes' )"

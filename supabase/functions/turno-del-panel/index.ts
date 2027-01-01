@@ -219,7 +219,7 @@ export default {
 
         ctx.supabaseAdmin
           .from( 'pacientes' )
-          .select( 'id, nombre, apellido, email' )
+          .select( 'id, nombre, apellido, email, telefono' )
           .eq( 'id', pacienteId )
           .maybeSingle(),
 
@@ -338,6 +338,7 @@ export default {
           pacienteNombre: paciente.data.nombre,
           pacienteApellido: paciente.data.apellido,
           pacienteCorreo: correoDelPaciente,
+          pacienteTelefono: paciente.data.telefono,
           profesionalNombre: profesional.data.nombre,
           profesionalApellido: profesional.data.apellido,
           profesionalCorreo: profesional.data.email,

@@ -95,6 +95,11 @@ const TURNO: DatosDelAviso = {
   pacienteNombre: 'Rafaela',
   pacienteApellido: 'Giménez',
   pacienteCorreo: 'rafaela@ejemplo.com',
+  // Inventado, y con el 555 que es la convención de número ficticio. Va con
+  // diez dígitos y sin separadores porque así lo deja `telefonoNormalizado`,
+  // que es lo que la base guarda: el visor tiene que mostrar el ancho REAL del
+  // renglón, no uno maquillado.
+  pacienteTelefono: '3425550123',
   profesionalNombre: 'Cecilia',
   profesionalApellido: 'Brassesco',
   profesionalCorreo: 'contacto@ejemplo.com.ar',

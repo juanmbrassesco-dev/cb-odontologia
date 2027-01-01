@@ -196,12 +196,12 @@ begin
   select id into un_tratamiento  from public.tratamientos   limit 1;
   select id into una_obra_social from public.obras_sociales limit 1;
 
-  insert into public.pacientes ( nombre, apellido )
-  values ( 'Solape', 'Uno' )
+  insert into public.pacientes ( nombre, apellido, telefono )
+  values ( 'Solape', 'Uno', '3425550003' )
   returning id into paciente_uno;
 
-  insert into public.pacientes ( nombre, apellido )
-  values ( 'Solape', 'Dos' )
+  insert into public.pacientes ( nombre, apellido, telefono )
+  values ( 'Solape', 'Dos', '3425550004' )
   returning id into paciente_dos;
 
   insert into public.turnos
@@ -264,8 +264,8 @@ esac
 paso "CHEQUEO 4 de 4 — dar de alta un paciente con el correo en MAYÚSCULAS"
 
 ALTA="$( "$PSQL" --quiet --tuples-only --no-align \
-  --command "insert into public.pacientes ( nombre, apellido, email )
-             values ( 'Prueba', 'Restauracion', 'PRUEBA.RESTAURACION@EXAMPLE.COM' )
+  --command "insert into public.pacientes ( nombre, apellido, email, telefono )
+             values ( 'Prueba', 'Restauracion', 'PRUEBA.RESTAURACION@EXAMPLE.COM', '3425550005' )
              returning email" \
   --dbname "$PRUEBA_CONEXION" 2>&1 )"
 

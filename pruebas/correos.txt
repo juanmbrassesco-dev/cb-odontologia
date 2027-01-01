@@ -39,6 +39,7 @@ Entró un turno nuevo por la web.
 
   Paciente: Rafaela Giménez
   Contacto: rafaela@ejemplo.com
+  Teléfono: 3425550123
   Tratamiento: Limpieza
   Profesional: Cecilia Brassesco
   Cuándo: lunes, 23 de noviembre de 2026, 9:00 a. m.
@@ -88,6 +89,7 @@ Se le avisó al paciente de un turno cargado a mano.
 
   Paciente: Rafaela Giménez
   Contacto: rafaela@ejemplo.com
+  Teléfono: 3425550123
   Tratamiento: Limpieza
   Profesional: Cecilia Brassesco
   Cuándo: lunes, 23 de noviembre de 2026, 9:00 a. m.
@@ -140,6 +142,7 @@ Se movió un turno de horario.
 
   Paciente: Rafaela Giménez
   Contacto: rafaela@ejemplo.com
+  Teléfono: 3425550123
   Tratamiento: Limpieza
   Profesional: Cecilia Brassesco
   Cuándo: lunes, 23 de noviembre de 2026, 9:00 a. m.
@@ -190,6 +193,7 @@ Cambió un dato de un turno.
 
   Paciente: Rafaela Giménez
   Contacto: rafaela@ejemplo.com
+  Teléfono: 3425550123
   Tratamiento: Limpieza
   Profesional: Cecilia Brassesco
   Cuándo: lunes, 23 de noviembre de 2026, 9:00 a. m.
@@ -238,6 +242,7 @@ Se canceló un turno desde la web.
 
   Paciente: Rafaela Giménez
   Contacto: rafaela@ejemplo.com
+  Teléfono: 3425550123
   Tratamiento: Limpieza
   Profesional: Cecilia Brassesco
   Cuándo era: lunes, 23 de noviembre de 2026, 9:00 a. m.

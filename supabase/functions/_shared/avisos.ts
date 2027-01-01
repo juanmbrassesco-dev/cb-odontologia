@@ -739,6 +739,22 @@ export type DatosDelAviso = {
   pacienteNombre: string
   pacienteApellido: string
   pacienteCorreo: string
+  // Cómo se lo llama. Va SÓLO al aviso operativo, nunca al correo del paciente
+  // —que ya sabe su propio teléfono—, así que vive en la ficha del operativo y
+  // no en `fichaDelTurno( … )`, que las dos comparten.
+  //
+  // 🔴 POR QUÉ ES OBLIGATORIO Y NO OPCIONAL COMO `motivoConsulta`, `canal` y
+  // `obraSocial`. Esos tres son opcionales porque el dato PUEDE NO
+  // CORRESPONDER: la cancelación no manda cobertura a propósito. El teléfono
+  // corresponde siempre — `pacientes.telefono` es `not null` desde la migración
+  // 20261231220728, y el consultorio lo necesita en los seis avisos.
+  //
+  // 🔑 Y el beneficio es el modo de falla. Opcional, un endpoint que se olvide
+  // de mandarlo no falla: `avisos.ts` pregunta con un `if`, no lo recibe y arma
+  // el correo sin el renglón. Eso es exactamente el bug que describe
+  // `20261009114610_agregar_cobertura_al_reclamo` —«caro de ver», «modo de
+  // falla SILENCIOSO»—. Obligatorio, el que se olvide NO COMPILA.
+  pacienteTelefono: string
   profesionalNombre: string
   profesionalApellido: string
   profesionalCorreo: string
@@ -1112,6 +1128,18 @@ function avisoOperativo(
     {
       etiqueta: 'Contacto',
       valor: datos.pacienteCorreo,
+    },
+    // 🔴 ESTE RENGLÓN VIVE ACÁ Y NO ADENTRO DE `fichaDelTurno( … )`, Y ES TODA
+    // LA DECISIÓN. Esa función la comparten los DOS correos —el del paciente y
+    // éste—, así que un renglón puesto ahí adentro se va a los dos. El paciente
+    // ya sabe su propio teléfono, y el suyo es el correo que más viaja: va a una
+    // casilla ajena, fuera del sistema.
+    //
+    // Es la misma regla que ordena los permisos de este archivo: cada
+    // destinatario recibe lo que necesita y nada más.
+    {
+      etiqueta: 'Teléfono',
+      valor: datos.pacienteTelefono,
     },
     ...fichaDelTurno( datos, motivo ),
     // La duración va SOLO acá: es lo que el consultorio necesita para armar la

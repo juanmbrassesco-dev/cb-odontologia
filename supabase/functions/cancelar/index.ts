@@ -180,7 +180,7 @@ export default {
           id,
           inicio,
           duracion_min,
-          paciente:pacientes!inner ( nombre, apellido ),
+          paciente:pacientes!inner ( nombre, apellido, telefono ),
           profesional:profesionales ( nombre, apellido, email ),
           tratamiento:tratamientos!turnos_tratamiento_id_fkey ( nombre )
         ` )
@@ -248,6 +248,7 @@ export default {
         pacienteNombre: turno.data.paciente.nombre,
         pacienteApellido: turno.data.paciente.apellido,
         pacienteCorreo: correo,
+        pacienteTelefono: turno.data.paciente.telefono,
         profesionalNombre: turno.data.profesional.nombre,
         profesionalApellido: turno.data.profesional.apellido,
         profesionalCorreo: turno.data.profesional.email,
