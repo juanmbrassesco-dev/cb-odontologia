@@ -27,12 +27,27 @@
 //
 // ⚠ NO LLEVA BLOQUE EN `config.toml`: la plataforma exige JWT por defecto y acá
 // se lo deja prendido. Un pedido sin token muere antes de llegar.
+//
+// 🔒 LA EDAD SÍ SALE, Y LA FECHA DE NACIMIENTO NO — 2-ene-2027, tramo D. No es
+// lo mismo: quien atiende a una persona necesita saber si tiene 7 años o 70, y
+// no necesita el día exacto en que nació. Lo que se devuelve es el número
+// contado acá adentro; la columna cruda se queda en la base. Mismo criterio
+// que `observaciones_paciente` acá arriba: un dato que no sale no se puede
+// filtrar mañana por accidente.
+//
+// 🔒 Y ACÁ EL PERMISO NO SE CIERRA A ADMIN, al revés que en la solapa
+// «Pacientes», y es deliberado: un profesional que tiene ese turno en SU
+// agenda va a atender a esa persona. La edad de quien uno atiende no se le
+// esconde a quien lo atiende. Es la misma lógica de nivel-o-propiedad que ya
+// sostiene a `turnos-del-profesional`.
 
 import { withSupabase } from 'npm:@supabase/server@^1'
 
 import type { Database } from '../_shared/tipos-de-la-base.ts'
 
 import { quienPide } from '../_shared/quien-pide.ts'
+
+import { edadEnAnios } from '../_shared/edad.ts'
 
 import {
   desfaseDeSantaFe,
@@ -119,7 +134,7 @@ export default {
           inicio,
           duracion_min,
           canal,
-          paciente:pacientes!inner ( id, nombre, apellido ),
+          paciente:pacientes!inner ( id, nombre, apellido, fecha_nacimiento ),
           profesional:profesionales!inner ( id, nombre, apellido ),
           tratamiento:tratamientos!turnos_tratamiento_id_fkey ( nombre ),
           motivo:tratamientos!turnos_motivo_consulta_id_fkey ( nombre ),
@@ -141,6 +156,33 @@ export default {
         return falloDeBase()
       }
 
+      // ── 5. La edad, y la fecha cruda que NO viaja ─────────────────────────
+      //
+      // 🔑 EL RELOJ SE MIRA UNA SOLA VEZ PARA TODA LA AGENDA, que es la regla
+      // que `edadEnAnios` impone al pedir el instante por parámetro. Acá pesa
+      // más que en la ficha: son DIEZ turnos contra un mismo "hoy". Si cada
+      // renglón mirara el reloj por su cuenta, una agenda abierta a las 23:59
+      // podría contar los primeros contra un día y los últimos contra el
+      // siguiente.
+      const ahora = new Date()
+
+      // 🔴 SE ARMA UN PACIENTE NUEVO CAMPO POR CAMPO EN VEZ DE COPIAR EL QUE
+      // VINO: copiarlo y agregarle la edad dejaría `fecha_nacimiento` adentro
+      // de la respuesta sin que nadie lo hubiera decidido. Escritos uno por
+      // uno, lo que sale es exactamente lo que dice esta lista.
+      const conLaEdad = turnos.data.map( ( turno ) => {
+
+        return {
+          ...turno,
+          paciente: {
+            id: turno.paciente.id,
+            nombre: turno.paciente.nombre,
+            apellido: turno.paciente.apellido,
+            edad: edadEnAnios( turno.paciente.fecha_nacimiento, ahora ),
+          },
+        }
+      } )
+
       // El día vacío es una respuesta válida, no un error: es el domingo, o el
       // feriado. La pantalla que lo reciba dibuja el estado vacío.
       // 🔑 `yo` VIAJA CON LA AGENDA Y NO EN UNA CONSULTA APARTE, igual que
@@ -156,7 +198,7 @@ export default {
         fecha,
         yo: quien.id,
         esAdmin: quien.esAdmin,
-        turnos: turnos.data,
+        turnos: conLaEdad,
       } )
     },
   ),

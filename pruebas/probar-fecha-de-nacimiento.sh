@@ -66,11 +66,32 @@ fi
 # MISMA salida, ANTES del JSON, y con eso adelante `jq` no parsea nada y devuelve
 # `null`. Se corta desde la primera línea que ABRE un JSON, no por el texto del
 # saludo: el día que la CLI salude distinto, esto sigue andando.
+# 🔴 Y UN ERROR DE SQL NO PUEDE SALIR COMO `null` — 2-ene-2027, y costó dos
+# casos en rojo que señalaban al endpoint equivocado. La CLI contesta los
+# errores como un OBJETO JSON (`{"_tag":"Error", …}`), así que el `jq` de abajo
+# le buscaba `.rows`, no lo encontraba y devolvía `null`: el insert del turno
+# había fallado por un `check` y la batería siguió como si nada, midiendo una
+# agenda en la que ese turno nunca entró.
+#
+# ⚠️ ES EL MISMO MODO DE FALLA QUE YA ESTÁ ESCRITO MÁS ABAJO para el
+# `::date::text`: un rojo que acusa al código cuando el que está mal es el
+# instrumento cuesta lo mismo que un verde falso.
 consultar () {
 
-  supabase db query --linked --output-format json --agent no "$1" \
-  | sed -n '/^[[{]/,$p' \
-  | jq 'if type == "array" then . else .rows end'
+  CRUDO=$(
+    supabase db query --linked --output-format json --agent no "$1" \
+    | sed -n '/^[[{]/,$p'
+  )
+
+  FILAS=$( echo "$CRUDO" | jq 'if type == "array" then . else .rows end' )
+
+  if [ "$FILAS" = "null" ]; then
+    echo "🔴 LA CONSULTA NO DEVOLVIÓ FILAS. La base contestó esto:"
+    echo "$CRUDO"
+    return 1
+  fi
+
+  echo "$FILAS"
 }
 
 
@@ -213,6 +234,19 @@ limpiar_todo () {
 
   echo "───────────────────────────────────────────────────────────────"
   echo "▶ Limpieza: se borra la ficha de prueba"
+
+  # 🔴 EL TURNO VA PRIMERO, y el orden no es estético: la clave foránea de
+  # `turnos` hacia `pacientes` es `restrict` —regla dura de este proyecto, no
+  # se borran filas con algo colgando— así que con el turno vivo el borrado de
+  # la ficha se RECHAZA y la ficha de prueba queda en producción.
+  consultar "
+    delete from public.turnos
+     where paciente_id in (
+       select id from public.pacientes
+        where apellido = '$APELLIDO_DE_PRUEBA'
+     )
+     returning id, paciente_id;
+  "
 
   consultar "
     delete from public.pacientes
@@ -630,6 +664,108 @@ echo "  esperado: 40"
 echo "  obtenido: $EDAD_DEL_ALTA"
 
 if [ "$EDAD_DEL_ALTA" = "40" ]; then
+  echo "  ✅"
+  BIEN=$(( BIEN + 1 ))
+else
+  echo "  ❌"
+  MAL=$(( MAL + 1 ))
+fi
+
+echo
+
+
+# ══════════════════════════════════════════════════════════════════════
+#  EL TRAMO D — LA EDAD EN LA AGENDA DEL DÍA
+# ══════════════════════════════════════════════════════════════════════
+#
+# 🔴 EL TURNO SE INSERTA POR SQL Y NO POR EL ENDPOINT, a propósito: cargarlo
+# por `turno-del-panel` exigiría que HOY sea un día que el consultorio atiende
+# y que la hora esté libre. La batería mediría entonces la disponibilidad —que
+# ya tiene la suya— y quedaría en rojo todos los sábados, señalando a un código
+# que no tiene nada roto. Acá lo único que se viene a medir es qué DEVUELVE la
+# agenda, así que el turno se pone a mano.
+#
+# ⚠️ Y queda colgando de la ficha de prueba, así que `limpiar_todo` lo borra
+# ANTES que al paciente: la clave foránea es `restrict` y el borrado de la
+# ficha fallaría en silencio para quien no lea la salida.
+
+echo "───────────────────────────────────────────────────────────────"
+echo "▶ Se carga un turno de hoy para la ficha de prueba (por SQL)"
+
+consultar "
+  insert into public.turnos (
+    paciente_id,
+    profesional_id,
+    obra_social_id,
+    tratamiento_id,
+    inicio,
+    duracion_min,
+    canal
+  )
+  select
+    p.id,
+    ( select id from public.profesionales where activo order by id limit 1 ),
+    ( select id from public.obras_sociales order by id limit 1 ),
+    ( select id from public.tratamientos order by id limit 1 ),
+    '$HOY_EN_SANTA_FE 10:00:00-03',
+    30,
+    -- 🔴 'manual' Y NO 'panel': la columna tiene un `check` con DOS valores
+    -- —`20260828135023_restringir_canal_de_turnos`— y 'manual' es el que
+    -- nombra al turno que carga una persona en el consultorio. Con 'panel' el
+    -- insert se rechaza entero.
+    'manual'
+    from public.pacientes p
+   where p.apellido = '$APELLIDO_DE_PRUEBA'
+     and p.fecha_nacimiento is not null
+   order by p.id desc
+   limit 1
+  returning id, paciente_id, inicio;
+"
+
+AGENDA_DE_HOY=$(
+  curl -s "$FUNCIONES/agenda-del-dia?fecha=$HOY_EN_SANTA_FE" \
+    -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+    -H "Authorization: Bearer $TOKEN_ADMIN"
+)
+
+# El turno recién puesto, buscado por el apellido de prueba y no por posición:
+# la agenda puede traer otros turnos del día y el orden es por hora.
+TURNO_DE_PRUEBA=$(
+  echo "$AGENDA_DE_HOY" \
+    | jq -c --arg a "$APELLIDO_DE_PRUEBA" \
+        '.turnos[] | select( .paciente.apellido == $a )'
+)
+
+EDAD_EN_LA_AGENDA=$( echo "$TURNO_DE_PRUEBA" | jq -r '.paciente.edad' )
+
+echo "───────────────────────────────────────────────────────────────"
+echo "▶ La agenda del día trae la EDAD del paciente"
+echo "  esperado: 40"
+echo "  obtenido: $EDAD_EN_LA_AGENDA"
+
+if [ "$EDAD_EN_LA_AGENDA" = "40" ]; then
+  echo "  ✅"
+  BIEN=$(( BIEN + 1 ))
+else
+  echo "  ❌"
+  MAL=$(( MAL + 1 ))
+fi
+
+echo
+
+# 🔴 ÉSTE ES EL CASO QUE HACE VALER AL DE ARRIBA, y mide por AUSENCIA: la
+# agenda devuelve la edad CONTADA y NO la fecha de nacimiento cruda. Sin este
+# control, el de arriba seguiría en verde el día que alguien sumara la columna
+# entera al `select` "para no calcular dos veces" — y la fecha exacta de
+# nacimiento de cada paciente quedaría viajando a una pantalla que no la pide.
+FECHA_EN_LA_AGENDA=$( echo "$TURNO_DE_PRUEBA" | jq -r '.paciente.fecha_nacimiento' )
+
+echo "───────────────────────────────────────────────────────────────"
+echo "▶ Y NO trae la fecha de nacimiento cruda"
+echo "  esperado: null"
+echo "  obtenido: $FECHA_EN_LA_AGENDA"
+
+if [ "$FECHA_EN_LA_AGENDA" = "null" ]; then
   echo "  ✅"
   BIEN=$(( BIEN + 1 ))
 else
