@@ -799,6 +799,114 @@ async function llenarLosDesplegables() {
 }
 
 
+// ── LA FECHA DE NACIMIENTO EN PANTALLA ────────────────────────────────
+//
+// 🔑 LAS DOS PANTALLAS QUE LA PIDEN —el alta y la ficha— HACEN EXACTAMENTE LO
+// MISMO CON ELLA, así que estas funciones reciben el PREFIJO del formulario
+// (`alta` o `ficha`) en vez de existir dos veces. Es el mismo criterio con el
+// que `dibujarResultados` se escribió una sola vez para dos buscadores.
+//
+// ⚠️ LA CONVERSIÓN Y EL TOPE NO VIVEN ACÁ: viven en `js/fecha-de-nacimiento.js`,
+// que también va a cargar el formulario del sitio. Acá está sólo lo que toca la
+// PANTALLA del panel.
+
+const AYUDA_DE_LA_FECHA =
+  'Día, mes y año con cuatro cifras. Por ejemplo: 04/03/1992.';
+
+
+/**
+ * Escribe debajo del campo la edad, el motivo del rechazo, o la ayuda.
+ *
+ * 🔑 EL MISMO RENGLÓN HACE LOS TRES TRABAJOS A PROPÓSITO, y no es ahorro de
+ * lugar: los tres contestan la misma pregunta —«¿lo que acabo de tipear dice lo
+ * que yo quise decir?»—. Tres renglones distintos obligarían a mirar en tres
+ * lados para la misma duda, y en un teléfono ni siquiera entran juntos.
+ */
+function dibujarLaEdad( prefijo ) {
+
+  const renglon = document.querySelector( '#' + prefijo + '-nacimiento-edad' );
+
+  const crudo = document.querySelector( '#' + prefijo + '-nacimiento' )
+    .value
+    .trim();
+
+  if ( crudo === '' ) {
+    renglon.textContent = AYUDA_DE_LA_FECHA;
+    return;
+  }
+
+  const iso = fechaDeNacimientoNormalizada( crudo );
+
+  // Mientras la fecha está A MEDIO ESCRIBIR no se grita nada: `04/03/19` no es
+  // un error de quien tipea, es una fecha sin terminar. El rebote con el aviso
+  // llega al guardar, que es cuando la persona dijo «ya está».
+  if ( iso === null ) {
+    renglon.textContent = AYUDA_DE_LA_FECHA;
+    return;
+  }
+
+  const motivo = motivoDeFechaDeNacimientoInvalida( iso );
+
+  // Una fecha COMPLETA y fuera de rango sí se canta en el momento: acá ya no
+  // hay nada que esperar a que termine de escribir.
+  if ( motivo ) {
+    renglon.textContent = motivo;
+    return;
+  }
+
+  const anios = edadDeLaFecha( iso );
+
+  // «1 año», no «1 años». Es un detalle de una sola línea y es el único caso
+  // que se lee mal — y justo en los pacientes chiquitos, que son el motivo por
+  // el que este campo existe.
+  renglon.textContent = anios === 1
+    ? '1 año'
+    : anios + ' años';
+}
+
+
+/**
+ * La fecha del formulario lista para viajar, o `false` si hay que frenar.
+ *
+ * 🔴 DEVUELVE DOS CLASES DE «NO HAY FECHA» Y NO UNA, que es la distinción donde
+ * este proyecto ya se tropezó varias veces:
+ *   · `''`    → el campo está vacío, y eso es VÁLIDO. Los dos endpoints leen el
+ *               texto vacío como «no hay fecha», y en la corrección eso
+ *               significa «borrá la que había» — que es el camino de vaciarla a
+ *               propósito, y no se puede perder arreglando el de conservarla.
+ *   · `false` → está mal escrita o fuera de rango. Acá adentro ya se avisó y se
+ *               puso el foco; quien llama sólo tiene que cortar.
+ */
+function fechaDelFormulario( prefijo, avisar ) {
+
+  const campo = document.querySelector( '#' + prefijo + '-nacimiento' );
+
+  const crudo = campo.value.trim();
+
+  if ( crudo === '' ) {
+    return '';
+  }
+
+  const iso = fechaDeNacimientoNormalizada( crudo );
+
+  if ( iso === null ) {
+    avisar( 'Revisá la fecha de nacimiento: va como DD/MM/AAAA.' );
+    campo.focus();
+    return false;
+  }
+
+  const motivo = motivoDeFechaDeNacimientoInvalida( iso );
+
+  if ( motivo ) {
+    avisar( motivo );
+    campo.focus();
+    return false;
+  }
+
+  return iso;
+}
+
+
 // ── EL ALTA DE FICHA ──────────────────────────────────────────────────
 
 async function crearLaFicha() {
@@ -833,6 +941,15 @@ async function crearLaFicha() {
     return;
   }
 
+  // La fecha es OPCIONAL en el panel —quien carga puede no saberla— pero si
+  // está escrita tiene que ser una fecha posible. En el formulario del sitio va
+  // a ser obligatoria, y ésa es la diferencia entre las dos puertas.
+  const nacimiento = fechaDelFormulario( 'alta', avisarEnLaCarga );
+
+  if ( nacimiento === false ) {
+    return;
+  }
+
   const respuesta = await fetch(
     DIRECCION_DE_FICHA,
     {
@@ -846,7 +963,8 @@ async function crearLaFicha() {
         apellido: document.querySelector( '#alta-apellido' ).value,
         telefono: telefono,
         email: correo,
-        email_repetido: repetido
+        email_repetido: repetido,
+        fecha_nacimiento: nacimiento
       } )
     }
   );
@@ -1253,6 +1371,16 @@ document.querySelector( '#alta-cancelar' ).addEventListener(
 document.querySelector( '#alta-guardar' ).addEventListener(
   'click',
   crearLaFicha
+);
+
+
+// 🔑 LA EDAD SE DIBUJA EN CADA TECLA, y ése es todo el punto del control: un
+// número que aparece MIENTRAS se tipea se lee cuando el error todavía es
+// barato. Un aviso por correo, que se lee después, es peor instrumento — por
+// eso el correo del alta NO suma la fecha (decisión del 2-ene-2027).
+document.querySelector( '#alta-nacimiento' ).addEventListener(
+  'input',
+  () => dibujarLaEdad( 'alta' )
 );
 
 
@@ -3954,6 +4082,12 @@ document.querySelector( '#alta-tramo-guardar' ).addEventListener( 'click', () =>
 
 const DIRECCION_DE_CORREGIR = SUPABASE_URL + '/functions/v1/corregir-paciente';
 
+// 🔴 NO ES `DIRECCION_DE_FICHA`, que es el ALTA (`paciente-del-panel`). Éste
+// LEE una ficha por `id` y devuelve las diez columnas más la edad. Se llaman
+// parecido porque las dos son «la ficha»; hacen cosas opuestas.
+const DIRECCION_DE_LEER_FICHA =
+  SUPABASE_URL + '/functions/v1/ficha-del-paciente';
+
 
 // La ficha que está abierta, tal como la devolvió el portero. Sirve para dos
 // cosas, y las dos importan: de acá sale el `paciente_id` que se manda, y
@@ -3990,21 +4124,28 @@ function mostrarLaFicha( abierta ) {
 /**
  * Carga el formulario con lo que la ficha dice hoy.
  *
- * 🔴 EL DNI Y LA FECHA DE NACIMIENTO NO TIENEN CAMPO ACÁ, Y ES UNA DECISIÓN
- * MEDIDA, no un olvido. `corregir-paciente` recibe LA FICHA ENTERA y trata al
- * campo vacío como «borrá lo que había», así que un formulario que no los
- * mandara los borraría. Lo que lo hace inofensivo hoy: NADIE LOS ESCRIBE
- * NUNCA. Ni el alta del panel ni el formulario de reserva del sitio tienen
- * esos campos —verificado el 2-ene-2027 sobre `panel.html`, `reservar.html` y
- * los tres archivos de `js/` que arman esos pedidos—, así que las dos columnas
- * están en `null` para todas las fichas y guardar desde acá no pierde ningún
- * dato.
+ * 🏁 LA TRAMPA QUE ESTE ARCHIVO TENÍA ARMADA ESTÁ DESACTIVADA (tramo C,
+ * 2-ene-2027), y el argumento viejo se deja escrito porque explica el mecanismo
+ * y el mecanismo no cambió.
  *
- * ⚠️ Y LA TRAMPA QUE DEJA ARMADA, escrita para que no la pise una ventana
- * nueva: el día que alguien agregue un campo de DNI en cualquiera de esas dos
- * puertas, ESTA pantalla empieza a borrarlo en silencio en cada corrección.
- * Antes de ese día hay que sumar los dos campos acá y un modo de leer lo que
- * la ficha tiene guardado, que hoy `buscar_pacientes` no devuelve.
+ * Acá decía: «el DNI y la fecha de nacimiento no tienen campo, y es inofensivo
+ * porque NADIE LOS ESCRIBE NUNCA — las dos columnas están en `null` para todas
+ * las fichas». Era cierto y dejó de serlo el día que el alta empezó a pedir la
+ * fecha. `corregir-paciente` recibe LA FICHA ENTERA y lee un campo ausente como
+ * «borrá lo que había» —está así a propósito: es lo que permite vaciar un
+ * correo—, así que el primer guardado de cualquier ficha habría borrado la
+ * fecha en silencio, contestando 200.
+ *
+ * 🔑 QUÉ LO DESACTIVA, y son DOS cosas, no una:
+ *   ① esta función ya no se llena con la fila del BUSCADOR —que trae cinco
+ *      columnas— sino con `ficha-del-paciente`, que trae las diez. Eso lo hace
+ *      `abrirLaFichaPorId`, acá abajo.
+ *   ② la fecha tiene campo propio, así que viaja de vuelta.
+ *
+ * ⚠️ EL DNI SIGUE SIN CAMPO, y por eso `guardarLaFicha` LO REENVÍA TAL CUAL
+ * desde la ficha que se leyó. Sin eso, corregir un teléfono borraría el DNI de
+ * alguien que lo tuviera. Hoy ninguna ficha tiene DNI; la defensa existe para
+ * que el día que alguna lo tenga no dependa de que alguien se acuerde.
  */
 function abrirLaFicha( paciente ) {
 
@@ -4030,9 +4171,55 @@ function abrirLaFicha( paciente ) {
   // mismo, los dos campos coincidirían solos y la defensa sería un adorno.
   document.querySelector( '#ficha-correo-2' ).value = '';
 
+  // La fecha se escribe como se TIPEA —`04/03/1992`—, no como viaja. Quien
+  // corrige una ficha lee el mismo formato que escribió al crearla.
+  document.querySelector( '#ficha-nacimiento' ).value =
+    fechaDeNacimientoTipeada( paciente.fecha_nacimiento );
+
+  dibujarLaEdad( 'ficha' );
+
   mostrarLaFicha( true );
 
   avisarEnPacientes( '' );
+}
+
+
+/**
+ * Abre la ficha de alguien que se eligió en el buscador, leyéndola ENTERA del
+ * portero antes de dibujarla.
+ *
+ * 🔴 POR QUÉ NO ALCANZA CON LA FILA DEL BUSCADOR, que es lo que se hacía hasta
+ * el tramo C: `buscar_pacientes` devuelve cinco columnas —id, nombre, apellido,
+ * correo y teléfono— y la ficha tiene diez. Las que faltan no se dibujarían
+ * vacías: viajarían de vuelta como vacías al guardar, y el portero lee un campo
+ * ausente como «borrá lo que había».
+ *
+ * 🔒 Y POR QUÉ EL BUSCADOR NO SE EXTENDIÓ EN VEZ DE SUMAR ESTE PEDIDO, que era
+ * la otra salida: sumarle el DNI y la fecha al buscador haría viajar datos
+ * identificatorios de TODAS las coincidencias EN CADA TECLEO, aunque nadie abra
+ * ninguna ficha. Acá el dato viaja una vez y sólo cuando alguien la abre. Es el
+ * criterio que ya está escrito en el encabezado de `mis-pacientes`: «un dato que
+ * no sale no se puede filtrar por accidente mañana».
+ */
+async function abrirLaFichaPorId( paciente ) {
+
+  const respuesta = await fetch(
+    DIRECCION_DE_LEER_FICHA + '?id=' + paciente.id,
+    { headers: cabecerasConSesion() }
+  );
+
+  const datos = await respuesta.json();
+
+  // 🔴 SI LA LECTURA FALLA, LA FICHA NO SE ABRE. Abrirla igual con la fila del
+  // buscador sería volver al bug: un formulario a medio llenar que al guardar
+  // borra lo que no pudo leer. Mejor una pantalla que no abre que una que
+  // pierde datos en silencio.
+  if ( !respuesta.ok ) {
+    avisarEnPacientes( datos.error || 'No pudimos abrir la ficha.' );
+    return;
+  }
+
+  abrirLaFicha( datos.paciente );
 }
 
 
@@ -4105,6 +4292,12 @@ async function guardarLaFicha() {
     return;
   }
 
+  const nacimiento = fechaDelFormulario( 'ficha', avisarEnPacientes );
+
+  if ( nacimiento === false ) {
+    return;
+  }
+
   const respuesta = await fetch(
     DIRECCION_DE_CORREGIR,
     {
@@ -4119,7 +4312,17 @@ async function guardarLaFicha() {
         apellido: document.querySelector( '#ficha-apellido' ).value,
         telefono: telefono,
         email: correo,
-        email_repetido: repetido
+        email_repetido: repetido,
+        fecha_nacimiento: nacimiento,
+
+        // 🔴 EL DNI VIAJA TAL CUAL, SIN CAMPO EN PANTALLA, y es una defensa, no
+        // un descuido: el portero lee un campo ausente como «borrá lo que
+        // había». Sin este renglón, corregir un teléfono borraría el DNI.
+        //
+        // 🔑 Y SE PUEDE ESCRIBIR RECIÉN AHORA: antes del tramo C la pantalla no
+        // tenía de dónde sacarlo —la fila del buscador no lo trae—. Hoy
+        // `abrirLaFichaPorId` lo dejó en `fichaEnPantalla`.
+        dni: fichaEnPantalla.dni
       } )
     }
   );
@@ -4199,6 +4402,16 @@ document.querySelector( '#ficha-cancelar' ).addEventListener(
 );
 
 
+// La misma escucha que en el alta. Acá además es el control de que la fecha se
+// leyó bien del portero: si la ficha se abre y al lado dice «98 años» de alguien
+// que tiene 34, lo que está mal es el dato guardado, y por eso hay un campo
+// para corregirlo. *Ése fue el motivo de Juan para pedir la edad también acá.*
+document.querySelector( '#ficha-nacimiento' ).addEventListener(
+  'input',
+  () => dibujarLaEdad( 'ficha' )
+);
+
+
 document.querySelector( '#ficha-guardar' ).addEventListener( 'click', () => {
   guardarLaFicha();
 } );
@@ -4232,7 +4445,7 @@ engancharElBuscador( {
     dibujarResultados(
       pacientes,
       '#pacientes-resultados',
-      abrirLaFicha,
+      abrirLaFichaPorId,
       true,
     );
 

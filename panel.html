@@ -850,6 +850,38 @@
                  autocomplete="off">
         </div>
 
+        <!--
+          LA FECHA DE NACIMIENTO — el dato que contesta «¿quién va a llegar al
+          turno?», y sobre todo si es un menor.
+
+          🔴 NO ES UN `<input type="date">`, y lo decidieron las FUENTES, no el
+          gusto: un selector de calendario es justo lo que se desaconseja para
+          una fecha lejana en el pasado. El porqué, con las dos fuentes
+          nombradas, está arriba de `js/fecha-de-nacimiento.js`.
+
+          🔑 LA EDAD AL LADO ES EL CONTROL DE TIPEO DE ESTE CAMPO: `1929` y
+          `1992` se parecen tipeados y no se parecen cuando al lado dice «98
+          años». Es la misma familia que el correo repetido de arriba — releer
+          lo escrito mientras el error todavía es barato.
+
+          ⚠️ EL FORMATO VA EN LA AYUDA Y NO SÓLO EN EL `placeholder`: el
+          placeholder desaparece apenas se escribe la primera cifra, justo
+          cuando hace falta saber si el año va adelante o atrás.
+
+          ⚠️ `aria-live="polite"` ES LO QUE HACE QUE LA EDAD SEA UN CONTROL
+          TAMBIÉN PARA QUIEN NO VE LA PANTALLA: sin eso el número cambia y el
+          lector no lo anuncia, así que el control existiría sólo para la vista.
+        -->
+        <div class="campo">
+          <label class="etiqueta" for="alta-nacimiento">Fecha de nacimiento
+            <span class="opcional">(si la sabés)</span></label>
+          <input class="caja" id="alta-nacimiento" type="text"
+                 inputmode="numeric" autocomplete="off"
+                 placeholder="DD/MM/AAAA">
+          <p class="ayuda-campo" id="alta-nacimiento-edad" aria-live="polite">
+            Día, mes y año con cuatro cifras. Por ejemplo: 04/03/1992.</p>
+        </div>
+
         <div class="acciones">
           <button class="btn btn-1" type="button" id="alta-guardar">
             Crear ficha</button>
@@ -1164,6 +1196,38 @@
                  autocomplete="off">
         </div>
 
+        <!--
+          LA FECHA DE NACIMIENTO — el dato que contesta «¿quién va a llegar al
+          turno?», y sobre todo si es un menor.
+
+          🔴 NO ES UN `<input type="date">`, y lo decidieron las FUENTES, no el
+          gusto: un selector de calendario es justo lo que se desaconseja para
+          una fecha lejana en el pasado. El porqué, con las dos fuentes
+          nombradas, está arriba de `js/fecha-de-nacimiento.js`.
+
+          🔑 LA EDAD AL LADO ES EL CONTROL DE TIPEO DE ESTE CAMPO: `1929` y
+          `1992` se parecen tipeados y no se parecen cuando al lado dice «98
+          años». Es la misma familia que el correo repetido de arriba — releer
+          lo escrito mientras el error todavía es barato.
+
+          ⚠️ EL FORMATO VA EN LA AYUDA Y NO SÓLO EN EL `placeholder`: el
+          placeholder desaparece apenas se escribe la primera cifra, justo
+          cuando hace falta saber si el año va adelante o atrás.
+
+          ⚠️ `aria-live="polite"` ES LO QUE HACE QUE LA EDAD SEA UN CONTROL
+          TAMBIÉN PARA QUIEN NO VE LA PANTALLA: sin eso el número cambia y el
+          lector no lo anuncia, así que el control existiría sólo para la vista.
+        -->
+        <div class="campo">
+          <label class="etiqueta" for="ficha-nacimiento">Fecha de nacimiento
+            <span class="opcional">(si la sabés)</span></label>
+          <input class="caja" id="ficha-nacimiento" type="text"
+                 inputmode="numeric" autocomplete="off"
+                 placeholder="DD/MM/AAAA">
+          <p class="ayuda-campo" id="ficha-nacimiento-edad" aria-live="polite">
+            Día, mes y año con cuatro cifras. Por ejemplo: 04/03/1992.</p>
+        </div>
+
         <div class="acciones">
           <button class="btn btn-1" type="button" id="ficha-guardar">
             Guardar los cambios</button>
@@ -1364,6 +1428,7 @@
   <script src="js/terminos.js"></script>
   <script src="js/fechas.js"></script>
   <script src="js/telefono.js"></script>
+  <script src="js/fecha-de-nacimiento.js"></script>
   <script src="js/pasos.js"></script>
   <script src="js/panel.js"></script>
 </body>
