@@ -3878,6 +3878,18 @@ textarea.caja {
   color: var(--grafito);
 }
 
+/* LA EDAD, PEGADA AL NOMBRE — tramo D, 2-ene-2027.
+
+   🔑 NO LLEVA NINGÚN COLOR NI TAMAÑO NUEVO: baja al mismo `--tipo-chico` y al
+   mismo `--texto-segundo` que ya usa el detalle de abajo, y suelta el peso 500
+   del nombre. Así se lee como lo que es —un dato al costado— sin competir con
+   el nombre, que es por donde se barre la lista. */
+.turno-agenda .agenda-edad {
+  font-size: var(--tipo-chico);
+  font-weight: 400;
+  color: var(--texto-segundo);
+}
+
 .turno-agenda .agenda-detalle {
   /* Que un detalle largo se parta en vez de empujar el renglón. */
   overflow-wrap: anywhere;

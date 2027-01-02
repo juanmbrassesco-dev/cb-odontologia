@@ -183,6 +183,27 @@ function renglonDeTurno( turno ) {
   paciente.className = 'agenda-paciente';
   paciente.textContent = turno.paciente.nombre + ' ' + turno.paciente.apellido;
 
+  // 🔴 LA EDAD VA AL LADO DEL NOMBRE Y NO EN EL DETALLE DE ABAJO — tramo D,
+  // 2-ene-2027. El detalle dice qué es el TURNO (el tratamiento, el motivo, la
+  // obra social); la edad es de la PERSONA. Meterla ahí la habría hecho pasar
+  // por un dato de la cita, que es el mismo error de clasificar por el lugar
+  // donde entra y no por lo que la cosa es.
+  //
+  // 🔑 Y SI NO VINO, NO SE DIBUJA NADA. Casi ninguna ficha vieja tiene la
+  // fecha cargada: un «sin edad» colgado de cada renglón llenaría la agenda de
+  // ruido sobre un dato que Cecilia ya sabe que falta. El `span` tampoco se
+  // crea, así que no queda un separador solo.
+  const edad = textoDeLaEdad( turno.paciente.edad );
+
+  if ( edad !== '' ) {
+
+    const cuantos = document.createElement( 'span' );
+    cuantos.className = 'agenda-edad';
+    cuantos.textContent = ' · ' + edad;
+
+    paciente.append( cuantos );
+  }
+
   const detalle = document.createElement( 'p' );
   detalle.className = 'agenda-detalle';
   detalle.textContent = queDiceElTurno( turno );

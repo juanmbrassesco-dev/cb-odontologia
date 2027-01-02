@@ -329,16 +329,40 @@ function dibujarLaEdad( prefijo ) {
     return;
   }
 
-  const anios = edadDeLaFecha( iso );
+  escribirDebajo(
+    prefijo,
+    textoDeLaEdad( edadDeLaFecha( iso ) ),
+    false
+  );
+}
+
+
+/**
+ * La edad escrita para mostrar, o `''` si todavía no se sabe.
+ *
+ * 🔑 ESTÁ EXTRAÍDA Y NO COPIADA, y el motivo es el mismo que ya se pagó con el
+ * buscador de pacientes: desde el tramo D la edad se escribe en DOS pantallas
+ * —debajo del campo mientras se tipea, y al lado del nombre en la agenda del
+ * día—. Copiar el renglón no lo rompe: lo desincroniza, y un día una pantalla
+ * diría «1 años» y la otra no.
+ *
+ * ⚠️ `null` NO ES CERO: es «todavía no la sabemos». Por eso devuelve texto
+ * vacío y no «0 años», que llenaría la agenda de recién nacidos.
+ */
+function textoDeLaEdad( anios ) {
+
+  if ( anios === null || anios === undefined ) {
+    return '';
+  }
 
   // «1 año», no «1 años». Es un detalle de una sola línea y es el único caso
   // que se lee mal — y justo en los pacientes chiquitos, que son el motivo por
   // el que este campo existe.
-  escribirDebajo(
-    prefijo,
-    anios === 1 ? '1 año' : anios + ' años',
-    false
-  );
+  if ( anios === 1 ) {
+    return '1 año';
+  }
+
+  return anios + ' años';
 }
 
 
