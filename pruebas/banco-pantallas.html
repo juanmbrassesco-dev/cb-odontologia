@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banco de pantallas — CB Odontología</title>
+
+  <!--
+    LA GALERÍA: todas las pantallas del panel, a la vez y al ancho real.
+
+    🔑 CADA RECUADRO ES UN `<iframe>` DE 390 px, que es el ancho de un teléfono
+    común. No es una maqueta ni una captura: adentro corre `panel.html` de
+    verdad. Mirar una pantalla a 1300 px y decidir sobre eso es decidir sobre
+    una pantalla que nadie va a ver.
+
+    ⚠️ LOS RECUADROS NO SE ACHICAN CON LA VENTANA. Si no entran, la galería
+    scrollea al costado. Achicarlos daría la única cosa que este archivo existe
+    para evitar: un ancho que no es el ancho real.
+  -->
+
+  <style>
+    :root {
+      --ancho-telefono: 390px;
+      --alto-telefono: 780px;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #2f2f2d;
+      color: #f4f1ea;
+      font-family: system-ui, sans-serif;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    p.aclaracion {
+      margin: 0 0 24px;
+      font-size: 14px;
+      opacity: 0.75;
+    }
+
+    div.tira {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      overflow-x: auto;
+      padding-bottom: 16px;
+    }
+
+    figure.pantalla {
+      margin: 0;
+      flex: 0 0 auto;
+      width: var(--ancho-telefono);
+    }
+
+    figcaption {
+      font-size: 13px;
+      line-height: 1.4;
+      margin-bottom: 8px;
+      min-height: 3.2em;
+    }
+
+    figcaption strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    iframe {
+      width: var(--ancho-telefono);
+      height: var(--alto-telefono);
+      border: 0;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Panel — la fecha de nacimiento, pantalla por pantalla</h1>
+
+  <p class="aclaracion">
+    Cada recuadro es el panel de verdad, a 390&nbsp;px. Se puede escribir
+    adentro: el renglón debajo de la fecha cambia mientras se tipea.</p>
+
+  <div class="tira">
+
+    <figure class="pantalla">
+      <figcaption>
+        <strong>① Buscador</strong>
+        De acá se abre una ficha. Los tres de la lista son los tres casos.
+      </figcaption>
+      <iframe src="../panel.html?escena=buscador"
+              title="Buscador"></iframe>
+    </figure>
+
+    <figure class="pantalla">
+      <figcaption>
+        <strong>② Ficha de una adulta</strong>
+        14/07/1958 → «68 años». La edad es el control de tipeo del campo.
+      </figcaption>
+      <iframe src="../panel.html?escena=ficha-adulta"
+              title="Ficha adulta"></iframe>
+    </figure>
+
+    <figure class="pantalla">
+      <figcaption>
+        <strong>③ Ficha de un menor</strong>
+        04/03/2019 → «7 años». Es el dato que contesta quién va a llegar.
+      </figcaption>
+      <iframe src="../panel.html?escena=ficha-menor"
+              title="Ficha menor"></iframe>
+    </figure>
+
+    <figure class="pantalla">
+      <figcaption>
+        <strong>④ Ficha sin fecha</strong>
+        El campo vacío muestra el formato, no un reto. La fecha es opcional.
+      </figcaption>
+      <iframe src="../panel.html?escena=ficha-sin-fecha"
+              title="Ficha sin fecha"></iframe>
+    </figure>
+
+    <figure class="pantalla">
+      <figcaption>
+        <strong>⑤ Ficha nueva, vacía</strong>
+        El alta en el acto, con el formato adentro del campo y debajo.
+      </figcaption>
+      <iframe src="../panel.html?escena=alta-vacia"
+              title="Alta vacía"></iframe>
+    </figure>
+
+    <figure class="pantalla">
+      <figcaption>
+        <strong>⑥ Rechazo: fecha futura</strong>
+        04/03/2030 → «no puede ser posterior a hoy».
+      </figcaption>
+      <iframe src="../panel.html?escena=alta-futura"
+              title="Alta con fecha futura"></iframe>
+    </figure>
+
+    <figure class="pantalla">
+      <figcaption>
+        <strong>⑦ Rechazo: más de 120 años</strong>
+        04/03/1870 → «revisá el año». Caza el 1870 tipeado por 1970.
+      </figcaption>
+      <iframe src="../panel.html?escena=alta-vieja"
+              title="Alta con fecha muy vieja"></iframe>
+    </figure>
+
+    <figure class="pantalla">
+      <figcaption>
+        <strong>⑧ Rechazo: día que no existe</strong>
+        31/02/1992 → vuelve a mostrar el formato. Febrero no tiene 31.
+      </figcaption>
+      <iframe src="../panel.html?escena=alta-imposible"
+              title="Alta con día inexistente"></iframe>
+    </figure>
+
+  </div>
+
+</body>
+</html>
