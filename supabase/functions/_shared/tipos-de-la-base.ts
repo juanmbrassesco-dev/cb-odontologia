@@ -11,7 +11,7 @@
 // deja un poco más vieja, y una foto vencida es peor que no tenerla porque se
 // lee como un hecho verificado.
 //
-// GENERADA EL 1-ene-2027, contra la base real, con:
+// GENERADA EL 1-ene-2027 (de noche), contra la base real, con:
 //
 //   supabase gen types typescript --linked --schema public
 //
@@ -28,19 +28,38 @@
 //   `--schema public` y el diff trajo de nuevo las 28 líneas. No se pisó nada
 //   porque el diff se miró ANTES de copiar el archivo. **Este aviso funciona
 //   sólo si se lee antes de correr el comando, no después.**
+//   ✅ La corrida de esta foto lo leyó antes: se generó a un archivo aparte, se
+//   miró el diff contra el anterior, y recién después se copió. El diff trajo
+//   SOLO lo de abajo y ninguna línea de `graphql_public`.
 //
-// Lo que esta foto suma respecto de la del 31-dic-2026, y es el cambio entero
-// —se midió, el diff fue UNA sola línea—: el RPC `reclamar_avisos_pendientes`
-// devuelve ahora `paciente_telefono`, que agregó la migración
-// 20270101211229_agregar_telefono_al_reclamo. 🔑 Para qué: el correo operativo
-// necesita el teléfono para que los avisos sirvan de registro de recuperación
-// de la ventana de 24 h del respaldo (el RPO), y la repesca lo sacaba de acá.
+// Lo que esta foto suma respecto de la del 1-ene (tarde), y es el cambio
+// entero —se midió sobre el diff—: las CUATRO columnas nuevas de `pacientes`,
+// más su clave foránea.
 //
-// Lo que había sumado la foto del 31-dic-2026, y SIGUE VIGENTE:
-// `pacientes.telefono` dejó de ser anulable. 🔑 Y el efecto que vale la pena
+//   · `activo: boolean` y `fecha_baja: string | null` — la ficha de un
+//     paciente ya se puede APAGAR, que es la regla de siempre del proyecto
+//     llegando a la última tabla que le faltaba.
+//   · `actualizado_en` y `actualizado_por` — el rastro de quién corrigió la
+//     ficha y cuándo. `actualizado_por` trae la FK a `profesionales`.
+//
+// 🔑 EL DETALLE QUE VALE MIRAR, porque es lo contrario del caso del teléfono:
+// en `Insert` las cuatro salieron OPCIONALES (`activo?: boolean`). No es un
+// descuido del generador — `activo` tiene `default true`, así que el alta NO
+// tiene que pasarlo y el editor no lo exige. El día que una columna nueva haya
+// que pasarla sí o sí, se ve acá como `telefono: string`, sin el `?`.
+//
+// Lo que había sumado la foto del 1-ene (tarde), y SIGUE VIGENTE: el RPC
+// `reclamar_avisos_pendientes` devuelve `paciente_telefono`, que agregó la
+// migración 20270101211229_agregar_telefono_al_reclamo. 🔑 Para qué: el correo
+// operativo necesita el teléfono para que los avisos sirvan de registro de
+// recuperación de la ventana de 24 h del respaldo (el RPO), y la repesca lo
+// sacaba de acá.
+//
+// Y lo que sumó la del 31-dic-2026, que TAMBIÉN sigue vigente:
+// `pacientes.telefono` dejó de ser anulable. 🔑 El efecto que vale la pena
 // mirar: en `Insert` el campo pasó de `telefono?: string | null` a
-// `telefono: string`, así que **ahora el editor exige pasarlo al crear un
-// paciente**. La regla de la base se volvió un error de compilación.
+// `telefono: string`, así que **el editor exige pasarlo al crear un paciente**.
+// La regla de la base se volvió un error de compilación.
 
 export type Json =
   | string
@@ -197,10 +216,14 @@ export type Database = {
       }
       pacientes: {
         Row: {
+          activo: boolean
+          actualizado_en: string | null
+          actualizado_por: number | null
           apellido: string
           created_at: string
           dni: string | null
           email: string | null
+          fecha_baja: string | null
           fecha_nacimiento: string | null
           id: number
           nombre: string
@@ -208,26 +231,42 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          activo?: boolean
+          actualizado_en?: string | null
+          actualizado_por?: number | null
           apellido: string
           created_at?: string
           dni?: string | null
           email?: string | null
+          fecha_baja?: string | null
           fecha_nacimiento?: string | null
           id?: number
           nombre: string
           telefono: string
         }
         Update: {
+          activo?: boolean
+          actualizado_en?: string | null
+          actualizado_por?: number | null
           apellido?: string
           created_at?: string
           dni?: string | null
           email?: string | null
+          fecha_baja?: string | null
           fecha_nacimiento?: string | null
           id?: number
           nombre?: string
           telefono?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "pacientes_actualizado_por_fkey"
+            columns: ["actualizado_por"]
+            isOneToOne: false
+            referencedRelation: "profesionales"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profesional_tratamientos: {
         Row: {
