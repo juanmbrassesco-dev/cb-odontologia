@@ -2,9 +2,14 @@
 #
 # BATERÍA DE LAS CERRADURAS DE LA SOLAPA «PACIENTES» — el tramo A de la fase ⑧
 #
-# Qué mide: que las tres puertas de fichas de pacientes RECHACEN a un
-# profesional que no es admin, y que la cuarta —el buscador mínimo— lo DEJE
+# Qué mide: que las CUATRO puertas de fichas de pacientes RECHACEN a un
+# profesional que no es admin, y que la quinta —el buscador mínimo— lo DEJE
 # pasar sin entregarle ningún dato de contacto.
+#
+# 🔑 ERAN TRES + UNA HASTA EL 2-ene-2027. `ficha-del-paciente` se sumó como
+# cuarta puerta cerrada al construirse el tramo B de la fase ⑧. El número vive
+# en este encabezado y en el título de los casos: si vuelven a no coincidir, lo
+# que está mal es el encabezado.
 #
 # 🔴 POR QUÉ EXISTE ESTA BATERÍA, y es el problema que el plan de la fase dejó
 # escrito sin resolver: el 2-ene-2027 las tres puertas se cerraron a admin, pero
@@ -240,19 +245,45 @@ echo "════════════════════════�
 echo "  Alta de la ficha de paciente de prueba"
 echo "═══════════════════════════════════════════════════════════════"
 
-consultar "
-  insert into public.pacientes ( nombre, apellido, email, telefono )
-       values ( 'Permiso', '$APELLIDO_DE_PRUEBA',
-                'zzzpermisos@ejemplo.invalid', '3420000000' )
-    returning id, nombre, apellido;
-"
+# 🔑 EL `id` SE GUARDA, y hace falta desde el 2-ene-2027: `ficha-del-paciente`
+# se pide POR id, no por término de búsqueda, así que sin esto no hay cómo
+# probar su control positivo. El `returning` ya lo traía; lo que faltaba era
+# agarrarlo.
+FICHA_DE_PRUEBA=$(
+  consultar "
+    insert into public.pacientes ( nombre, apellido, email, telefono )
+         values ( 'Permiso', '$APELLIDO_DE_PRUEBA',
+                  'zzzpermisos@ejemplo.invalid', '3420000000' )
+      returning id, nombre, apellido;
+  "
+)
+
+echo "$FICHA_DE_PRUEBA"
+
+ID_DE_PRUEBA=$( echo "$FICHA_DE_PRUEBA" | jq -r '.[0].id' )
+
+# 🔴 SI EL ALTA NO DEVOLVIÓ UN id, LA BATERÍA NO CORRE. Sin ficha, los dos casos
+# de `ficha-del-paciente` le pegarían a un id vacío y contestarían 400 o 404: dos
+# respuestas que NO son la que se quiere medir, y una de ellas —el 404— se lee
+# como «anduvo» si nadie mira el número.
+if [ "$ID_DE_PRUEBA" = "null" ] || [ -z "$ID_DE_PRUEBA" ]; then
+  echo "❌ El alta de la ficha de prueba no devolvió ningún id."
+  exit 1
+fi
 
 echo
 
 
 # ══════════════════════════════════════════════════════════════════════
-# CASOS 2 a 4 — las TRES puertas que se cerraron
+# CASOS 2 a 5 — las CUATRO puertas que se cerraron
 # ══════════════════════════════════════════════════════════════════════
+#
+# 🔑 ERAN TRES HASTA EL 2-ene-2027 y pasaron a CUATRO con `ficha-del-paciente`,
+# el endpoint de lectura del tramo B. **Entra acá y no en su propia batería a
+# propósito:** la maquinaria del profesional no-admin —el alta de la fila, el
+# `trap` que la borra, los controles positivos con el token de admin— ya vive en
+# este archivo. Copiarla a un segundo script la desincronizaría el día que
+# cambie, que es exactamente la lección que dejó el buscador de pacientes.
 
 probar "No-admin → buscar-pacientes (la solapa Pacientes)" \
   "403" "GET" "buscar-pacientes?q=$TERMINO" "$TOKEN_NO_ADMIN" ""
@@ -264,6 +295,18 @@ probar "No-admin → paciente-del-panel (el alta en el acto)" \
 probar "No-admin → corregir-paciente (la corrección de ficha)" \
   "403" "POST" "corregir-paciente" "$TOKEN_NO_ADMIN" \
   '{ "id": 1, "nombre": "No", "apellido": "Deberia", "telefono": "3424000000" }'
+
+# 🔴 LA CUARTA PUERTA, y es la que más datos entrega de las cuatro: devuelve la
+# ficha COMPLETA de una persona —correo, teléfono, DNI y fecha de nacimiento— a
+# cambio de un número en la dirección. Sin esta cerradura, cualquier profesional
+# con sesión válida recorre la tabla entera probando ids.
+#
+# ⚠️ Se le pega al id REAL de la ficha de prueba, no a un número inventado: con
+# un id inexistente el 403 sería correcto igual —la cerradura corre antes de
+# tocar la base— y el caso daría verde sin haber medido que la ficha existe.
+
+probar "No-admin → ficha-del-paciente (la ficha completa, por id)" \
+  "403" "GET" "ficha-del-paciente?id=$ID_DE_PRUEBA" "$TOKEN_NO_ADMIN" ""
 
 
 # ══════════════════════════════════════════════════════════════════════
@@ -322,6 +365,9 @@ probar "Admin → buscar-pacientes (control positivo del caso 2)" \
 
 probar "Admin → buscador para turno (las dos puertas abiertas para ella)" \
   "200" "GET" "buscar-pacientes-para-turno?q=$TERMINO" "$TOKEN_ADMIN" ""
+
+probar "Admin → ficha-del-paciente (control positivo de la cuarta puerta)" \
+  "200" "GET" "ficha-del-paciente?id=$ID_DE_PRUEBA" "$TOKEN_ADMIN" ""
 
 
 # 🔴 Y EL CONTROL POSITIVO DE VERDAD, que es el que cierra la afirmación entera:
