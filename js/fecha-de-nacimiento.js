@@ -131,6 +131,26 @@ function fechaDeNacimientoNormalizada( crudo ) {
 
 
 /**
+ * ¿La fecha está TERMINADA de escribir, aunque no exista?
+ *
+ * 🔑 PARA QUÉ HACE FALTA, y es una distinción que cuesta cuatro líneas y
+ * cambia lo que ve quien escribe: `fechaDeNacimientoNormalizada` contesta
+ * `null` por DOS motivos que no son el mismo. `04/03/19` es una fecha a medio
+ * tipear —todavía le falta— y rezongarle ahí es rezongarle por estar
+ * escribiendo. `31/02/1992` está terminada, tiene las tres partes completas, y
+ * es un día que no existe: eso sí hay que cantarlo en el momento, porque
+ * seguir tecleando no lo va a arreglar.
+ *
+ * Mira SÓLO LA FORMA —dos, dos y cuatro cifras—, nunca si el día existe. De
+ * eso se ocupa el almanaque del navegador, dentro de `normalizada`.
+ */
+function laFechaEstaTerminada( crudo ) {
+
+  return /^\s*\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}\s*$/.test( crudo );
+}
+
+
+/**
  * Al revés: el `AAAA-MM-DD` que contestó el portero, escrito como se tipea.
  *
  * Se corta el texto en vez de convertirlo a `Date` a propósito: una fecha sola
@@ -230,6 +250,13 @@ const AYUDA_DE_LA_FECHA =
   'Día, mes y año con cuatro cifras. Por ejemplo: 04/03/1992.';
 
 
+// EL DÍA QUE NO EXISTE. Dice QUÉ mirar —el día y el mes— y no repite el
+// formato, que en este caso ya está bien: quien escribió `31/02/1992` tipeó la
+// forma correcta y se equivocó en el dato.
+const DIA_QUE_NO_EXISTE =
+  'Ese día no existe. Revisá el día y el mes.';
+
+
 /**
  * Escribe debajo del campo la edad, el motivo del rechazo, o la ayuda.
  *
@@ -238,35 +265,67 @@ const AYUDA_DE_LA_FECHA =
  * que yo quise decir?»—. Tres renglones distintos obligarían a mirar en tres
  * lados para la misma duda, y en un teléfono ni siquiera entran juntos.
  */
-function dibujarLaEdad( prefijo ) {
+function escribirDebajo( prefijo, texto, esRechazo ) {
+
+  const campo = document.querySelector( '#' + prefijo + '-nacimiento' );
 
   const renglon = document.querySelector( '#' + prefijo + '-nacimiento-edad' );
+
+  renglon.textContent = texto;
+
+  renglon.classList.toggle( 'ayuda-campo--rechazo', esRechazo );
+
+  // El filo del campo se pinta junto con el texto: el rechazo tiene que
+  // señalar DÓNDE está el problema, y el renglón solo no lo hace cuando la
+  // pantalla tiene siete campos iguales uno debajo del otro.
+  campo.classList.toggle( 'caja-error', esRechazo );
+
+  // ⚠️ `aria-invalid` ES LO QUE HACE QUE EL ROJO EXISTA PARA QUIEN NO VE LA
+  // PANTALLA. Sin esto el lector anuncia el texto del renglón —el `aria-live`
+  // ya estaba— pero no dice que el campo esté mal, así que el aviso se oye
+  // como un comentario y no como un rechazo.
+  if ( esRechazo ) {
+    campo.setAttribute( 'aria-invalid', 'true' );
+  } else {
+    campo.removeAttribute( 'aria-invalid' );
+  }
+}
+
+
+function dibujarLaEdad( prefijo ) {
 
   const crudo = document.querySelector( '#' + prefijo + '-nacimiento' )
     .value
     .trim();
 
   if ( crudo === '' ) {
-    renglon.textContent = AYUDA_DE_LA_FECHA;
+    escribirDebajo( prefijo, AYUDA_DE_LA_FECHA, false );
     return;
   }
 
   const iso = fechaDeNacimientoNormalizada( crudo );
 
-  // Mientras la fecha está A MEDIO ESCRIBIR no se grita nada: `04/03/19` no es
-  // un error de quien tipea, es una fecha sin terminar. El rebote con el aviso
-  // llega al guardar, que es cuando la persona dijo «ya está».
   if ( iso === null ) {
-    renglon.textContent = AYUDA_DE_LA_FECHA;
+
+    // Mientras la fecha está A MEDIO ESCRIBIR no se grita nada: `04/03/19` no
+    // es un error de quien tipea, es una fecha sin terminar.
+    if ( !laFechaEstaTerminada( crudo ) ) {
+      escribirDebajo( prefijo, AYUDA_DE_LA_FECHA, false );
+      return;
+    }
+
+    // Terminada y aun así no se entendió: el día no existe. El 31 de febrero,
+    // el 31 de abril, o el 29 de febrero de un año que no fue bisiesto.
+    escribirDebajo( prefijo, DIA_QUE_NO_EXISTE, true );
     return;
   }
 
   const motivo = motivoDeFechaDeNacimientoInvalida( iso );
 
-  // Una fecha COMPLETA y fuera de rango sí se canta en el momento: acá ya no
-  // hay nada que esperar a que termine de escribir.
+  // Una fecha COMPLETA y fuera de rango sí se canta en el momento, y EN ROJO:
+  // acá ya no hay nada que esperar a que termine de escribir.
   if ( motivo ) {
-    renglon.textContent = motivo;
+    escribirDebajo( prefijo, motivo, true );
     return;
   }
 
@@ -275,9 +334,11 @@ function dibujarLaEdad( prefijo ) {
   // «1 año», no «1 años». Es un detalle de una sola línea y es el único caso
   // que se lee mal — y justo en los pacientes chiquitos, que son el motivo por
   // el que este campo existe.
-  renglon.textContent = anios === 1
-    ? '1 año'
-    : anios + ' años';
+  escribirDebajo(
+    prefijo,
+    anios === 1 ? '1 año' : anios + ' años',
+    false
+  );
 }
 
 
@@ -305,8 +366,20 @@ function fechaDelFormulario( prefijo, avisar ) {
 
   const iso = fechaDeNacimientoNormalizada( crudo );
 
+  // 🔑 EL FRENO PINTA EL CAMPO, no sólo el cartel de arriba. Mientras se
+  // escribe, una fecha sin terminar se deja pasar en gris a propósito; al
+  // guardar ya no hay nada que esperar, así que el mismo renglón que venía
+  // enseñando el formato pasa a decir qué está mal, en rojo y con el filo
+  // marcado. Es el mismo mecanismo que usa `dibujarLaEdad`: uno solo, o el
+  // campo tendría dos maneras de decir que algo no va.
   if ( iso === null ) {
-    avisar( 'Revisá la fecha de nacimiento: va como DD/MM/AAAA.' );
+
+    const AVISO = laFechaEstaTerminada( crudo )
+      ? DIA_QUE_NO_EXISTE
+      : 'Revisá la fecha de nacimiento: va como DD/MM/AAAA.';
+
+    escribirDebajo( prefijo, AVISO, true );
+    avisar( AVISO );
     campo.focus();
     return false;
   }
@@ -314,6 +387,7 @@ function fechaDelFormulario( prefijo, avisar ) {
   const motivo = motivoDeFechaDeNacimientoInvalida( iso );
 
   if ( motivo ) {
+    escribirDebajo( prefijo, motivo, true );
     avisar( motivo );
     campo.focus();
     return false;

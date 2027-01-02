@@ -4672,6 +4672,22 @@ textarea.caja {
   color: var(--texto-segundo);
 }
 
+/* LA MISMA AYUDA, CUANDO LO QUE DICE ES UN RECHAZO.
+
+   🔑 ES UNA CLASE PROPIA Y NO `.error-texto` PEGADA ENCIMA, aunque las dos
+   digan casi lo mismo: `.error-texto` vive quinientas líneas más arriba, así
+   que su `margin-top` perdería contra el de `.ayuda-campo` por orden de
+   archivo y el renglón se movería 2 px al ponerse en rojo. Depender del orden
+   es justo lo que este proyecto ya pagó una vez.
+
+   ⚠️ EL COLOR ES EL REFUERZO, NUNCA EL MENSAJE — es la regla del sistema, y
+   acá se cumple sola: el renglón dice con palabras qué pasa. Quien no
+   distingue el rojo lee exactamente lo mismo. */
+.ayuda-campo--rechazo {
+  color: var(--campo-error-texto);
+  font-weight: 500;
+}
+
 
 /* EL CAMPO CON TILDE — la casilla y su texto en una línea, y la ayuda abajo.
 
