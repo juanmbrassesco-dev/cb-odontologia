@@ -31,7 +31,9 @@
 # Qué hace falta en el `.env`:
 #   - SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY
 #   - SOPORTE_EMAIL / SOPORTE_PASSWORD    la cuenta de panel (es admin)
-#   - CORREO_DE_PRUEBA                    a dónde se desvían los avisos
+#
+# 🔑 Y NO hace falta `CORREO_DE_PRUEBA`: esta batería APAGA los avisos en vez de
+# desviarlos, así que no hay a dónde mandarlos. Un requisito menos en el `.env`.
 #
 # ⏰ Esa cuenta se borra ANTES DE PRODUCCIÓN: es una credencial de larga vida
 # (long-lived credential) viva en el mismo proyecto que guarda datos de salud.
@@ -183,19 +185,28 @@ probar_codigo () {
 # ── El desvío de los avisos y la limpieza, en UN SOLO `trap` ─────────────────
 #
 # 🔴 LOS `trap … EXIT` SE PISAN ENTRE SÍ: el último que se instala es el único
-# que corre. `desviar_los_avisos` instala el suyo como primera línea —y tiene
+# que corre. `apagar_los_avisos` instala el suyo como primera línea —y tiene
 # que hacerlo, porque la red va antes de crear el peligro—, así que acá hay que
 # instalar UNO que haga las dos cosas, DESPUÉS de llamarla. Dos `trap` sueltos
 # dejarían el desvío puesto en producción o la ficha de prueba viva, según cuál
 # ganara.
 #
 # ⚠️ Entre la llamada y la instalación de este `trap` no se crea nada: si algo
-# se cortara justo ahí, el `trap` de `desviar_los_avisos` sigue puesto y saca el
-# desvío, que es el único daño posible en esa ventana.
+# se cortara justo ahí, el `trap` de `apagar_los_avisos` sigue puesto y saca el
+# modo, que es el único daño posible en esa ventana.
 
 source "$( dirname "$0" )/desviar-los-avisos.sh"
 
-desviar_los_avisos
+# 🔴 APAGADOS, NO DESVIADOS (2-ene-2027). Esta batería NO afirma nada sobre
+# `avisoSalio` —se verificó con `grep` sobre las siete baterías: NINGUNA lo
+# afirma— así que no necesita que los avisos salgan. Desviarlos gastaba cupo de
+# Resend para llenar una casilla que nadie mira: el plan gratuito son 100
+# correos por día calendario UTC, y el día que se acaban, un aviso de un turno
+# REAL recibe un 429 que Resend no encola ni reintenta.
+#
+# ⚠️ EL DÍA QUE ESTA BATERÍA MIDA EL CORREO hay que volver a `desviar_los_avisos`:
+# con los avisos apagados ese campo devuelve `true` sin que salga nada.
+apagar_los_avisos
 
 
 limpiar_todo () {

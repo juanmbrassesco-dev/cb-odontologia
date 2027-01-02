@@ -37,19 +37,29 @@ set -a
 source .env
 set +a
 
-# 🔒 EL DESVÍO DE LOS AVISOS, ANTES DE CUALQUIER PEDIDO. Esta batería crea datos
+# 🔒 EL MODO DE PRUEBA DE LOS AVISOS, ANTES DE CUALQUIER PEDIDO. Esta batería crea datos
 # de mentira, y cada uno dispara un correo de verdad. El andamio pone el secreto
-# `CORREO_DE_PRUEBA`, verifica que quedó puesto —y si no quedó, CORTA en vez de
+# `CORREO_DE_PRUEBA` —el mismo para los dos modos—, verifica que quedó puesto
+# —y si no quedó, CORTA en vez de
 # probar— y el `trap` lo saca aunque la corrida se interrumpa a la mitad.
 #
 # ⚠️ `$( dirname "$0" )` y no una ruta fija: así la batería se puede correr desde
 # la raíz del repo o desde `pruebas/`, y encuentra el andamio igual.
 source "$( dirname "$0" )/desviar-los-avisos.sh"
 
-# 🔑 El `trap` que saca el desvío NO se pone acá: lo instala `desviar_los_avisos`
+# 🔑 El `trap` que saca el modo NO se pone acá: lo instala `apagar_los_avisos`
 # como su primera línea, antes de tocar nada. Puesto desde afuera, una falla
-# entre el desvío y esta línea dejaba el desvío vivo en producción — pasó.
-desviar_los_avisos
+# entre el modo y esta línea dejaba el modo vivo en producción — pasó.
+# 🔴 APAGADOS, NO DESVIADOS (2-ene-2027). Esta batería NO afirma nada sobre
+# `avisoSalio` —se verificó con `grep` sobre las siete baterías: NINGUNA lo
+# afirma— así que no necesita que los avisos salgan. Desviarlos gastaba cupo de
+# Resend para llenar una casilla que nadie mira: el plan gratuito son 100
+# correos por día calendario UTC, y el día que se acaban, un aviso de un turno
+# REAL recibe un 429 que Resend no encola ni reintenta.
+#
+# ⚠️ EL DÍA QUE ESTA BATERÍA MIDA EL CORREO hay que volver a `desviar_los_avisos`:
+# con los avisos apagados ese campo devuelve `true` sin que salga nada.
+apagar_los_avisos
 
 FUNCIONES="$SUPABASE_URL/functions/v1"
 

@@ -41,6 +41,39 @@ set -a
 source .env
 set +a
 
+# 🔒 LOS AVISOS SE APAGAN ANTES DE CUALQUIER PEDIDO — agregado el 2-ene-2027.
+#
+# 🔴 HASTA HOY ESTA BATERÍA NO TENÍA NINGÚN ANDAMIO: cada caso que terminaba en
+# 200 mandaba correos DE VERDAD a los destinatarios DE VERDAD, la casilla del
+# consultorio incluida. Probar el sistema le llenaba la bandeja a la dueña con
+# turnos de pacientes que no existen. *No se rompió hoy: estaba así desde que la
+# batería existe, y apareció al revisar las siete para decidir cuál iba a qué
+# modo.*
+#
+# 🔑 Y EL OTRO COSTO, que es el que apuraba: el plan gratuito de Resend son 100
+# correos por DÍA CALENDARIO UTC, contando los recibidos y contando CADA
+# destinatario de copia oculta como uno aparte. El día que se acaban, el aviso de
+# un turno REAL recibe un 429 — y Resend no lo encola ni lo reintenta: se pierde.
+#
+# 📏 LO QUE ESTA BATERÍA GASTABA: UN caso termina en 200 —«la cancelación
+# feliz»—, entre 4 y 6 unidades de cupo. Y si el turno que cancela lo crea
+# llamando a `reservar`, esa creación manda los suyos además.
+#
+# ⚠️ SE APAGAN, NO SE DESVÍAN, y la pregunta que lo decide es una sola: esta
+# batería NO afirma nada sobre `avisoSalio` *(verificado con `grep` sobre las
+# siete: ninguna lo hace)*, así que no necesita que los avisos salgan. El día que
+# mida el correo hay que volver a `desviar_los_avisos` — con los avisos apagados
+# ese campo devuelve `true` sin que salga nada.
+#
+# ⚠️ `$( dirname "$0" )` y no una ruta fija: así la batería se puede correr desde
+# la raíz del repo o desde `pruebas/`, y encuentra el andamio igual.
+source "$( dirname "$0" )/desviar-los-avisos.sh"
+
+# 🔑 El `trap` que saca el modo NO se pone acá: lo instala `apagar_los_avisos`
+# como su primera línea, antes de tocar nada. Puesto desde afuera, una falla
+# entre el modo y esta línea lo dejaría vivo en producción — ya pasó una vez.
+apagar_los_avisos
+
 FUNCIONES="$SUPABASE_URL/functions/v1"
 
 CONSULTA=1
