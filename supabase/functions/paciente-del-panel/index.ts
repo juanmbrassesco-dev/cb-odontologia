@@ -10,6 +10,14 @@
 // mismo endpoint habría que decidir si se deshace el alta, y la respuesta
 // correcta sería «no», o sea código para no hacer nada.
 //
+// 🔒 QUIÉN PUEDE: SÓLO ADMIN — hoy, sólo Cecilia. *(Cerrado el 2-ene-2027 por
+// decisión de Juan; antes este archivo ni nombraba el tema, que es peor que
+// haberlo decidido mal: una puerta que crea filas en la tabla de pacientes
+// estaba abierta a todo el plantel sin que ninguna línea dijera que ésa era la
+// intención.)* Va junto con `buscar-pacientes` y `corregir-paciente`: las tres
+// puertas de la solapa «Pacientes» tienen el mismo nivel, porque una cerradura
+// que está en dos de tres puertas no es una cerradura.
+//
 // 🔒 EL CORREO SE PIDE DOS VECES, Y ES LA ÚNICA DEFENSA QUE HAY ACÁ.
 //
 // En `POST /reservar` el correo sale del token de la sesión: lo puso Google,
@@ -57,6 +65,19 @@ import { telefonoNormalizado } from '../_shared/telefono.ts'
 import { enviarAvisoDeAlta } from '../_shared/avisos.ts'
 
 
+// Los dos rechazos de la cerradura contestan lo MISMO a propósito: el que
+// prueba no se entera de si no es del plantel, o de si lo es y no es admin.
+// Separarlos le diría cuál de las dos cosas le falta. Es la misma forma que ya
+// usa `plantel-del-panel`.
+function sinAcceso(): Response {
+
+  return Response.json(
+    { error: 'Sin acceso al panel' },
+    { status: 403 },
+  )
+}
+
+
 function falloDeBase(): Response {
 
   return Response.json(
@@ -100,10 +121,15 @@ export default {
       }
 
       if ( !quien ) {
-        return Response.json(
-          { error: 'Sin acceso al panel' },
-          { status: 403 },
-        )
+        return sinAcceso()
+      }
+
+      // 🔴 LA LÍNEA DEL CIERRE A ADMIN, y no hay ninguna otra que la cubra: sin
+      // ella, cualquier profesional con sesión válida crea fichas de pacientes en
+      // la tabla del consultorio. El `esAdmin` sale de la cerradura, nunca del
+      // pedido.
+      if ( !quien.esAdmin ) {
+        return sinAcceso()
       }
 
       // ── 2. El cuerpo ──────────────────────────────────────────────────────

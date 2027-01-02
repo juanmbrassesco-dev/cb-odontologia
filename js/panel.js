@@ -271,11 +271,28 @@ async function mostrarElDia( fecha ) {
   // contestan 403 a un no-admin. Esto sólo evita ofrecer una puerta cerrada.
   document.querySelector( '#ir-al-plantel' ).hidden = !datos.esAdmin;
 
+  // 🔒 Y LA SOLAPA «PACIENTES», POR EL MISMO MOTIVO Y EN LA MISMA LÍNEA DE
+  // TIEMPO *(2-ene-2027)*: sus TRES endpoints —buscar, alta y corrección— se
+  // cerraron a admin. Va acá al lado y no en otra función a propósito: las dos
+  // solapas de admin se destapan juntas, así que el día que haya una tercera
+  // hay UN solo lugar donde buscar.
+  document.querySelector( '#ir-a-pacientes' ).hidden = !datos.esAdmin;
+
   // 🔑 ACÁ SE SABE QUIÉN ES, Y ES EL PRIMER MOMENTO EN QUE SE PUEDE SABER.
   // Hasta el 15-oct-2026 `yoSoy` sólo se llenaba al abrir el plantel, que es
   // sólo de admin: un profesional común nunca tenía su propio id en el front.
   // «Mis próximos turnos» lo necesita, y lo necesita sin ser admin.
   yoSoy = datos.yo;
+
+  // 🔒 Y SI ES ADMIN, POR EL MISMO MOTIVO Y EN EL MISMO MOMENTO: desde el
+  // 2-ene-2027 hay DOS buscadores de pacientes y el rol elige cuál. Se guarda
+  // acá y no se vuelve a preguntar, igual que `yoSoy`: la respuesta de la
+  // agenda es el primer —y único— pedido que lo trae.
+  //
+  // ⚠️ ESTO NO ES LA CERRADURA, como siempre en esta pantalla: los endpoints
+  // contestan 403 por su cuenta. Sirve para no pedir lo que va a rebotar y para
+  // no dibujar un renglón que no tiene dato.
+  soyAdmin = datos.esAdmin === true;
 
   // Se vacía antes de colgar: sin esto, cambiar de día APILA los turnos del
   // día nuevo debajo de los del anterior. No falla con error — muestra el
@@ -454,6 +471,14 @@ campoFecha.addEventListener( 'change', () => {
 
 const DIRECCION_DE_BUSCAR = SUPABASE_URL + '/functions/v1/buscar-pacientes';
 
+// 🔒 LA SEGUNDA PUERTA DE BÚSQUEDA, y existe por un permiso, no por una
+// pantalla *(2-ene-2027)*. `buscar-pacientes` se cerró a admin porque devuelve
+// el correo y el teléfono de cualquier paciente; ésta devuelve nombre, apellido
+// e id, y la puede llamar todo el plantel. La carga de un turno usa UNA o la
+// OTRA según quién entró — ver `direccionDeBusqueda()`.
+const DIRECCION_DE_BUSCAR_PARA_TURNO =
+  SUPABASE_URL + '/functions/v1/buscar-pacientes-para-turno';
+
 const DIRECCION_DE_FICHA = SUPABASE_URL + '/functions/v1/paciente-del-panel';
 
 const DIRECCION_DEL_TURNO = SUPABASE_URL + '/functions/v1/turno-del-panel';
@@ -551,11 +576,16 @@ function avisarEnLaCarga( texto ) {
  *
  * Devuelve la lista, o `null` si el pedido falló. Una lista vacía NO es un
  * fallo: es la respuesta que abre el alta de ficha.
+ *
+ * 🔑 LA DIRECCIÓN ENTRA POR PARÁMETRO desde el 2-ene-2027, y es el mismo
+ * criterio con el que `dibujarResultados` se escribió una sola vez para dos
+ * pantallas: lo que cambia de una a la otra es DATO. Acá el dato es A QUÉ
+ * PUERTA se le pregunta, que depende del permiso de quien entró.
  */
-async function buscarPacientes( termino ) {
+async function buscarPacientes( termino, direccion ) {
 
   const respuesta = await fetch(
-    DIRECCION_DE_BUSCAR + '?q=' + encodeURIComponent( termino ),
+    direccion + '?q=' + encodeURIComponent( termino ),
     { headers: cabecerasConSesion() }
   );
 
@@ -578,8 +608,15 @@ async function buscarPacientes( termino ) {
  * otra es en qué caja dibuja y qué pasa al tocar un renglón: eso es DATO, y
  * entra por parámetro. Es el mismo criterio con el que la grilla de horas se
  * escribió una sola vez para dos pantallas.
+ *
+ * 🔴 `conContacto` SE SUMÓ EL 2-ene-2027 Y NO ES UNA PREFERENCIA DE DISEÑO: el
+ * buscador mínimo no devuelve correo ni teléfono, así que sin este parámetro el
+ * renglón de abajo diría «Sin correo ni teléfono» para TODOS los pacientes. No
+ * daría error: diría una mentira, que es el modo de falla que este panel ya
+ * decidió no aceptar. «No vino el dato» y «no tiene el dato» se parecen en la
+ * pantalla y no se parecen en nada.
  */
-function dibujarResultados( pacientes, idDeLaCaja, alElegir ) {
+function dibujarResultados( pacientes, idDeLaCaja, alElegir, conContacto ) {
 
   const caja = document.querySelector( idDeLaCaja );
 
@@ -597,18 +634,25 @@ function dibujarResultados( pacientes, idDeLaCaja, alElegir ) {
     quien.className = 'resultado-quien';
     quien.textContent = paciente.apellido + ', ' + paciente.nombre;
 
-    const contacto = document.createElement( 'span' );
-
-    contacto.className = 'resultado-contacto';
+    fila.append( quien );
 
     // ⚠️ «Sin correo» se DICE, no se deja en blanco. Es el dato que decide si
     // esa persona se va a enterar de su turno, y un renglón vacío se lee como
-    // «no lo cargamos todavía» en vez de como «no tiene».
-    contacto.textContent = paciente.email
-      || paciente.telefono
-      || 'Sin correo ni teléfono';
+    // «no lo cargamos todavía» en vez de como «no tiene». Por eso mismo, cuando
+    // el dato NO VINO el renglón no se dibuja: decir «no tiene» sin haberlo
+    // mirado es peor que no decir nada.
+    if ( conContacto ) {
 
-    fila.append( quien, contacto );
+      const contacto = document.createElement( 'span' );
+
+      contacto.className = 'resultado-contacto';
+
+      contacto.textContent = paciente.email
+        || paciente.telefono
+        || 'Sin correo ni teléfono';
+
+      fila.append( contacto );
+    }
 
     fila.addEventListener( 'click', () => {
       alElegir( paciente );
@@ -634,8 +678,17 @@ function elegirPaciente( paciente ) {
   document.querySelector( '#elegido-quien' ).textContent =
     paciente.apellido + ', ' + paciente.nombre;
 
-  document.querySelector( '#elegido-contacto' ).textContent =
-    paciente.email || 'Sin correo: este turno no le avisa a nadie';
+  // 🔴 MISMO MOTIVO QUE EN LOS RESULTADOS: sin el dato a la vista, este cartel
+  // afirmaría «este turno no le avisa a nadie» sobre un turno que SÍ avisa. Se
+  // esconde en vez de mentir.
+  const contacto = document.querySelector( '#elegido-contacto' );
+
+  contacto.hidden = !soyAdmin;
+
+  if ( soyAdmin ) {
+    contacto.textContent =
+      paciente.email || 'Sin correo: este turno no le avisa a nadie';
+  }
 
   document.querySelector( '#paciente-elegido' ).hidden = false;
   document.querySelector( '#datos-del-turno' ).hidden = false;
@@ -1268,6 +1321,12 @@ let ultimaBusqueda = 0;
  *   · `alFallar`       — el pedido no llegó;
  *   · `alResponder`    — la lista que volvió, que puede venir vacía.
  */
+/**
+ * 🔑 `buscador.direccion` ES UNA FUNCIÓN, no un texto, y la diferencia importa:
+ * se evalúa EN CADA BÚSQUEDA. Guardada como valor, se leería al cargar el
+ * archivo — antes de que la agenda conteste quién entró— y la carga de un turno
+ * le preguntaría siempre a la puerta de admin.
+ */
 function engancharElBuscador( buscador ) {
 
   // 🔑 EL RELOJ ES DE CADA BUSCADOR, no uno solo compartido: son dos campos
@@ -1291,7 +1350,7 @@ function engancharElBuscador( buscador ) {
 
       const mia = ultimaBusqueda;
 
-      const pacientes = await buscarPacientes( termino );
+      const pacientes = await buscarPacientes( termino, buscador.direccion() );
 
       // Llegó tarde: mientras venía, se escribió otra letra y salió otro
       // pedido. Lo que esta respuesta dice ya no es lo que hay en el campo.
@@ -1313,9 +1372,29 @@ function engancharElBuscador( buscador ) {
 
 // ── EL BUSCADOR DE LA CARGA DE UN TURNO ───────────────────────────────
 
+/**
+ * A qué puerta le pregunta la carga de un turno.
+ *
+ * 🔒 Cecilia sigue usando la COMPLETA, y no es un privilegio decorativo: el
+ * renglón de contacto le dice si ese turno le va a avisar al paciente o no, que
+ * es información real en el momento de cargarlo. El resto del plantel usa la
+ * MÍNIMA, que trae nombre, apellido e id.
+ */
+function direccionDeBusqueda() {
+
+  if ( soyAdmin ) {
+    return DIRECCION_DE_BUSCAR;
+  }
+
+  return DIRECCION_DE_BUSCAR_PARA_TURNO;
+}
+
+
 engancharElBuscador( {
 
   campo: '#buscar-paciente',
+
+  direccion: direccionDeBusqueda,
 
   alEscribirPoco: () => {
 
@@ -1335,20 +1414,33 @@ engancharElBuscador( {
 
   alResponder: ( pacientes ) => {
 
-    dibujarResultados( pacientes, '#buscar-resultados', elegirPaciente );
+    dibujarResultados(
+      pacientes,
+      '#buscar-resultados',
+      elegirPaciente,
+      soyAdmin,
+    );
 
     // Ninguna coincidencia es el caso que abre el alta: es la única puerta
     // para crear una ficha, y se llega a ella DESPUÉS de haber buscado.
     const nadie = pacientes.length === 0;
 
-    mostrarElAlta( nadie );
+    // 🔒 PERO EL ALTA ES DE ADMIN desde el 2-ene-2027, así que al resto del
+    // plantel no se le ofrece: abrir un formulario que va a rebotar con un 403
+    // es ofrecer una puerta cerrada. Lo que SÍ se le dice es qué hacer.
+    mostrarElAlta( nadie && soyAdmin );
 
     const ayuda = document.querySelector( '#buscar-ayuda' );
 
     ayuda.hidden = !nadie;
 
-    if ( nadie ) {
+    if ( nadie && soyAdmin ) {
       ayuda.textContent = 'No aparece nadie con ese dato. Podés crear la ficha.';
+    }
+
+    if ( nadie && !soyAdmin ) {
+      ayuda.textContent =
+        'No aparece nadie con ese dato. La ficha la crea la administradora.';
     }
   }
 } );
@@ -1490,6 +1582,10 @@ const DIRECCION_DE_LA_BAJA = SUPABASE_URL + '/functions/v1/baja-de-profesional'
 // Quién está mirando. Lo contesta el portero junto con el plantel, y se guarda
 // para una sola cosa: no dibujarle el botón de darse de baja a sí mismo.
 let yoSoy = null;
+
+// Arranca en `false` a propósito y no en `null`: si algo fallara antes de que
+// llegue la agenda, lo que corresponde es el permiso MENOR, no el mayor.
+let soyAdmin = false;
 
 
 /**
@@ -4112,6 +4208,11 @@ engancharElBuscador( {
 
   campo: '#pacientes-buscar',
 
+  // 🔒 ESTA SOLAPA ES SÓLO DE ADMIN —sus tres endpoints contestan 403 al
+  // resto—, así que acá la puerta es siempre la COMPLETA: el correo y el
+  // teléfono son justamente lo que se viene a mirar y a corregir.
+  direccion: () => DIRECCION_DE_BUSCAR,
+
   alEscribirPoco: () => {
 
     document.querySelector( '#pacientes-resultados' ).hidden = true;
@@ -4128,7 +4229,12 @@ engancharElBuscador( {
 
   alResponder: ( pacientes ) => {
 
-    dibujarResultados( pacientes, '#pacientes-resultados', abrirLaFicha );
+    dibujarResultados(
+      pacientes,
+      '#pacientes-resultados',
+      abrirLaFicha,
+      true,
+    );
 
     // ⚠️ ACÁ EL CERO NO ABRE NINGÚN ALTA, al revés que en la carga de un turno:
     // en esta pantalla no hay ficha que crear. Si no está, no hay nada que

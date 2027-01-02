@@ -1,7 +1,7 @@
 // Portero de CB Odontología — endpoint POST /corregir-paciente
 //
-// Corrige los datos de una ficha de paciente que YA EXISTE. Cualquier
-// profesional activo del plantel.
+// Corrige los datos de una ficha de paciente que YA EXISTE. SÓLO ADMIN — hoy,
+// sólo Cecilia.
 //
 // 🔴 POR QUÉ EXISTE, y no es una comodidad: `/privacidad` está PUBLICADA y
 // promete por escrito «corregir los que estén mal, actualizarlos y pedir que
@@ -11,12 +11,20 @@
 // Cecilia no sabe hacer. Una promesa publicada que depende de un rodeo que la
 // persona que atiende no sabe hacer no está cumplida.
 //
-// 🔑 POR QUÉ CUALQUIER PROFESIONAL Y NO SÓLO ADMIN, que es la decisión de
-// permisos de este archivo: corregir un teléfono lo hace quien atiende el
-// teléfono. Es el mismo nivel que `buscar-pacientes`, que ya deja ver esos
-// mismos datos a todo el plantel — pedir admin para cambiar un número que ya
-// se puede leer no protege nada y empuja a que el dato quede mal.
-// APAGAR y SUPRIMIR sí son de admin, y viven en otros dos endpoints: son
+// 🔒 SÓLO ADMIN, y acá estaba escrito lo contrario *(cerrado el 2-ene-2027 por
+// decisión de Juan)*. El argumento viejo se deja, porque no era malo y porque
+// se cayó por un motivo que se puede nombrar: decía que «corregir un teléfono
+// lo hace quien atiende el teléfono; es el mismo nivel que `buscar-pacientes`,
+// que ya deja ver esos mismos datos a todo el plantel — pedir admin para
+// cambiar un número que ya se puede leer no protege nada».
+//
+// 🔴 LO QUE LO TUMBA ES QUE SU PREMISA DEJÓ DE SER CIERTA: `buscar-pacientes`
+// se cerró a admin el mismo día. Con la regla nueva el dato tampoco se puede
+// LEER, así que el «ya se puede leer» que sostenía todo el razonamiento no
+// existe más. No se cambió de opinión sobre el nivel de permiso: se movió el
+// hecho sobre el que se había decidido.
+//
+// APAGAR y SUPRIMIR también son de admin, y viven en otros dos endpoints: son
 // acciones que cambian si la ficha se puede usar, no qué dice.
 //
 // 🔴 LA FICHA LLEGA ENTERA, NO POR CAMPOS SUELTOS, y es una decisión de forma.
@@ -78,6 +86,19 @@ import {
 } from '../_shared/avisos.ts'
 
 
+// Los dos rechazos de la cerradura contestan lo MISMO a propósito: el que
+// prueba no se entera de si no es del plantel, o de si lo es y no es admin.
+// Separarlos le diría cuál de las dos cosas le falta. Es la misma forma que ya
+// usa `plantel-del-panel`.
+function sinAcceso(): Response {
+
+  return Response.json(
+    { error: 'Sin acceso al panel' },
+    { status: 403 },
+  )
+}
+
+
 function falloDeBase(): Response {
 
   return Response.json(
@@ -121,10 +142,14 @@ export default {
       }
 
       if ( !quien ) {
-        return Response.json(
-          { error: 'Sin acceso al panel' },
-          { status: 403 },
-        )
+        return sinAcceso()
+      }
+
+      // 🔴 LA LÍNEA DEL CIERRE A ADMIN, y no hay ninguna otra que la cubra: sin
+      // ella, cualquier profesional con sesión válida reescribe la ficha de
+      // cualquier paciente. El `esAdmin` sale de la cerradura, nunca del pedido.
+      if ( !quien.esAdmin ) {
+        return sinAcceso()
       }
 
       // ── 2. El cuerpo y a quién se corrige ─────────────────────────────────

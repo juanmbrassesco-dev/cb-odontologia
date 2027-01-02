@@ -11,7 +11,7 @@
 // deja un poco más vieja, y una foto vencida es peor que no tenerla porque se
 // lee como un hecho verificado.
 //
-// GENERADA EL 1-ene-2027 (de noche), contra la base real, con:
+// GENERADA EL 2-ene-2027, contra la base real, con:
 //
 //   supabase gen types typescript --linked --schema public
 //
@@ -32,9 +32,23 @@
 //   miró el diff contra el anterior, y recién después se copió. El diff trajo
 //   SOLO lo de abajo y ninguna línea de `graphql_public`.
 //
-// Lo que esta foto suma respecto de la del 1-ene (tarde), y es el cambio
-// entero —se midió sobre el diff—: las CUATRO columnas nuevas de `pacientes`,
-// más su clave foránea.
+// Lo que esta foto suma respecto de la del 1-ene (de noche), y es el cambio
+// entero —se midió sobre el diff—: UN RPC nuevo, `buscar_pacientes_para_turno`,
+// y ninguna columna.
+//
+//   · `buscar_pacientes_para_turno( termino ) → ( id, apellido, nombre )` — el
+//     buscador MÍNIMO, para que todo el plantel pueda encontrar a un paciente
+//     al cargarle un turno sin leerle el correo ni el teléfono. Migración
+//     20270102151538_crear_busqueda_para_turnos.
+//
+// 🔒 Y ACÁ ESTE ARCHIVO HACE DE INSTRUMENTO, no de documentación: el `Returns`
+// de arriba tiene TRES campos, y el de `buscar_pacientes` tiene CINCO. Eso es
+// la prueba —leída de la base, no del código del portero— de que el recorte del
+// correo y el teléfono ocurre en la BASE. Si alguien borrara mañana el filtro
+// del portero, no pasaría nada: el dato no viaja.
+//
+// Lo que había sumado la foto del 1-ene (de noche), y SIGUE VIGENTE: las CUATRO
+// columnas nuevas de `pacientes`, más su clave foránea.
 //
 //   · `activo: boolean` y `fecha_baja: string | null` — la ficha de un
 //     paciente ya se puede APAGAR, que es la regla de siempre del proyecto
@@ -477,6 +491,14 @@ export type Database = {
           id: number
           nombre: string
           telefono: string
+        }[]
+      }
+      buscar_pacientes_para_turno: {
+        Args: { termino: string }
+        Returns: {
+          apellido: string
+          id: number
+          nombre: string
         }[]
       }
       fin_del_turno: {

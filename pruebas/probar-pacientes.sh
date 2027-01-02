@@ -16,8 +16,22 @@
 # `CORREO_DE_PRUEBA` está borrado, así que los avisos van a la casilla real de
 # Cecilia: UNO por el alta de la ficha de prueba y UNO por cada corrección que
 # se guarde de verdad (los casos 11, 13 y 14). Son CUATRO correos.
-# 🔑 Si eso molesta, se pone `CORREO_DE_PRUEBA` antes de correrla y se saca
-# después — es el andamio que existe justo para esto.
+# 🔴 Y ACÁ HABÍA UNA INSTRUCCIÓN QUE NO FUNCIONA, medida el 2-ene-2027: decía
+# «si eso molesta, se pone `CORREO_DE_PRUEBA` antes de correrla y se saca
+# después». **Ponerlo en el `.env` NO DESVÍA NADA.** El `.env` lo leen los
+# scripts que corren acá; el desvío lo decide la Edge Function DESPLEGADA, que
+# lee los secretos de Supabase y no este archivo.
+#
+# ✅ Medido con `supabase secrets list`: `CORREO_DE_PRUEBA` NO está entre los
+# secretos del proyecto. Mientras no esté, los avisos van a la casilla real, haya
+# lo que haya en el `.env` — y el modo de falla es silencioso: el que lo pone
+# creyendo que se protegió manda los correos igual.
+#
+# 🔑 El andamio de verdad son DOS pasos, no uno: `supabase secrets set
+# CORREO_DE_PRUEBA=…` y REDESPLEGAR las funciones que avisan. Y sacarlo son
+# otros dos. Por eso el plan de la fase ⑧ ya decidió que esa maniobra va DENTRO
+# de un script y no a mano sobre producción: a mano, si el comando de vuelta
+# falla, los avisos quedan apuntando a otro lado sin que nada lo diga.
 #
 # Qué hace falta en el `.env`:
 #   - SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY

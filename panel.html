@@ -216,12 +216,15 @@
           Mis horarios</button>
 
         <!--
-          🔑 ÉSTE TAMPOCO SE ESCONDE, igual que «Mis ausencias»: corregir la
-          ficha de un paciente lo puede hacer cualquier profesional activo, que
-          es lo que ya decidió `corregir-paciente` en su encabezado. El que se
-          esconde es «Altas y bajas», que sí es sólo de la admin.
+          🔒 ÉSTE SÍ SE ESCONDE, igual que «Altas y bajas» *(2-ene-2027)*. Acá
+          estaba escrito lo contrario —«lo puede hacer cualquier profesional
+          activo, que es lo que ya decidió `corregir-paciente`»— y quedó viejo
+          el día que las TRES puertas de esta solapa se cerraron a admin.
+          ⚠ Y vale lo mismo que arriba: `hidden` NO es la cerradura. Sin esto,
+          un no-admin vería el botón, entraría, y se comería un 403 por cada
+          cosa que intentara.
         -->
-        <button class="btn btn-2" type="button" id="ir-a-pacientes">
+        <button class="btn btn-2" type="button" id="ir-a-pacientes" hidden>
           Pacientes</button>
       </div>
 
