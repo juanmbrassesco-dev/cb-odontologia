@@ -1,8 +1,24 @@
-# EL ANDAMIO QUE MANDA LOS AVISOS DE PRUEBA A OTRA CASILLA
+# LOS DOS MODOS DE PRUEBA DE LOS AVISOS — desviarlos, o apagarlos del todo
 #
 # ⚠️ ESTE ARCHIVO NO SE EJECUTA SOLO: se hace `source` desde una batería.
-# No tiene `#!/usr/bin/env bash` a propósito — correrlo suelto pondría el desvío
+# No tiene `#!/usr/bin/env bash` a propósito — correrlo suelto pondría el modo
 # y se iría sin sacarlo.
+#
+# 🔴 CADA BATERÍA LLAMA A UNO DE LOS DOS, NUNCA A LOS DOS. Son el mismo secreto
+# con dos valores, así que son excluyentes por naturaleza:
+#
+#   desviar_los_avisos   los avisos SALEN, a la casilla de prueba.
+#                        Protege la bandeja de Cecilia. GASTA CUPO.
+#                        → la usan las baterías que MIDEN el correo.
+#
+#   apagar_los_avisos    los avisos NO SALEN. No gasta nada.
+#                        → la usan las que miden permisos, códigos de estado,
+#                          formas de pedido o escrituras en la base.
+#
+# 🔴 CÓMO SE ELIGE, y la pregunta es una sola: **¿esta batería afirma algo sobre
+# `avisoSalio`?** Si sí, va `desviar_los_avisos` — con los avisos apagados ese
+# campo devuelve `true` sin que salga nada, o sea que la afirmación daría verde
+# sin medir. Si no lo mira, va `apagar_los_avisos` y la corrida sale gratis.
 #
 # 🔴 QUÉ PROBLEMA RESUELVE. Las baterías crean fichas y turnos de mentira, y el
 # sistema manda un correo de verdad por cada uno. Desde que el dominio quedó
@@ -105,10 +121,50 @@ desviar_los_avisos () {
 }
 
 
-reponer_los_avisos () {
+apagar_los_avisos () {
+
+  # 🔴 LA RED SE PONE ANTES DE CREAR EL PELIGRO, por el mismo motivo exacto que
+  # en `desviar_los_avisos`: el 2-ene-2027 el `trap` se instalaba después y una
+  # verificación fallida salió por un `exit 1` dejando el modo puesto en
+  # producción. Acá el peligro es PEOR que allá —con esto puesto nadie recibe
+  # nada— así que la red va primero sí o sí.
+  trap reponer_los_avisos EXIT
 
   echo "───────────────────────────────────────────────────────────────"
-  echo "▶ Sacando el desvío: los avisos vuelven a sus destinatarios"
+  echo "▶ Apagando los avisos: esta corrida NO manda ni un correo"
+
+  supabase secrets set "CORREO_DE_PRUEBA=NINGUNO" > /dev/null
+
+  # La verificación decide si la batería corre, igual que en el desvío. Acá el
+  # modo de falla es al revés y hay que leerlo así: si el secreto NO quedó
+  # puesto, los avisos salen de verdad y a sus destinatarios REALES — peor que
+  # el desvío ausente, porque acá no hay ninguna casilla de prueba de por medio.
+  if hay_secreto CORREO_DE_PRUEBA; then
+    echo "  ✅ puesto y verificado contra la lista de secretos"
+  else
+    echo "  ❌ NO quedó puesto. La batería NO corre: con el modo ausente, cada"
+    echo "     ficha de prueba le dispara un correo REAL a su destinatario."
+    exit 1
+  fi
+
+  echo
+  echo "  ⚠️  Y LO QUE ESTA CORRIDA NO PUEDE MEDIR, dicho acá y no en un"
+  echo "      comentario: \`avisoSalio\` va a devolver \`true\` sin que salga"
+  echo "      ningún correo. Si ves un caso en verde que afirma sobre ese"
+  echo "      campo, ese verde NO MIDIÓ NADA — esa batería tenía que haber"
+  echo "      llamado a \`desviar_los_avisos\`, no a ésta."
+  echo
+}
+
+
+reponer_los_avisos () {
+
+  # 🔑 SIRVE A LOS DOS MODOS SIN UNA SOLA LÍNEA DE DIFERENCIA, porque los dos
+  # son el MISMO secreto: sacarlo devuelve los avisos a sus destinatarios, sea
+  # que estuvieran desviados o apagados. Es la razón de fondo para no haber
+  # hecho un secreto nuevo.
+  echo "───────────────────────────────────────────────────────────────"
+  echo "▶ Sacando el modo de prueba: los avisos vuelven a sus destinatarios"
 
   supabase secrets unset CORREO_DE_PRUEBA > /dev/null
 

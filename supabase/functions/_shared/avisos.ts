@@ -1244,6 +1244,50 @@ export function armarMensajes( datos: DatosDelAviso, motivo: MotivoDelAviso ): M
 }
 
 
+// EL VALOR RESERVADO QUE APAGA LOS AVISOS DEL TODO.
+//
+// 🔴 QUÉ PROBLEMA RESUELVE, y no es el mismo que el desvío. El desvío protege
+// la BANDEJA de Cecilia: los avisos salen igual, sólo cambian de destinatario.
+// Lo que no protege es el CUPO — y el plan gratuito de Resend son 100 correos
+// por día calendario UTC, contando los recibidos, y contando CADA destinatario
+// de copia oculta como uno aparte. Una batería que corre veinte veces mientras
+// se construye una pantalla se come el cupo del día, y el día que se acaba un
+// aviso de un turno REAL recibe un 429 y Resend NO lo encola ni lo reintenta:
+// se pierde.
+//
+// 🔑 POR QUÉ ES UN VALOR DEL MISMO SECRETO Y NO UN SECRETO NUEVO: porque el
+// `trap` que lo pone, lo verifica y lo saca YA ESTÁ ESCRITO en
+// `pruebas/desviar-los-avisos.sh`, y ya se rompió una vez y se arregló (2-ene,
+// el desvío quedó puesto en producción). Un secreto nuevo es un segundo
+// mecanismo que hay que volver a aprender a no olvidarse. Los dos modos son
+// excluyentes por naturaleza: el secreto tiene un solo valor.
+//
+// 🔴 EL COSTO, ESCRITO ACÁ PORQUE NO SE PUEDE DESCUBRIR LEYENDO EL CÓDIGO DE
+// UNA BATERÍA: con este modo puesto, `avisoSalio` DEVUELVE `true` SIN QUE SALGA
+// NINGÚN CORREO. O sea que es MENTIRA. Una batería que afirme sobre ese campo
+// da verde sin haber medido nada, que es justo el falso verde que la fila 7 de
+// la § 14 existe para cerrar.
+//
+// ⚠ POR ESO LA ELECCIÓN ES EXPLÍCITA Y VIVE EN LA BATERÍA, no acá: cada una
+// llama a `desviar_los_avisos` o a `apagar_los_avisos`, nunca a las dos, y la
+// segunda avisa a gritos en su salida que `avisoSalio` no significa nada
+// durante esa corrida. Las que miden el correo usan la primera; las que miden
+// permisos, formas de pedido, códigos de estado o escrituras en la base —que
+// son casi todas— usan la segunda y hoy lo pagan sin necesidad.
+//
+// 🔴 Y EL RIESGO QUE QUEDA ES PEOR QUE EL DEL DESVÍO, dicho antes de que pase:
+// si esto queda puesto en producción, NADIE RECIBE NADA Y NO FALLA CON ERROR.
+// El desvío al menos entrega en algún lado. Por eso `reponer_los_avisos` lo
+// verifica contra la lista de secretos y grita si no se fue.
+export const AVISOS_SIN_SALIR = 'NINGUNO'
+
+
+function avisosApagados(): boolean {
+
+  return delEntorno( 'CORREO_DE_PRUEBA' ) === AVISOS_SIN_SALIR
+}
+
+
 // LOS DOS ANDAMIOS, EN UN SOLO LUGAR — el desvío a la casilla de prueba y la
 // copia oculta.
 //
@@ -1257,6 +1301,15 @@ export function armarMensajes( datos: DatosDelAviso, motivo: MotivoDelAviso ): M
 // principio —está escrito arriba de todo—: lo que tiene que valer para TODOS
 // los avisos vive en un solo lugar, o el día que se agregue uno se olvida.
 function conLosAndamiosPuestos( mensajes: Mensaje[] ): Mensaje[] {
+
+  // 🔑 CON LOS AVISOS APAGADOS NO SE LES TOCA NADA, y es a propósito: vestir
+  // mensajes que no se van a mandar es trabajo que nadie va a ver, y dejarlos
+  // crudos hace que el renglón del registro cuente los avisos REALES que habrían
+  // salido —sin el desvío encima ni la copia oculta sumada—. El número del
+  // registro es, entonces, el cupo que esa corrida se habría gastado.
+  if ( avisosApagados() ) {
+    return mensajes
+  }
 
   const casillaDePrueba = delEntorno( 'CORREO_DE_PRUEBA' )
 
@@ -1328,6 +1381,25 @@ export async function enviarAvisos(
 // cambie la clave, la URL o el manejo del fallo. Lo que se repite no es el
 // texto: es la decisión de NO LANZAR NUNCA, que es lo que protege a la reserva.
 async function mandarElLote( mensajes: Mensaje[] ): Promise< boolean > {
+
+  // 🔴 LA PUERTA DEL MODO `NINGUNO`, Y VA ARRIBA DE TODO A PROPÓSITO: en este
+  // archivo hay UN SOLO `fetch` contra Resend —el de más abajo—, así que este
+  // `return` es la única manera de no llegar a él. Puesta más abajo, cualquier
+  // camino nuevo que alguien agregue la saltearía sin enterarse.
+  //
+  // ⚠ DEVUELVE `true`, Y ES MENTIRA A PROPÓSITO: el endpoint tiene que
+  // comportarse igual que en producción, porque lo que la batería está midiendo
+  // es el endpoint, no el correo. El costo está escrito entero arriba, donde
+  // vive `AVISOS_SIN_SALIR`.
+  if ( avisosApagados() ) {
+
+    console.log(
+      `avisos: MODO ${ AVISOS_SIN_SALIR } — ${ mensajes.length } aviso(s) NO se`
+      + ' mandaron, y el cupo de Resend no se tocó',
+    )
+
+    return true
+  }
 
   const clave = delEntorno( 'RESEND_API_KEY' )
 
