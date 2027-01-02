@@ -46,6 +46,7 @@ import {
   LARGO_MAXIMO_CORREO,
   LARGO_MAXIMO_DNI,
   LARGO_MAXIMO_NOMBRE,
+  pareceCorreo,
   textoLimpio,
 } from '../_shared/texto.ts'
 
@@ -71,20 +72,6 @@ function pedidoInvalido( detalle: string ): Response {
     { error: detalle },
     { status: 400 },
   )
-}
-
-
-// La comprobación más floja que sirve: algo, un arroba, algo con un punto.
-//
-// 🔑 A PROPÓSITO NO ES UNA EXPRESIÓN EXHAUSTIVA. Las direcciones válidas según
-// la norma incluyen cosas que ninguna regex corta valida bien, y cada intento
-// de cubrirlas termina rechazando correos reales — que es el peor error
-// posible acá: dejar a un paciente afuera por un apellido con tilde o un
-// dominio raro. Lo que de verdad verifica una dirección es que alguien
-// conteste, y de eso se encarga el doble opt-in.
-function pareceCorreo( valor: string ): boolean {
-
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( valor )
 }
 
 

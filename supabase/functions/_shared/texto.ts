@@ -46,3 +46,24 @@ export function textoLimpio(
 
   return limpio
 }
+
+
+// La comprobación más floja que sirve: algo, un arroba, algo con un punto.
+//
+// 🔑 A PROPÓSITO NO ES UNA EXPRESIÓN EXHAUSTIVA. Las direcciones válidas según
+// la norma incluyen cosas que ninguna regex corta valida bien, y cada intento
+// de cubrirlas termina rechazando correos reales — que es el peor error
+// posible acá: dejar a un paciente afuera por un apellido con tilde o un
+// dominio raro. Lo que de verdad verifica una dirección es que alguien
+// conteste, y de eso se encarga el doble opt-in.
+//
+// 🔴 POR QUÉ SUBIÓ ACÁ EL 2-ene-2027. Nació privada adentro de
+// `paciente-del-panel`, que era el único endpoint que recibía un correo
+// tipeado. Con `corregir-paciente` son dos, y es exactamente el caso que el
+// encabezado de este archivo describe: dos copias de una validación no fallan,
+// se desincronizan. Una afloja la regla, la otra no, y el mismo correo entra
+// por el alta y rebota por la corrección sin que nada avise.
+export function pareceCorreo( valor: string ): boolean {
+
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( valor )
+}

@@ -199,7 +199,7 @@ function cuandoElDia( inicio: string ): string {
 // que permite que el que dibuja no tenga que deducirlo: una ficha se dibuja como
 // tabla, un párrafo como párrafo, y una acción como botón.
 
-type RenglonDeFicha = {
+export type RenglonDeFicha = {
   etiqueta: string
   valor: string
 }
@@ -1395,10 +1395,16 @@ async function mandarElLote( mensajes: Mensaje[] ): Promise< boolean > {
 // ahí los avisos de esa persona le llegan a un desconocido. Este correo es la
 // RELECTURA de lo que se tipeó.
 //
-// 🔴 Y ES LA ÚNICA VENTANA QUE HAY: el sistema todavía no sabe editar la ficha
-// de un paciente —no existe ningún `update` sobre `pacientes`—, así que el
-// momento del alta es el único en que el error es barato, porque la ficha
+// 🔴 Y ERA LA ÚNICA VENTANA QUE HABÍA: el sistema no sabía editar la ficha de
+// un paciente —no existía ningún `update` sobre `pacientes`—, así que el
+// momento del alta era el único en que el error es barato, porque la ficha
 // todavía no tiene turnos colgando.
+//
+// 🏁 DESDE EL 2-ene-2027 YA NO ES LA ÚNICA: existe `POST /corregir-paciente`.
+// Pero el motivo de arriba NO caducó, y por eso se conserva entero — sigue
+// siendo la ventana BARATA. Corregir después obliga a buscar la ficha, y si
+// entretanto el correo mal tipeado recibió un aviso, ese correo ya salió y no
+// vuelve.
 export type DatosDelAltaDePaciente = {
   nombre: string
   apellido: string
@@ -1492,6 +1498,117 @@ export async function enviarAvisoDeAlta(
 ): Promise< boolean > {
 
   const mensajes = armarAvisoDeAlta( datos )
+
+  if ( mensajes.length === 0 ) {
+    return false
+  }
+
+  return await mandarElLote( mensajes )
+}
+
+
+// ─── EL AVISO DE QUE SE CORRIGIÓ UNA FICHA ───────────────────────────────────
+//
+// 🔴 PARA QUÉ EXISTE, y no es el mismo motivo que el del alta. El del alta es
+// una RELECTURA: le muestra a Cecilia lo que acaba de tipear para que cace el
+// dedo mientras la ficha todavía no tiene turnos. Éste es un RASTRO: dice que
+// alguien tocó una ficha que ya existía, qué campos y quién. Las dos columnas
+// `actualizado_en` y `actualizado_por` guardan lo mismo adentro de la base,
+// pero nadie las mira — para verlas hay que entrar al Table Editor, que es el
+// rodeo que el panel vino a eliminar.
+//
+// 🔴 VA SÓLO AL CONSULTORIO, igual que el alta y por el mismo motivo: el
+// paciente no pidió el cambio —lo pidió por teléfono o en persona, y ya sabe
+// que lo pidió— y mandárselo a la dirección recién corregida no probaría nada.
+// El caso que preocupa sigue siendo una dirección mal tipeada QUE EXISTE.
+export type DatosDeLaCorreccion = {
+  nombre: string
+  apellido: string
+  // Los campos que CAMBIARON, con el valor NUEVO. Si viene vacío, no hay aviso
+  // que mandar: lo decide el endpoint antes de llamar acá.
+  cambios: RenglonDeFicha[]
+  // Quién la corrigió, con nombre y apellido. Sale de `quienPide`, o sea del
+  // token firmado, nunca del cuerpo del pedido.
+  porQuien: string
+}
+
+
+// 🔴 EL VALOR VIEJO NO VIAJA, Y ES UNA DECISIÓN. Un aviso que dijera «el
+// teléfono pasó de X a Y» duplicaría el dato personal en un buzón de Gmail que
+// no controlamos: quedarían los dos números donde antes quedaba uno. Para lo
+// que este correo tiene que lograr —avisar que la ficha cambió y contra qué
+// quedó— el valor nuevo alcanza. El viejo, si alguna vez hace falta, está en
+// el respaldo de esa noche.
+function avisoDeCorreccion(
+  datos: DatosDeLaCorreccion,
+  remitente: string,
+  destino: string,
+): Mensaje {
+
+  const quien = `${ datos.nombre } ${ datos.apellido }`
+
+  const cuerpo: CuerpoDelCorreo = {
+    titular: 'Se corrigió una ficha de paciente.',
+    bloques: [
+      {
+        tipo: 'ficha',
+        renglones: [
+          {
+            etiqueta: 'Paciente',
+            valor: quien,
+          },
+          ...datos.cambios,
+        ],
+      },
+      {
+        tipo: 'parrafo',
+        texto: `La corrigió ${ datos.porQuien }. Los valores de arriba son los`
+          + ' que quedaron guardados; los campos que no figuran no se tocaron.',
+      },
+    ],
+    pie: FIRMA,
+  }
+
+  return {
+    from: remitente,
+    to: [ destino ],
+    subject: `Ficha corregida — ${ quien }`,
+    text: aTexto( cuerpo ),
+    html: aHtml( cuerpo ),
+  }
+}
+
+
+// 🔧 EXPORTADA PARA EL INSTRUMENTO, igual que `armarMensajes` y
+// `armarAvisoDeAlta`: `tools/armar-prueba-correos.ts` la usa para mostrar el
+// correo sin mandarlo.
+export function armarAvisoDeCorreccion(
+  datos: DatosDeLaCorreccion,
+): Mensaje[] {
+
+  const remitente = delEntorno( 'CORREO_REMITENTE' ) ?? REMITENTE_DE_PRUEBA
+  const consultorio = delEntorno( 'CORREO_DEL_CONSULTORIO' )
+
+  if ( !consultorio ) {
+    console.error(
+      'avisos: falta CORREO_DEL_CONSULTORIO, la corrección no se avisa',
+    )
+    return []
+  }
+
+  return conLosAndamiosPuestos( [
+    avisoDeCorreccion( datos, remitente, consultorio ),
+  ] )
+}
+
+
+// Manda el aviso de la corrección. Como todo lo de este archivo, NUNCA lanza:
+// una ficha ya corregida no se vuelve atrás porque el correo no salga.
+export async function enviarAvisoDeCorreccion(
+  datos: DatosDeLaCorreccion,
+): Promise< boolean > {
+
+  const mensajes = armarAvisoDeCorreccion( datos )
 
   if ( mensajes.length === 0 ) {
     return false
