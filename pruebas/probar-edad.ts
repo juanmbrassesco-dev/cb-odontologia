@@ -1,4 +1,5 @@
-// SONDA LOCAL DE `edadEnAnios` — corre sin tocar la base ni internet.
+// SONDA LOCAL DE LA FECHA DE NACIMIENTO — corre sin tocar la base ni
+// internet. Mide las DOS funciones de `_shared/edad.ts`: la edad y el rango.
 //
 //     deno run pruebas/probar-edad.ts
 //
@@ -23,7 +24,10 @@
 // `edadEnAnios`, el chequeo no es correr esto: es volver a romperlo y ver que
 // esta sonda se entere.
 
-import { edadEnAnios } from '../supabase/functions/_shared/edad.ts'
+import {
+  edadEnAnios,
+  motivoDeFechaDeNacimientoInvalida,
+} from '../supabase/functions/_shared/edad.ts'
 
 let bien = 0
 let mal = 0
@@ -96,6 +100,58 @@ caso( 'nació el 29-feb-1988, hoy 1-mar-2027', 39,
 caso( 'sin fecha',   null, edadEnAnios( null, mediodia ) )
 caso( 'texto vacío', null, edadEnAnios( '', mediodia ) )
 
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  EL RANGO — `motivoDeFechaDeNacimientoInvalida`
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// 🔴 EL CASO QUE JUSTIFICA QUE ESTO SEA UNA SONDA LOCAL Y NO UN CASO MÁS DE LA
+// BATERÍA es el primero de abajo, y es el mismo agujero que la edad: a las
+// 22:30 de Santa Fe, en UTC YA ES EL DÍA SIGUIENTE. Un portero que mire el
+// reloj en UTC acepta como «de hoy» una fecha que en el consultorio todavía es
+// MAÑANA — y una fecha de nacimiento de mañana no existe.
+//
+// **Eso es lo que tumbaría la función, así que es lo que se mide.** La batería
+// contra producción no puede verlo salvo que se la corra en esas tres horas.
+
+const sinMotivo = null
+
+caso( 'a las 22:30 del 2, una fecha del 3 es FUTURA',
+      'La fecha de nacimiento no puede ser posterior a hoy',
+      motivoDeFechaDeNacimientoInvalida( '2027-01-03', nocheDeSantaFe ) )
+
+caso( 'a las 22:30 del 2, una fecha del 2 ES VÁLIDA (nació hoy)',
+      sinMotivo,
+      motivoDeFechaDeNacimientoInvalida( '2027-01-02', nocheDeSantaFe ) )
+
+
+// ── El control positivo: sin él, una función que rechace TODO daría verde ───
+
+caso( 'una fecha normal pasa',
+      sinMotivo,
+      motivoDeFechaDeNacimientoInvalida( '1987-01-03', mediodia ) )
+
+
+// ── El tope por arriba, que es el tipeo que de verdad pasa ──────────────────
+//
+// `1892` por `1992`: dos dígitos cruzados. 135 años es absurdo y 119 no.
+
+caso( 'nacido en 1892 — más de 120 años',
+      'La fecha de nacimiento no puede ser de hace más de 120 años',
+      motivoDeFechaDeNacimientoInvalida( '1892-03-04', mediodia ) )
+
+caso( 'nacido hace 119 años — entra',
+      sinMotivo,
+      motivoDeFechaDeNacimientoInvalida( '1908-03-04', mediodia ) )
+
+
+// 🔑 EL BORDE EXACTO, que es donde viven los errores de «por uno»: 120 años
+// cumplidos PASA y 121 no. El `>` de la función es lo que decide esto, y si
+// alguien lo cambiara por `>=` este caso es el único que se enteraría.
+
+caso( 'justo 120 años cumplidos — entra',
+      sinMotivo,
+      motivoDeFechaDeNacimientoInvalida( '1907-01-01', mediodia ) )
 
 console.log( `\n${ bien } en verde · ${ mal } en rojo` )
 

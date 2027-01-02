@@ -1,4 +1,11 @@
-// LA EDAD — una sola función, y el único lugar del proyecto donde se calcula.
+// LA FECHA DE NACIMIENTO — la edad que sale de ella, y el rango que se le
+// acepta. Es el único lugar del proyecto donde se calcula cualquiera de las dos.
+//
+// ⚠ ESTE ARCHIVO ABRÍA DICIENDO «LA EDAD — una sola función», y el renglón se
+// corrige en vez de borrarse: eran dos funciones desde el tramo C y la primera
+// línea seguía prometiendo una. Viven juntas porque las dos tienen que
+// contestar contra el MISMO «hoy» —el de Santa Fe, no el del servidor—, y
+// separarlas duplicaría ese paso, que es justo el que se equivoca solo.
 //
 // Qué es: dada una fecha de nacimiento, contesta cuántos años CUMPLIDOS tiene
 // esa persona hoy en Santa Fe.
@@ -82,4 +89,64 @@ export function edadEnAnios(
   }
 
   return anios
+}
+
+
+// ─── EL RANGO QUE SE ACEPTA ──────────────────────────────────────────────────
+//
+// 🔴 ESTA ES LA SEGUNDA DE LAS TRES CAPAS, y es LA QUE MANDA: la base tapa lo
+// que entra por un costado y la pantalla pone el error donde se tipeó, pero
+// ésta es la única que no se puede saltear. Un campo obligatorio del navegador
+// no frena a nadie con un token. Es la misma repartija, escrita igual, que ya
+// sostiene al teléfono en `telefono.ts`.
+//
+// 🔴 Y ES LA CAPA QUE TIENE LAS DOS MITADES. La base se quedó con el piso solo
+// —un `check` no puede mirar qué día es hoy, ver la migración
+// `20270102185012_acotar_fecha_de_nacimiento`—, así que «no futura» existe acá
+// o no existe en ningún lado del lado del servidor.
+const ANIOS_MAXIMOS = 120
+
+
+/**
+ * ¿Por qué esta fecha NO puede ser una fecha de nacimiento? Devuelve el motivo
+ * en castellano y listo para mostrar, o `null` si la fecha está bien.
+ *
+ * 🔑 DEVUELVE EL MOTIVO Y NO UN `true`/`false` A PROPÓSITO: quien llama
+ * contesta un 400 con un detalle, y el detalle tiene que decir CUÁL de las dos
+ * reglas se rompió. «Fecha inválida» manda a quien carga la ficha a adivinar
+ * entre un año futuro y un año demasiado viejo.
+ *
+ * ⚠ ESPERA LA FORMA YA VALIDADA (`AAAA-MM-DD`). El control de forma es
+ * `esFechaValida`, de `disponibilidad.ts`, y va ANTES que ésta: sin eso, un
+ * texto cualquiera se compararía como texto y pasaría por bueno.
+ */
+export function motivoDeFechaDeNacimientoInvalida(
+  fechaNacimiento: string,
+  ahora: Date,
+): string | null {
+
+  // 🔴 «HOY» ES EL DÍA DEL CONSULTORIO, NO EL DEL SERVIDOR, que corre en UTC.
+  // Sin esta línea, entre las 21:00 y la medianoche de Santa Fe el portero
+  // rechazaría por «futura» la fecha de un bebé nacido hoy — y al revés,
+  // aceptaría un mañana. Tres horas por día, todos los días, sin un error.
+  const hoy = fechaEnSantaFe( ahora )
+
+  // Las dos fechas son texto `AAAA-MM-DD`, y en esa forma el orden alfabético
+  // ES el orden del almanaque: el año va primero y todo viene con ceros
+  // adelante. Por eso acá se comparan como texto y no hace falta convertirlas.
+  if ( fechaNacimiento > hoy ) {
+    return 'La fecha de nacimiento no puede ser posterior a hoy'
+  }
+
+  // Se apoya en la función de arriba en vez de restar años a mano. Es el mismo
+  // motivo por el que la edad vive acá: dos cuentas de la misma edad no se
+  // rompen, se desincronizan — y una de las dos terminaría aceptando por un
+  // día lo que la otra rechaza.
+  const anios = edadEnAnios( fechaNacimiento, ahora )
+
+  if ( anios !== null && anios > ANIOS_MAXIMOS ) {
+    return `La fecha de nacimiento no puede ser de hace más de ${ ANIOS_MAXIMOS } años`
+  }
+
+  return null
 }

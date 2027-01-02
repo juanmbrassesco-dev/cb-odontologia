@@ -49,6 +49,10 @@ import type { Database } from '../_shared/tipos-de-la-base.ts'
 import { quienPide } from '../_shared/quien-pide.ts'
 
 import { esFechaValida } from '../_shared/disponibilidad.ts'
+import {
+  edadEnAnios,
+  motivoDeFechaDeNacimientoInvalida,
+} from '../_shared/edad.ts'
 
 import {
   LARGO_MAXIMO_CORREO,
@@ -221,6 +225,11 @@ export default {
         }
       }
 
+      // EL RELOJ, una sola vez: lo usa la validación de rango de la fecha de
+      // nacimiento. Se lee acá y se pasa por parámetro, nunca adentro de la
+      // función que compara — ver el comentario de abajo.
+      const ahora = new Date()
+
       let fechaNacimiento: string | null = null
 
       if (
@@ -235,6 +244,28 @@ export default {
           return pedidoInvalido(
             'La fecha de nacimiento va en formato AAAA-MM-DD',
           )
+        }
+
+
+        // ── EL RANGO, que es la mitad que la base no puede mirar ───────────
+        //
+        // La forma ya se validó arriba; esto pregunta si esa fecha PUEDE ser
+        // una fecha de nacimiento. Hasta el tramo C no se preguntaba, y un
+        // `1850-03-04` entraba sin una queja.
+        //
+        // 🔴 EL INSTANTE SE LEE UNA SOLA VEZ Y SE PASA DE MANO EN MANO, que es
+        // la regla que ya sostienen `edadEnAnios` y `fechaEnSantaFe`: una
+        // función que mira el reloj por su cuenta devuelve algo distinto cada
+        // vez que se la llama y no se la puede probar. La sonda local
+        // `pruebas/probar-edad.ts` se para a las 22:30 de Santa Fe gracias a
+        // esto.
+        const motivo = motivoDeFechaDeNacimientoInvalida(
+          cuerpo.fecha_nacimiento,
+          ahora,
+        )
+
+        if ( motivo ) {
+          return pedidoInvalido( motivo )
         }
 
         fechaNacimiento = cuerpo.fecha_nacimiento
@@ -317,7 +348,16 @@ export default {
 
       return Response.json(
         {
-          paciente: alta.data,
+          // La misma forma que contesta `ficha-del-paciente`: la edad va ADENTRO
+          // del paciente y se calcula en el portero, nunca en la pantalla.
+          //
+          // 🔑 VIAJA LA EDAD Y NO LA FECHA, y es el mismo criterio que la
+          // agenda: el número de años no identifica a nadie; la fecha exacta
+          // sí. Un dato que no sale no se puede filtrar por accidente mañana.
+          paciente: {
+            ...alta.data,
+            edad: edadEnAnios( fechaNacimiento, ahora ),
+          },
           avisoSalio: avisoSalio,
         },
         { status: 201 },

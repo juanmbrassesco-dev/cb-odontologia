@@ -67,6 +67,7 @@ import type { Database } from '../_shared/tipos-de-la-base.ts'
 import { quienPide } from '../_shared/quien-pide.ts'
 
 import { esFechaValida } from '../_shared/disponibilidad.ts'
+import { motivoDeFechaDeNacimientoInvalida } from '../_shared/edad.ts'
 
 import {
   LARGO_MAXIMO_CORREO,
@@ -304,6 +305,12 @@ export default {
         }
       }
 
+      // EL RELOJ, una sola vez para todo el pedido: lo miran la validación de
+      // rango de la fecha de nacimiento y el `actualizado_en` de más abajo.
+      // Dos lecturas del reloj en el mismo pedido pueden caer en días
+      // distintos —a la medianoche— y nada avisaría.
+      const ahora = new Date()
+
       let fechaNacimiento: string | null = null
 
       if (
@@ -319,6 +326,28 @@ export default {
           return pedidoInvalido(
             'La fecha de nacimiento va en formato AAAA-MM-DD',
           )
+        }
+
+
+        // ── EL RANGO, que es la mitad que la base no puede mirar ───────────
+        //
+        // La forma ya se validó arriba; esto pregunta si esa fecha PUEDE ser
+        // una fecha de nacimiento. Hasta el tramo C no se preguntaba, y un
+        // `1850-03-04` entraba sin una queja.
+        //
+        // 🔴 EL INSTANTE SE LEE UNA SOLA VEZ Y SE PASA DE MANO EN MANO, que es
+        // la regla que ya sostienen `edadEnAnios` y `fechaEnSantaFe`: una
+        // función que mira el reloj por su cuenta devuelve algo distinto cada
+        // vez que se la llama y no se la puede probar. La sonda local
+        // `pruebas/probar-edad.ts` se para a las 22:30 de Santa Fe gracias a
+        // esto.
+        const motivo = motivoDeFechaDeNacimientoInvalida(
+          cuerpo.fecha_nacimiento,
+          ahora,
+        )
+
+        if ( motivo ) {
+          return pedidoInvalido( motivo )
         }
 
         fechaNacimiento = cuerpo.fecha_nacimiento
@@ -399,7 +428,7 @@ export default {
           telefono: telefono,
           dni: dni,
           fecha_nacimiento: fechaNacimiento,
-          actualizado_en: new Date().toISOString(),
+          actualizado_en: ahora.toISOString(),
           actualizado_por: quien.id,
         } )
         .eq( 'id', pacienteId )

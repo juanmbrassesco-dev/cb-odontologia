@@ -1,0 +1,45 @@
+-- ACOTAR LA FECHA DE NACIMIENTO — el piso, y sólo el piso.
+--
+-- QUÉ PROTEGE: que no entre una fecha de nacimiento del siglo XIX. Hoy un
+-- `1850-03-04` entra sin chistar, y el tipeo que de verdad pasa es `1892` por
+-- `1992` -- dos dígitos cruzados en un campo que se llena a mano.
+--
+-- 🔴 ESTA ES UNA DE LAS TRES CAPAS, y es la que cubre lo que las otras no
+-- pueden: lo que entre POR UN COSTADO -- una importación, un `insert` a mano
+-- desde el dashboard, un script de prueba. Es la misma repartija que quedó
+-- escrita para el teléfono: la base para el costado, el portero para las
+-- puertas (un campo obligatorio del navegador no frena a nadie con un token),
+-- y la pantalla para que el error aparezca donde se escribió la fecha.
+--
+-- 🔴 POR QUÉ ACÁ VA EL PISO Y NO EL TECHO, que es la mitad que falta y la
+-- decisión de esta migración:
+--
+--   «No futura» NO PUEDE VIVIR EN UN `check`. Necesita mirar qué día es hoy, y
+--   un `check` sólo admite expresiones inmutables -- es el mismo muro que hizo
+--   imposible la columna generada con la edad (`42P17: generation expression is
+--   not immutable`). Postgres lo rechaza al crear la restricción, no después.
+--
+--   Y UN TECHO CON FECHA FIJA SERÍA PEOR QUE NO TENERLO: una restricción del
+--   tipo `<= '2030-01-01'` es una bomba con temporizador -- el día que llegue,
+--   la base empieza a rechazar recién nacidos, y el error aparece en la cara de
+--   quien carga una ficha legítima. Un piso fijo no tiene ese problema: el
+--   tiempo sólo lo vuelve más holgado.
+--
+-- Por eso «no futura» vive en el portero y en la pantalla, que son las dos
+-- capas que sí pueden mirar el reloj, y acá queda el piso solo.
+--
+-- ⚠ EL VACÍO SIGUE ENTRANDO, y hace falta que entre: casi ninguna ficha tiene
+-- la fecha cargada todavía. En SQL, comparar contra un valor ausente no da
+-- "falso", da "no sé", y un `check` sólo rechaza lo que da falso. Por eso una
+-- columna opcional y una regla sobre ella conviven sin excepciones escritas --
+-- está explicado igual en `20260816204813_agregar_fin_maximo_a_horarios`.
+--
+-- 📌 POR QUÉ 1900 Y NO «120 AÑOS»: el tope de 120 años es relativo a hoy y
+-- vive en el portero. Acá hace falta un número que no se mueva, y 1900 está
+-- holgadamente por debajo de cualquier paciente posible -- la persona más vieja
+-- verificada de la historia nació en 1875. El piso no es el tope fino: es el
+-- absurdo.
+
+alter table public.pacientes
+  add constraint pacientes_fecha_nacimiento_valida
+    check ( fecha_nacimiento >= date '1900-01-01' );

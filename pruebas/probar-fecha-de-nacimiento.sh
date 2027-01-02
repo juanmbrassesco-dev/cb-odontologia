@@ -517,16 +517,135 @@ probar_codigo "Una fecha que no existe (2027-13-45) → 400" \
 
 
 # ══════════════════════════════════════════════════════════════════════
+#  EL RANGO — tramo C (2-ene-2027)
+# ══════════════════════════════════════════════════════════════════════
+#
+# 🔴 ESTOS CASOS SON LA DEUDA QUE EL TRAMO B DEJÓ ESCRITA ACÁ MISMO: hasta hoy
+# `corregir-paciente` validaba la FORMA y no el RANGO, así que un `1850-03-04`
+# entraba sin una queja. La validación quedó en TRES capas —el `check` de la
+# base pone el piso, el portero las dos mitades, la pantalla el aviso donde se
+# tipeó— y acá se mide la del medio, que es la única que no se puede saltear.
+#
+# 🔑 LAS DOS FECHAS LAS CALCULA POSTGRES, por lo mismo que las tres de arriba:
+# sabe de bisiestos y de meses de distinto largo, y `date -v` sólo existe en
+# macOS.
+
+BORDES=$(
+  consultar "
+    select
+      ( date '$HOY_EN_SANTA_FE' + interval '1 day'   )::date::text as manana,
+      ( date '$HOY_EN_SANTA_FE' - interval '130 years' )::date::text as hace_130,
+      ( date '$HOY_EN_SANTA_FE' - interval '120 years' )::date::text as hace_120;
+  "
+)
+
+MANANA=$(   echo "$BORDES" | jq -r '.[0].manana' )
+HACE_130=$( echo "$BORDES" | jq -r '.[0].hace_130' )
+HACE_120=$( echo "$BORDES" | jq -r '.[0].hace_120' )
+
+echo "═══════════════════════════════════════════════════════════════"
+echo "  Mañana: $MANANA · hace 130 años: $HACE_130 · hace 120: $HACE_120"
+echo "═══════════════════════════════════════════════════════════════"
+echo
+
+
+cuerpo_con_fecha () {
+
+  echo "$LEIDA" \
+  | jq -c --arg f "$1" '{
+      paciente_id:      .id,
+      nombre:           .nombre,
+      apellido:         .apellido,
+      email:            .email,
+      telefono:         "3420000005",
+      dni:              .dni,
+      fecha_nacimiento: $f
+    }'
+}
+
+
+probar_codigo "Corregir con una fecha FUTURA ($MANANA) → 400" \
+  "400" "POST" "corregir-paciente" "$( cuerpo_con_fecha "$MANANA" )"
+
+probar_codigo "Corregir con una fecha de hace 130 años ($HACE_130) → 400" \
+  "400" "POST" "corregir-paciente" "$( cuerpo_con_fecha "$HACE_130" )"
+
+
+# 🔴 EL CONTROL POSITIVO DEL BORDE, y sin él los dos casos de arriba no
+# significan nada: un portero que rechazara TODA fecha los pondría en verde a
+# los dos. Éste mide que 120 años CUMPLIDOS todavía entran — el `>` de
+# `motivoDeFechaDeNacimientoInvalida` es lo que decide este borde, y si alguien
+# lo cambiara por `>=` este caso es el único que se enteraría.
+probar_codigo "Corregir con EXACTAMENTE 120 años ($HACE_120) → 200" \
+  "200" "POST" "corregir-paciente" "$( cuerpo_con_fecha "$HACE_120" )"
+
+
+# ══════════════════════════════════════════════════════════════════════
+#  EL ALTA CON FECHA — la otra puerta del portero (tramo C)
+# ══════════════════════════════════════════════════════════════════════
+#
+# 🔴 POR QUÉ NO ALCANZA CON MEDIR `corregir-paciente`: son DOS endpoints que
+# crean o tocan fichas, y cada uno tiene su propia copia de la validación
+# —importada, no copiada, pero cada función se lleva su propio despliegue—.
+# Medir uno y dar por bueno el otro es exactamente el agujero del 31-dic, cuando
+# dos endpoints contestaban verdades distintas sobre el mismo dato.
+
+ALTA_CON_FECHA=$(
+  jq -n --arg a "$APELLIDO_DE_PRUEBA" --arg f "$CUMPLIO_AYER" '{
+    nombre:           "Alta",
+    apellido:         $a,
+    telefono:         "3420000007",
+    email:            "zzzalta@ejemplo.invalid",
+    email_repetido:   "zzzalta@ejemplo.invalid",
+    fecha_nacimiento: $f
+  }'
+)
+
+ALTA_FUTURA=$(
+  jq -n --arg a "$APELLIDO_DE_PRUEBA" --arg f "$MANANA" '{
+    nombre:           "Alta",
+    apellido:         $a,
+    telefono:         "3420000008",
+    email:            "zzzalta2@ejemplo.invalid",
+    email_repetido:   "zzzalta2@ejemplo.invalid",
+    fecha_nacimiento: $f
+  }'
+)
+
+probar_codigo "Alta con una fecha FUTURA → 400" \
+  "400" "POST" "paciente-del-panel" "$ALTA_FUTURA"
+
+probar_codigo "Alta con fecha válida → 201" \
+  "201" "POST" "paciente-del-panel" "$ALTA_CON_FECHA"
+
+
+# 🔴 Y LO QUE DE VERDAD SE VINO A MEDIR ACÁ NO ES EL 201: es que la ficha haya
+# quedado con la fecha Y que la respuesta traiga la EDAD. Un 201 solo diría que
+# el endpoint no se cayó.
+EDAD_DEL_ALTA=$( echo "$CUERPO" | jq -r '.paciente.edad' )
+
+echo "───────────────────────────────────────────────────────────────"
+echo "▶ El alta contesta la edad de quien cumplió ayer"
+echo "  esperado: 40"
+echo "  obtenido: $EDAD_DEL_ALTA"
+
+if [ "$EDAD_DEL_ALTA" = "40" ]; then
+  echo "  ✅"
+  BIEN=$(( BIEN + 1 ))
+else
+  echo "  ❌"
+  MAL=$(( MAL + 1 ))
+fi
+
+echo
+
+
+# ══════════════════════════════════════════════════════════════════════
 #  LO QUE ESTA BATERÍA TODAVÍA NO MIDE — se escribe para que no se olvide
 # ══════════════════════════════════════════════════════════════════════
 #
-# ⬜ El tope por arriba y por abajo —fecha FUTURA y fecha de hace 130 años—
-#    NO entran todavía: `corregir-paciente` valida la FORMA pero no el RANGO.
-#    Esos dos casos nacen con el tramo C, que es donde el plan de la fase pone
-#    la validación en las tres capas. Hoy una fecha de 1850 entra sin chistar.
-#
-# ⬜ La fecha en el ALTA (`paciente-del-panel`) y en el formulario del SITIO
-#    (`reservar`): tramos C y E.
+# ⬜ La fecha en el formulario del SITIO (`reservar`): es el tramo E.
+#    ⚠️ Cuando entre, hay que volver a correr `probar-reservar.sh` entera.
 
 echo "═══════════════════════════════════════════════════════════════"
 echo "  $BIEN en verde · $MAL en rojo"
