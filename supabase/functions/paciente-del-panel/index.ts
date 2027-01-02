@@ -256,12 +256,20 @@ export default {
       // SILENCIOSO que quedaba en el camino del alta: si el correo no salía, el
       // rastro quedaba sólo en el log del panel de Supabase, que no mira nadie.
       //
-      // 🔑 POR QUÉ ACÁ SÍ Y EN `corregir-paciente` NO, que es la parte fina: lo
-      // que informa el aviso de una CORRECCIÓN queda igual en la base, en
-      // `actualizado_en` y `actualizado_por` — ahí el correo es comodidad. Este
-      // aviso, en cambio, **ES** la relectura del correo tipeado: si no sale, no
+      // 🔑 ESTE AVISO **ES** LA RELECTURA DEL CORREO TIPEADO: si no sale, no
       // queda nada que lo sustituya, porque una ficha guardada no sabe que su
       // dirección está mal.
+      //
+      // 🔴 ACÁ DECÍA «POR QUÉ ACÁ SÍ Y EN `corregir-paciente` NO», Y SE
+      // CORRIGIÓ EL 2-ene-2027: la corrección TAMBIÉN lo devuelve. El
+      // argumento viejo era que lo que informa el aviso de una corrección
+      // queda igual en la base, en `actualizado_en` y `actualizado_por`, así
+      // que allá el correo sería comodidad. **Es cierto para el nombre y el
+      // teléfono, y falso para el correo:** cuando lo que se corrige es la
+      // dirección, ese aviso deja de ser un rastro y pasa a ser esta misma
+      // relectura — y `actualizado_en` dice que el correo cambió, nunca que
+      // esté bien escrito. *El comentario se deja escrito, y no se borra, para
+      // que nadie vuelva a deducir de la base lo que la base no contesta.*
       //
       // ⚠ Y NO CAMBIA EL CÓDIGO DE ESTADO, a propósito: sigue siendo 201. La
       // ficha YA está cargada y un 500 haría que Cecilia la cargara de nuevo,

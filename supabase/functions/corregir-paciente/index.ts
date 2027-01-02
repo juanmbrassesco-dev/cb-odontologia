@@ -409,7 +409,31 @@ export default {
       // disparador que los transforme. (El del correo sí existe —baja las
       // minúsculas— y por eso el correo del aviso se arma con `cambios`, que se
       // calculó contra la base.)
-      await enviarAvisoDeCorreccion( {
+      //
+      // 🔴 EL RESULTADO SE GUARDA Y VIAJA EN LA RESPUESTA (2-ene-2027), igual
+      // que en el alta. Antes se tiraba, y el comentario de
+      // `paciente-del-panel` decía por qué: lo que informa este aviso queda
+      // igual en la base, en `actualizado_en` y `actualizado_por`, así que el
+      // correo sería sólo una comodidad.
+      //
+      // 🔑 ESE ARGUMENTO ES CIERTO PARA UNOS CAMPOS Y FALSO PARA OTRO, que es
+      // la parte fina y la que lo dio vuelta. Cuando lo corregido es el nombre
+      // o el teléfono, este aviso es un RASTRO y la base guarda lo mismo. Pero
+      // cuando lo corregido es EL CORREO, el aviso pasa a ser exactamente lo
+      // que es el del alta: la RELECTURA de una dirección recién tipeada. Una
+      // dirección mal escrita QUE EXISTE —`juan@` donde iba `juana@`— no
+      // rebota nunca, así que si el aviso no sale no queda ningún otro
+      // control, y la base no puede suplirlo: `actualizado_en` dice que el
+      // correo cambió, no que esté bien escrito.
+      //
+      // ⚠ Y ACÁ LA FICHA YA TIENE TURNOS COLGANDO, que es lo que el alta no
+      // tenía: el próximo aviso de turno sale hacia la dirección equivocada.
+      //
+      // ⚠ NO CAMBIA EL CÓDIGO DE ESTADO, igual que en el alta: sigue siendo
+      // 200. La ficha YA está corregida y un 500 haría que Cecilia volviera a
+      // guardar el mismo formulario, que la segunda vez no cambia nada y no
+      // manda ningún aviso: quedaría convencida de que no se guardó.
+      const avisoSalio = await enviarAvisoDeCorreccion( {
         nombre: nombre,
         apellido: apellido,
         cambios: cambios,
@@ -419,6 +443,7 @@ export default {
       return Response.json( {
         corregido: corregido.data,
         sinCambios: false,
+        avisoSalio: avisoSalio,
       } )
     },
   ),

@@ -4049,6 +4049,32 @@ async function guardarLaFicha() {
   // tiene que quedar en pantalla es lo que la base guardó.
   abrirLaFicha( datos.corregido );
 
+  // 🔴 EL AVISO DE QUE EL AVISO NO SALIÓ, igual que en el alta (2-ene-2027).
+  //
+  // 🔑 POR QUÉ TAMBIÉN ACÁ, que es lo que el 1-ene quedó afuera sin que nadie
+  // lo decidiera: cuando lo que se corrigió es EL CORREO, este aviso es la
+  // relectura de una dirección recién tipeada, lo mismo que el del alta. Y
+  // una dirección mal escrita que existe no rebota nunca.
+  //
+  // ⚠ Y acá pesa MÁS que en el alta, no menos: esta ficha ya puede tener
+  // turnos colgando, así que el próximo aviso de turno sale hacia la
+  // dirección equivocada. En el alta todavía no hay ninguno.
+  //
+  // ⚠ VA DESPUÉS de `abrirLaFicha( … )` y no antes: esa función termina con
+  // `avisarEnPacientes( '' )`, así que un cartel puesto antes lo borraría
+  // ella. Es la misma trampa que `elegirPaciente( … )` en el alta.
+  //
+  // ⚠ Y LLEVA `return`: sin él, el «Listo» de abajo pisaría el cartel y el
+  // fallo quedaría invisible otra vez — que es justo lo que se vino a cerrar.
+  if ( datos.avisoSalio === false ) {
+
+    avisarEnPacientes(
+      'La corrección quedó guardada, pero el aviso al consultorio no salió.'
+      + ' Releé el correo que figura acá arriba: es el que se guardó.'
+    );
+    return;
+  }
+
   avisarEnPacientes( 'Listo: la ficha quedó corregida.' );
 }
 
