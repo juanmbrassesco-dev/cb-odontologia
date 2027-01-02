@@ -572,10 +572,16 @@ async function buscarPacientes( termino ) {
 
 /**
  * Dibuja los resultados como botones: se elige tocando, nunca tipeando.
+ *
+ * 🔑 NO SABE EN QUÉ PANTALLA ESTÁ, y por eso la usan las DOS que buscan
+ * pacientes —cargar un turno y corregir una ficha—. Lo que cambia de una a la
+ * otra es en qué caja dibuja y qué pasa al tocar un renglón: eso es DATO, y
+ * entra por parámetro. Es el mismo criterio con el que la grilla de horas se
+ * escribió una sola vez para dos pantallas.
  */
-function dibujarResultados( pacientes ) {
+function dibujarResultados( pacientes, idDeLaCaja, alElegir ) {
 
-  const caja = document.querySelector( '#buscar-resultados' );
+  const caja = document.querySelector( idDeLaCaja );
 
   caja.textContent = '';
 
@@ -605,7 +611,7 @@ function dibujarResultados( pacientes ) {
     fila.append( quien, contacto );
 
     fila.addEventListener( 'click', () => {
-      elegirPaciente( paciente );
+      alElegir( paciente );
     } );
 
     caja.appendChild( fila );
@@ -1225,8 +1231,6 @@ document.querySelector( '#turno-guardar' ).addEventListener(
 // 🔑 EL BUSCADOR ESPERA A QUE LA PERSONA DEJE DE TIPEAR, y sin esto cada tecla
 // sería un pedido: escribir «Brassesco» son diez. El reloj se reinicia en cada
 // tecla y recién dispara cuando pasaron 300 ms sin ninguna.
-let relojDeLaBusqueda = null;
-
 // 🔴 EL NÚMERO DE PEDIDO — y esto NO es precaución teórica, es el segundo bug
 // que apareció el 9-oct-2026 pegado al primero.
 //
@@ -1244,46 +1248,94 @@ let relojDeLaBusqueda = null;
 // DESCARTA sin tocar nada.
 let ultimaBusqueda = 0;
 
-document.querySelector( '#buscar-paciente' ).addEventListener( 'input', ( evento ) => {
+/**
+ * ENGANCHA UN BUSCADOR DE PACIENTES A UN CAMPO DE TEXTO.
+ *
+ * 🔑 POR QUÉ ES UNA SOLA FUNCIÓN PARA LAS DOS PANTALLAS QUE BUSCAN PACIENTES
+ * —cargar un turno y corregir una ficha—: adentro vive el arreglo de los dos
+ * bugs del 9-oct-2026, que está descrito abajo. Copiado en cada pantalla, ese
+ * arreglo no se rompe de golpe: se desincroniza. Alguien toca los 300 ms de un
+ * lado, o el número de pedido del otro, y queda UNA pantalla con la condición
+ * de carrera adentro, contestando mal sin dar ningún error.
+ *
+ * Lo que cambia de una pantalla a la otra es DATO y entra en el descriptor:
+ * en qué campo escucha, y qué hacer con lo que vuelve. Es el mismo criterio con
+ * el que la grilla de horas se escribió una sola vez para dos pantallas.
+ *
+ * El descriptor lleva:
+ *   · `campo`          — el id del `<input>` que se escucha;
+ *   · `alEscribirPoco` — menos de dos letras: no se molesta al portero;
+ *   · `alFallar`       — el pedido no llegó;
+ *   · `alResponder`    — la lista que volvió, que puede venir vacía.
+ */
+function engancharElBuscador( buscador ) {
 
-  clearTimeout( relojDeLaBusqueda );
+  // 🔑 EL RELOJ ES DE CADA BUSCADOR, no uno solo compartido: son dos campos
+  // distintos y cada uno espera a que SU tecleo se frene.
+  let reloj = null;
 
-  const termino = evento.target.value.trim();
+  document.querySelector( buscador.campo ).addEventListener( 'input', ( evento ) => {
 
-  const ayuda = document.querySelector( '#buscar-ayuda' );
+    clearTimeout( reloj );
 
-  if ( termino.length < 2 ) {
+    const termino = evento.target.value.trim();
+
+    if ( termino.length < 2 ) {
+      buscador.alEscribirPoco();
+      return;
+    }
+
+    reloj = setTimeout( async () => {
+
+      ultimaBusqueda = ultimaBusqueda + 1;
+
+      const mia = ultimaBusqueda;
+
+      const pacientes = await buscarPacientes( termino );
+
+      // Llegó tarde: mientras venía, se escribió otra letra y salió otro
+      // pedido. Lo que esta respuesta dice ya no es lo que hay en el campo.
+      if ( mia !== ultimaBusqueda ) {
+        return;
+      }
+
+      if ( pacientes === null ) {
+        buscador.alFallar();
+        return;
+      }
+
+      buscador.alResponder( pacientes );
+
+    }, 300 );
+  } );
+}
+
+
+// ── EL BUSCADOR DE LA CARGA DE UN TURNO ───────────────────────────────
+
+engancharElBuscador( {
+
+  campo: '#buscar-paciente',
+
+  alEscribirPoco: () => {
 
     document.querySelector( '#buscar-resultados' ).hidden = true;
 
     mostrarElAlta( false );
 
+    const ayuda = document.querySelector( '#buscar-ayuda' );
+
     ayuda.hidden = false;
     ayuda.textContent = 'Escribí al menos dos letras.';
+  },
 
-    return;
-  }
+  alFallar: () => {
+    avisarEnLaCarga( 'No pudimos buscar. Probá de nuevo.' );
+  },
 
-  relojDeLaBusqueda = setTimeout( async () => {
+  alResponder: ( pacientes ) => {
 
-    ultimaBusqueda = ultimaBusqueda + 1;
-
-    const mia = ultimaBusqueda;
-
-    const pacientes = await buscarPacientes( termino );
-
-    // Llegó tarde: mientras venía, se escribió otra letra y salió otro pedido.
-    // Lo que esta respuesta dice ya no es lo que hay en el campo.
-    if ( mia !== ultimaBusqueda ) {
-      return;
-    }
-
-    if ( pacientes === null ) {
-      avisarEnLaCarga( 'No pudimos buscar. Probá de nuevo.' );
-      return;
-    }
-
-    dibujarResultados( pacientes );
+    dibujarResultados( pacientes, '#buscar-resultados', elegirPaciente );
 
     // Ninguna coincidencia es el caso que abre el alta: es la única puerta
     // para crear una ficha, y se llega a ella DESPUÉS de haber buscado.
@@ -1291,13 +1343,14 @@ document.querySelector( '#buscar-paciente' ).addEventListener( 'input', ( evento
 
     mostrarElAlta( nadie );
 
+    const ayuda = document.querySelector( '#buscar-ayuda' );
+
     ayuda.hidden = !nadie;
 
     if ( nadie ) {
       ayuda.textContent = 'No aparece nadie con ese dato. Podés crear la ficha.';
     }
-
-  }, 300 );
+  }
 } );
 
 
@@ -3789,4 +3842,279 @@ document.querySelector( '#alta-tramo-cancelar' ).addEventListener( 'click', () =
 
 document.querySelector( '#alta-tramo-guardar' ).addEventListener( 'click', () => {
   guardarElTramo();
+} );
+
+
+// ══════════════════════════════════════════════════════════════════════
+// LOS PACIENTES — CORREGIR UNA FICHA. Tramo 1 de la fase de fichas.
+// ══════════════════════════════════════════════════════════════════════
+//
+// 🔴 LA PANTALLA NO DEFIENDE NADA, igual que las otras dos solapas: el portero
+// contesta 403 a quien no tenga acceso al panel, mire lo que mire este HTML.
+//
+// ⚠️ ACÁ SÓLO SE CORRIGE. Apagar la ficha y suprimirla son los tramos 2 y 3, y
+// sus botones no existen todavía a propósito: el borrado es irreversible y va
+// último y solo.
+
+const DIRECCION_DE_CORREGIR = SUPABASE_URL + '/functions/v1/corregir-paciente';
+
+
+// La ficha que está abierta, tal como la devolvió el portero. Sirve para dos
+// cosas, y las dos importan: de acá sale el `paciente_id` que se manda, y
+// contra esto se compara el correo para saber si hace falta repetirlo.
+let fichaEnPantalla = null;
+
+
+function avisarEnPacientes( texto ) {
+
+  const cartel = document.querySelector( '#pacientes-aviso' );
+
+  cartel.hidden = !texto;
+  cartel.textContent = texto || '';
+}
+
+
+/**
+ * Abre o cierra la ficha.
+ *
+ * 🔑 Y DE PASO ESCONDE «Volver a la agenda», por el mismo motivo que en la
+ * carga de un turno: con la ficha abierta quedaban DOS botones «Volver» uno
+ * debajo del otro, iguales de forma y de color, y la pantalla ofrecía dos
+ * salidas sin decir a dónde va cada una. Mientras se está en el medio de algo,
+ * la única salida visible es la de ese algo.
+ */
+function mostrarLaFicha( abierta ) {
+
+  document.querySelector( '#ficha-abierta' ).hidden = !abierta;
+
+  document.querySelector( '#acciones-de-pacientes' ).hidden = abierta;
+}
+
+
+/**
+ * Carga el formulario con lo que la ficha dice hoy.
+ *
+ * 🔴 EL DNI Y LA FECHA DE NACIMIENTO NO TIENEN CAMPO ACÁ, Y ES UNA DECISIÓN
+ * MEDIDA, no un olvido. `corregir-paciente` recibe LA FICHA ENTERA y trata al
+ * campo vacío como «borrá lo que había», así que un formulario que no los
+ * mandara los borraría. Lo que lo hace inofensivo hoy: NADIE LOS ESCRIBE
+ * NUNCA. Ni el alta del panel ni el formulario de reserva del sitio tienen
+ * esos campos —verificado el 2-ene-2027 sobre `panel.html`, `reservar.html` y
+ * los tres archivos de `js/` que arman esos pedidos—, así que las dos columnas
+ * están en `null` para todas las fichas y guardar desde acá no pierde ningún
+ * dato.
+ *
+ * ⚠️ Y LA TRAMPA QUE DEJA ARMADA, escrita para que no la pise una ventana
+ * nueva: el día que alguien agregue un campo de DNI en cualquiera de esas dos
+ * puertas, ESTA pantalla empieza a borrarlo en silencio en cada corrección.
+ * Antes de ese día hay que sumar los dos campos acá y un modo de leer lo que
+ * la ficha tiene guardado, que hoy `buscar_pacientes` no devuelve.
+ */
+function abrirLaFicha( paciente ) {
+
+  fichaEnPantalla = paciente;
+
+  document.querySelector( '#pacientes-resultados' ).hidden = true;
+  document.querySelector( '#pacientes-ayuda' ).hidden = true;
+
+  // ⚠️ SE ESCONDE EL CAMPO ENTERO, NO EL `<input>` SOLO. Escondiendo el input
+  // quedaba su `<label>` huérfano: la palabra «Paciente» flotando arriba de la
+  // ficha, rotulando una caja que ya no está. Lo vi al mirar la pantalla a 390.
+  document.querySelector( '#pacientes-campo-buscar' ).hidden = true;
+
+  document.querySelector( '#ficha-quien' ).textContent =
+    paciente.apellido + ', ' + paciente.nombre;
+
+  document.querySelector( '#ficha-nombre' ).value = paciente.nombre || '';
+  document.querySelector( '#ficha-apellido' ).value = paciente.apellido || '';
+  document.querySelector( '#ficha-telefono' ).value = paciente.telefono || '';
+  document.querySelector( '#ficha-correo' ).value = paciente.email || '';
+
+  // Arranca vacío aunque el de arriba venga cargado: si se precargara con lo
+  // mismo, los dos campos coincidirían solos y la defensa sería un adorno.
+  document.querySelector( '#ficha-correo-2' ).value = '';
+
+  mostrarLaFicha( true );
+
+  avisarEnPacientes( '' );
+}
+
+
+function volverAlBuscadorDeFichas() {
+
+  fichaEnPantalla = null;
+
+  mostrarLaFicha( false );
+
+  document.querySelector( '#pacientes-campo-buscar' ).hidden = false;
+
+  document.querySelector( '#pacientes-buscar' ).value = '';
+
+  const ayuda = document.querySelector( '#pacientes-ayuda' );
+
+  ayuda.hidden = false;
+  ayuda.textContent = 'Escribí al menos dos letras.';
+
+  // ⚠️ LA LISTA SE VACÍA, no sólo se esconde. Lo que tiene adentro es una foto
+  // de antes de corregir: volver a mostrarla después de haber cambiado un
+  // teléfono dejaría el número viejo en pantalla, sin que nada falle.
+  const caja = document.querySelector( '#pacientes-resultados' );
+
+  caja.textContent = '';
+  caja.hidden = true;
+
+  avisarEnPacientes( '' );
+}
+
+
+async function guardarLaFicha() {
+
+  const correo = document.querySelector( '#ficha-correo' ).value.trim();
+
+  const repetido = document.querySelector( '#ficha-correo-2' ).value.trim();
+
+  // 🔒 SÓLO SE PIDE REPETIRLO SI EL CORREO CAMBIÓ, que es exactamente lo que
+  // hace el portero. Pedirlo siempre obligaría a retipear una dirección que no
+  // se tocó para corregir un apellido.
+  //
+  // La comparación va en minúsculas de los dos lados porque la base las baja
+  // sola con un disparador: un correo que vuelve con otra capitalización NO es
+  // un cambio.
+  const correoViejo = ( fichaEnPantalla.email || '' ).toLowerCase();
+
+  const correoCambio = correo.toLowerCase() !== correoViejo;
+
+  if ( correoCambio && correo ) {
+
+    if ( correo.toLowerCase() !== repetido.toLowerCase() ) {
+      avisarEnPacientes( 'Cambiaste el correo: repetilo abajo para confirmar.' );
+      document.querySelector( '#ficha-correo-2' ).focus();
+      return;
+    }
+  }
+
+  // 🔴 EL TELÉFONO SE PUEDE CORREGIR PERO NO VACIAR —es `not null` en la base
+  // desde el 31-dic-2026—, y se rebota acá por el mismo motivo que en el alta:
+  // quien atiende todavía tiene a la persona en la línea y puede preguntarle el
+  // número.
+  const telefono = telefonoNormalizado(
+    document.querySelector( '#ficha-telefono' ).value
+  );
+
+  if ( telefono === null ) {
+    avisarEnPacientes(
+      'Falta el teléfono: código de área sin el 0 y número sin el 15.'
+    );
+    document.querySelector( '#ficha-telefono' ).focus();
+    return;
+  }
+
+  const respuesta = await fetch(
+    DIRECCION_DE_CORREGIR,
+    {
+      method: 'POST',
+      headers: {
+        ...cabecerasConSesion(),
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify( {
+        paciente_id: fichaEnPantalla.id,
+        nombre: document.querySelector( '#ficha-nombre' ).value,
+        apellido: document.querySelector( '#ficha-apellido' ).value,
+        telefono: telefono,
+        email: correo,
+        email_repetido: repetido
+      } )
+    }
+  );
+
+  const datos = await respuesta.json();
+
+  if ( !respuesta.ok ) {
+    avisarEnPacientes( datos.error || 'No pudimos corregir la ficha.' );
+    return;
+  }
+
+  // 🔑 «NO CAMBIÓ NADA» SE DICE, no se calla. El portero contesta 200 sin tocar
+  // la base cuando el formulario se abrió y se cerró igual, y ése es el caso
+  // más común de esta pantalla: sin cartel, quien guardó no tiene forma de
+  // distinguirlo de un cambio que sí entró.
+  if ( datos.sinCambios ) {
+    avisarEnPacientes( 'No había nada que cambiar: la ficha quedó igual.' );
+    return;
+  }
+
+  // La ficha se vuelve a dibujar con lo que contestó el portero y NO con lo que
+  // se tipeó: el correo pudo haber bajado a minúsculas en el camino, y lo que
+  // tiene que quedar en pantalla es lo que la base guardó.
+  abrirLaFicha( datos.corregido );
+
+  avisarEnPacientes( 'Listo: la ficha quedó corregida.' );
+}
+
+
+// ── LOS OYENTES DE LA SOLAPA DE PACIENTES ─────────────────────────────────
+
+document.querySelector( '#ir-a-pacientes' ).addEventListener( 'click', () => {
+
+  // `avanzarA` y no `reemplazarPor`, igual que el plantel y las ausencias: la
+  // solapa es un DESVÍO de la agenda y el «atrás» del navegador tiene que
+  // traer de vuelta a la agenda.
+  avanzarA( '#paso-pacientes' );
+
+  volverAlBuscadorDeFichas();
+} );
+
+
+document.querySelector( '#volver-de-pacientes' ).addEventListener( 'click', () => {
+  reemplazarPor( '#paso-agenda' );
+} );
+
+
+document.querySelector( '#ficha-cancelar' ).addEventListener(
+  'click',
+  volverAlBuscadorDeFichas
+);
+
+
+document.querySelector( '#ficha-guardar' ).addEventListener( 'click', () => {
+  guardarLaFicha();
+} );
+
+
+engancharElBuscador( {
+
+  campo: '#pacientes-buscar',
+
+  alEscribirPoco: () => {
+
+    document.querySelector( '#pacientes-resultados' ).hidden = true;
+
+    const ayuda = document.querySelector( '#pacientes-ayuda' );
+
+    ayuda.hidden = false;
+    ayuda.textContent = 'Escribí al menos dos letras.';
+  },
+
+  alFallar: () => {
+    avisarEnPacientes( 'No pudimos buscar. Probá de nuevo.' );
+  },
+
+  alResponder: ( pacientes ) => {
+
+    dibujarResultados( pacientes, '#pacientes-resultados', abrirLaFicha );
+
+    // ⚠️ ACÁ EL CERO NO ABRE NINGÚN ALTA, al revés que en la carga de un turno:
+    // en esta pantalla no hay ficha que crear. Si no está, no hay nada que
+    // corregir, y lo único honesto es decirlo.
+    const nadie = pacientes.length === 0;
+
+    const ayuda = document.querySelector( '#pacientes-ayuda' );
+
+    ayuda.hidden = !nadie;
+
+    if ( nadie ) {
+      ayuda.textContent = 'No aparece nadie con ese dato.';
+    }
+  }
 } );

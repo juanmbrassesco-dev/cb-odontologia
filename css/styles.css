@@ -4072,13 +4072,22 @@ textarea.caja {
    nadie. Nunca es la primera opción: el caso normal es que el paciente ya
    esté, y un formulario de alta siempre visible invita a crear la ficha
    duplicada que el buscador existe para evitar. */
-.alta-paciente {
+/* 🔑 LA FICHA ABIERTA DE LA SOLAPA «PACIENTES» COMPARTE ESTAS DOS REGLAS, y
+   van juntas en el selector en vez de copiadas: las dos son lo mismo —un
+   formulario que se abre DEBAJO del buscador, separado por una línea— y
+   duplicar las declaraciones deja dos bloques que se desincronizan al tocar
+   uno. Lo que NO comparten es el porqué de estar plegadas: el alta lo está
+   para no invitar a crear una ficha duplicada; la ficha abierta, porque hasta
+   no elegir a alguien no hay nada que corregir. */
+.alta-paciente,
+.ficha-abierta {
   margin-top: 20px;
   padding-top: 20px;
   border-top: 1px solid var(--borde);
 }
 
-.alta-paciente h2 {
+.alta-paciente h2,
+.ficha-abierta h2 {
   margin: 0 0 4px;
   font-family: Marcellus, Georgia, serif;
   font-size: var(--tipo-h3);

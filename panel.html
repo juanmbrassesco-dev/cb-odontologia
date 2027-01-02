@@ -214,6 +214,15 @@
 
         <button class="btn btn-2" type="button" id="ir-a-mis-horarios">
           Mis horarios</button>
+
+        <!--
+          🔑 ÉSTE TAMPOCO SE ESCONDE, igual que «Mis ausencias»: corregir la
+          ficha de un paciente lo puede hacer cualquier profesional activo, que
+          es lo que ya decidió `corregir-paciente` en su encabezado. El que se
+          esconde es «Altas y bajas», que sí es sólo de la admin.
+        -->
+        <button class="btn btn-2" type="button" id="ir-a-pacientes">
+          Pacientes</button>
       </div>
 
     </section>
@@ -1022,6 +1031,156 @@
 
       <div class="acciones">
         <button class="btn btn-2" type="button" id="volver-de-mover">
+          Volver a la agenda</button>
+      </div>
+
+    </section>
+
+    <!--
+      LOS PACIENTES — la solapa que cumple lo que `/privacidad` promete.
+
+      🔴 POR QUÉ EXISTE, y no es una comodidad del panel: `/privacidad` está
+      PUBLICADA y promete por escrito «corregir los que estén mal, actualizarlos
+      y pedir que los borremos», con plazo de cinco días hábiles (art. 16, inc.
+      2 de la ley de datos personales). El endpoint ya estaba; sin esta
+      pantalla, cumplir esa promesa exigía entrar al Table Editor de Supabase,
+      que es justo el rodeo que el panel vino a eliminar y que Cecilia no sabe
+      hacer.
+
+      🔑 ES UN PASO Y NO UN `<dialog>`, por el mismo criterio que cargar un
+      turno y mover: adentro hay un buscador y un formulario de cinco campos, y
+      a 390 px eso es una pantalla, no una ventanita.
+
+      ⚠️ ACÁ SÓLO SE CORRIGE. Apagar la ficha y suprimirla son los tramos 2 y 3
+      de esta misma fase: sus botones NO están todavía, a propósito, porque el
+      borrado es irreversible y va último y solo.
+
+      🔑 LA SOLAPA ES PARA TODO EL PLANTEL, no sólo para la admin — corregir un
+      teléfono lo hace quien atiende el teléfono, que es la misma decisión que
+      tomó `corregir-paciente` y que ya tenía `buscar-pacientes`. Por eso su
+      botón de entrada NO nace escondido, al revés que «Altas y bajas».
+    -->
+    <section class="paso" id="paso-pacientes" hidden>
+
+      <h1>Pacientes</h1>
+
+      <!-- ── BLOQUE 1 · A QUIÉN SE CORRIGE ──────────────────────────────── -->
+
+      <!--
+        🔑 EL MISMO BUSCADOR QUE LA CARGA DE UN TURNO, Y POR EL MISMO MOTIVO:
+        la ficha se elige de una lista, nunca se tipea. Lo que cambia es a
+        dónde lleva elegir — allá abre el turno, acá abre la ficha.
+
+        ⚠️ Y ACÁ EL CERO NO ABRE NINGÚN ALTA. En la carga de un turno, «no
+        aparece nadie» es la puerta para crear la ficha; en esta pantalla no
+        hay ficha que crear: si no está, no hay nada que corregir.
+      -->
+      <div class="campo" id="pacientes-campo-buscar">
+        <label class="etiqueta" for="pacientes-buscar">Paciente</label>
+        <input class="caja" id="pacientes-buscar" type="search"
+               placeholder="Apellido, nombre o correo"
+               autocomplete="off">
+      </div>
+
+      <p class="ayuda-pantalla" id="pacientes-ayuda">Escribí al menos dos
+        letras.</p>
+
+      <div class="lista-pacientes" id="pacientes-resultados" hidden></div>
+
+      <!-- ── BLOQUE 2 · LA FICHA ABIERTA ────────────────────────────────── -->
+
+      <!--
+        Aparece recién con alguien elegido, y ocupa el lugar del buscador en
+        vez de sumarse a él: con los dos a la vista, la pantalla diría de dos
+        maneras a quién se está corrigiendo y no contestaría cuál manda.
+      -->
+      <div class="ficha-abierta" id="ficha-abierta" hidden>
+
+        <h2 id="ficha-quien"></h2>
+
+        <!--
+          🔑 LO QUE DICE ESTE RENGLÓN ES EL CONTROL, no un adorno: el
+          formulario de abajo viene cargado con lo que la ficha ya dice, así
+          que sin una marca de quién es, dos pacientes con el mismo apellido se
+          corrigen uno por otro sin que nada falle.
+        -->
+        <p class="ayuda-pantalla">Corregí lo que esté mal y guardá. Si no
+          cambiás nada, no se toca la ficha.</p>
+
+        <div class="campo">
+          <label class="etiqueta" for="ficha-nombre">Nombre</label>
+          <input class="caja" id="ficha-nombre" type="text" autocomplete="off">
+        </div>
+
+        <div class="campo">
+          <label class="etiqueta" for="ficha-apellido">Apellido</label>
+          <input class="caja" id="ficha-apellido" type="text"
+                 autocomplete="off">
+        </div>
+
+        <!--
+          EL TELÉFONO SE PUEDE CORREGIR PERO NO VACIAR — es `not null` en la
+          base desde el 31-dic-2026. No lleva «(si tiene)» como el correo: una
+          ficha sin número es una persona a la que no se le puede reacomodar un
+          turno.
+        -->
+        <div class="campo">
+          <label class="etiqueta" for="ficha-telefono">Teléfono</label>
+          <input class="caja" id="ficha-telefono" type="tel" autocomplete="off">
+          <p class="ayuda-campo">El código de área sin el 0 y el número sin
+            el&nbsp;15. Por ejemplo, para Santa Fe: 342 512 3456.</p>
+        </div>
+
+        <!--
+          🔒 EL CORREO VA DOS VECES, IGUAL QUE EN EL ALTA Y POR EL MISMO
+          MOTIVO: lo tipea quien atiende, escuchando un teléfono, y una letra
+          de más da una dirección que EXISTE, no rebota y pasa cualquier
+          validación de formato. Los avisos de esa persona le llegarían a un
+          desconocido y nadie se enteraría.
+
+          ⚠️ ACÁ EL RIESGO ES MAYOR QUE EN EL ALTA, no menor: una ficha nueva
+          con el correo mal todavía no tiene turnos colgando; una corrección se
+          la hace a alguien que ya es paciente.
+
+          🔑 EL SEGUNDO CAMPO ARRANCA VACÍO A PROPÓSITO, aunque el primero
+          venga cargado. Precargarlo con lo mismo convertiría la defensa en un
+          adorno: los dos campos coincidirían solos y nadie releería nada. Sólo
+          hace falta llenarlo si el correo se toca — el portero lo pide
+          únicamente cuando el correo cambió.
+        -->
+        <div class="campo">
+          <label class="etiqueta" for="ficha-correo">Correo <span
+            class="opcional">(si tiene)</span></label>
+          <input class="caja" id="ficha-correo" type="email" autocomplete="off">
+        </div>
+
+        <div class="campo">
+          <label class="etiqueta" for="ficha-correo-2">Repetí el correo <span
+            class="opcional">(sólo si lo cambiaste)</span></label>
+          <input class="caja" id="ficha-correo-2" type="email"
+                 autocomplete="off">
+        </div>
+
+        <div class="acciones">
+          <button class="btn btn-1" type="button" id="ficha-guardar">
+            Guardar los cambios</button>
+
+          <button class="btn btn-2" type="button" id="ficha-cancelar">
+            Volver al buscador</button>
+        </div>
+
+      </div>
+
+      <p class="entrar-aviso" id="pacientes-aviso" hidden></p>
+
+      <!--
+        🔑 SE ESCONDE MIENTRAS LA FICHA ESTÁ ABIERTA, igual que «Volver a la
+        agenda» en la carga de un turno: con la ficha abierta quedaban DOS
+        botones «Volver» uno debajo del otro, iguales de forma y de color, y la
+        pantalla ofrecía dos salidas sin decir a dónde va cada una.
+      -->
+      <div class="acciones" id="acciones-de-pacientes">
+        <button class="btn btn-2" type="button" id="volver-de-pacientes">
           Volver a la agenda</button>
       </div>
 
