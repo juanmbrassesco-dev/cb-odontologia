@@ -800,6 +800,36 @@ async function crearLaFicha() {
   }
 
   elegirPaciente( datos.paciente );
+
+  // 🔴 EL AVISO DE QUE EL AVISO NO SALIÓ (decisión de Juan, 2-ene-2027).
+  //
+  // El portero manda un correo al consultorio releyendo lo que se tipeó, y ése
+  // es el único control contra una dirección mal escrita QUE EXISTE —`juan@`
+  // donde iba `juana@`—, porque una así no rebota nunca. Hasta hoy, si ese
+  // correo no salía, el fallo quedaba sólo en el registro del panel de
+  // Supabase, que no mira nadie: la ficha se guardaba con un correo malo y el
+  // sistema se quedaba callado.
+  //
+  // 🔑 POR QUÉ ESTE CARTEL CUMPLE LA MISMA FUNCIÓN QUE EL CORREO: lo que el
+  // correo venía a lograr es que alguien RELEA la dirección mientras la ficha
+  // todavía no tiene turnos colgando. Eso se puede hacer acá mismo, porque
+  // `elegirPaciente( … )` acaba de escribir el correo guardado en
+  // `#elegido-contacto`. No hace falta el correo para releer el correo.
+  //
+  // ⚠ VA DESPUÉS de `elegirPaciente( … )` y no antes: esa función termina con
+  // `avisarEnLaCarga( '' )`, así que un cartel puesto antes lo borraría ella.
+  //
+  // ⚠ Y USA EL CARTEL QUE YA EXISTE, el de los errores de esta pantalla. No es
+  // exactamente un error —la ficha SÍ se guardó— y por eso el texto arranca
+  // diciendo eso; lo que no se hace es inventar un estilo nuevo para un caso
+  // que casi nunca va a aparecer.
+  if ( datos.avisoSalio === false ) {
+
+    avisarEnLaCarga(
+      'La ficha quedó guardada, pero el aviso al consultorio no salió.'
+      + ' Revisá ahora el correo que figura acá arriba: es el que se guardó.'
+    );
+  }
 }
 
 

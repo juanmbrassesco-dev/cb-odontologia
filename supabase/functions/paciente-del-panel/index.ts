@@ -250,14 +250,44 @@ export default {
       //
       // `enviarAvisoDeAlta` no lanza nunca, así que no lleva `try`: ya trae el
       // suyo.
-      await enviarAvisoDeAlta( {
+      //
+      // 🔴 EL RESULTADO SE MIRA Y VIAJA EN LA RESPUESTA (decisión de Juan,
+      // 2-ene-2027). Antes se tiraba, y eso dejaba el único modo de falla
+      // SILENCIOSO que quedaba en el camino del alta: si el correo no salía, el
+      // rastro quedaba sólo en el log del panel de Supabase, que no mira nadie.
+      //
+      // 🔑 POR QUÉ ACÁ SÍ Y EN `corregir-paciente` NO, que es la parte fina: lo
+      // que informa el aviso de una CORRECCIÓN queda igual en la base, en
+      // `actualizado_en` y `actualizado_por` — ahí el correo es comodidad. Este
+      // aviso, en cambio, **ES** la relectura del correo tipeado: si no sale, no
+      // queda nada que lo sustituya, porque una ficha guardada no sabe que su
+      // dirección está mal.
+      //
+      // ⚠ Y NO CAMBIA EL CÓDIGO DE ESTADO, a propósito: sigue siendo 201. La
+      // ficha YA está cargada y un 500 haría que Cecilia la cargara de nuevo,
+      // que es el duplicado que el punto 6 explica que no se puede deshacer. El
+      // dato va en el cuerpo para que lo diga la PANTALLA, que es donde hay
+      // alguien mirando.
+      //
+      // 🔑 Los cinco endpoints de TURNO ya hacían esto y le daban un uso más
+      // fuerte: con el resultado deciden si escriben `inicio_avisado`, y por eso
+      // un aviso que no sale lo repesca después `repescar-avisos`. Acá no hay
+      // marca ni repesca —no existe la columna—, así que el único lugar donde el
+      // fallo puede aparecer es la pantalla del momento.
+      const avisoSalio = await enviarAvisoDeAlta( {
         nombre: alta.data.nombre,
         apellido: alta.data.apellido,
         correo: alta.data.email,
         telefono: alta.data.telefono,
       } )
 
-      return Response.json( { paciente: alta.data }, { status: 201 } )
+      return Response.json(
+        {
+          paciente: alta.data,
+          avisoSalio: avisoSalio,
+        },
+        { status: 201 },
+      )
     },
   ),
 
