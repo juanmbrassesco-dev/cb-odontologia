@@ -134,57 +134,152 @@ function unaCaja( id, rotulo, ejemplo, cuantas ) {
 
 
 /**
- * Pinta el rechazo mientras se escribe, con el mismo mecanismo que la fecha.
+ * Qué está mal en cada casilla, una lista con un renglón por problema.
  *
- * 🔑 LO QUE SE VALIDA ES LA SUMA, NO CADA CAJA: el código de área mide dos,
- * tres o cuatro cifras según la ciudad, así que no hay un largo correcto para
- * la caja de la izquierda. Lo que siempre da diez es el total — y por eso el
- * 15, que agrega dos, se sigue cazando igual que con una sola caja.
+ * 🔴 SE DEVUELVE UNA LISTA Y NO UN MENSAJE porque los dos errores pueden estar
+ * juntos: `0342` con `154720321` tiene el 0 de más a la izquierda y el 15 de
+ * más a la derecha. Con un solo renglón, quien escribe arregla uno, vuelve a
+ * tocar «guardar» y se encuentra con el otro — dos viajes para un problema que
+ * ya estaba entero a la vista.
+ *
+ * Cada reparo sabe DE QUÉ CASILLA es, así que el rojo se pinta donde está el
+ * problema y no en las dos.
  */
-function mirarElTelefono() {
+function reparosDelTelefono( area, numero ) {
 
-  const area = document.querySelector( '#tel-area' );
+  const reparos = [];
 
-  const numero = document.querySelector( '#tel-numero' );
-
-  const ayuda = document.querySelector( '#tel-ayuda' );
-
-  const junto = area.value.trim() + numero.value.trim();
-
-  if ( junto === '' ) {
-    decirDelTelefono( AYUDA_DEL_TELEFONO, false );
-    return;
+  if ( /\D/.test( area ) || /\D/.test( numero ) ) {
+    reparos.push( {
+      donde: /\D/.test( area ) ? 'area' : 'numero',
+      texto: 'El teléfono va sólo con números.'
+    } );
   }
 
-  // `telefonoNormalizado` vive en `js/telefono.js`, el archivo REAL. La
-  // maqueta cambia la forma del campo y no toca la regla: si la regla cambiara
-  // acá, lo que se estaría mirando sería otra cosa.
-  const limpio = telefonoNormalizado( junto );
-
-  if ( limpio === null ) {
-    decirDelTelefono( 'Entre las dos casillas tienen que ir 10 cifras.', true );
-    return;
+  // El 0 SÓLO se reclama en la casilla del área: es el 0 de larga distancia,
+  // que vive ahí y en ningún otro lado.
+  if ( area.startsWith( '0' ) ) {
+    reparos.push( {
+      donde: 'area',
+      texto: 'El código de área va sin el 0 adelante.'
+    } );
   }
 
-  decirDelTelefono( 'Queda ' + limpio, false );
+  // Y el 15 sólo en la del número, por el mismo motivo: es el prefijo del
+  // celular y va pegado al abonado, nunca al área.
+  //
+  // 🔑 ACÁ SE GANA LO ÚNICO QUE PARTIR EL CAMPO AGREGA DE VERDAD. Con una sola
+  // casilla el 15 se caza por el conteo —diez pasan a doce— pero no se puede
+  // decir QUÉ sobra, porque no se sabe dónde termina el área. Partido, el 15
+  // queda al principio de su propia casilla y se puede nombrar.
+  if ( numero.startsWith( '15' ) ) {
+    reparos.push( {
+      donde: 'numero',
+      texto: 'El número va sin el 15 de prefijo.'
+    } );
+  }
+
+  if ( reparos.length > 0 ) {
+    return reparos;
+  }
+
+  // El conteo va ÚLTIMO y sólo si no hubo nada más, porque con el 0 o el 15
+  // adentro las cifras nunca van a dar diez y decirlo sería culpar al largo de
+  // un problema que es de otra cosa.
+  const cuantas = area.length + numero.length;
+
+  if ( cuantas !== LARGO_ENTRE_LAS_DOS ) {
+
+    // ⚠️ ESTE VA EN LAS DOS CASILLAS, y es el único que lo hace: cuando lo que
+    // falla es el total, no se puede saber cuál de las dos tiene de menos.
+    // Pintar una sola sería señalar a la casilla equivocada la mitad de las
+    // veces, que es peor que no señalar ninguna.
+    reparos.push( {
+      donde: 'ambas',
+      texto: 'Entre las dos casillas van 10 cifras. Ahora hay ' + cuantas + '.'
+    } );
+  }
+
+  return reparos;
 }
 
 
-function decirDelTelefono( texto, esRechazo ) {
+const LARGO_ENTRE_LAS_DOS = 10;
 
-  const ayuda = document.querySelector( '#tel-ayuda' );
 
-  ayuda.textContent = texto;
+/**
+ * Pinta los reparos mientras se escribe, con el mismo mecanismo que la fecha.
+ *
+ * 🔑 LO QUE DECIDE SI EL TELÉFONO SIRVE SIGUE SIENDO `telefonoNormalizado`,
+ * el archivo real. Los reparos de arriba explican QUÉ está mal; no son una
+ * segunda regla que pueda contradecir a la primera.
+ */
+function mirarElTelefono() {
 
-  ayuda.classList.toggle( 'ayuda-campo--rechazo', esRechazo );
+  const area = document.querySelector( '#tel-area' ).value.trim();
 
-  for ( const id of [ '#tel-area', '#tel-numero' ] ) {
+  const numero = document.querySelector( '#tel-numero' ).value.trim();
 
-    const caja = document.querySelector( id );
+  if ( area === '' && numero === '' ) {
+    decirDelTelefono( [], AYUDA_DEL_TELEFONO );
+    return;
+  }
 
-    caja.classList.toggle( 'caja-error', esRechazo );
+  const reparos = reparosDelTelefono( area, numero );
 
-    if ( esRechazo ) {
+  if ( reparos.length > 0 ) {
+    decirDelTelefono( reparos, null );
+    return;
+  }
+
+  decirDelTelefono( [], 'Queda ' + telefonoNormalizado( area + numero ) );
+}
+
+
+/**
+ * Escribe debajo de las casillas: o la ayuda, o un renglón por reparo.
+ */
+function decirDelTelefono( reparos, ayuda ) {
+
+  const lugar = document.querySelector( '#tel-ayuda' );
+
+  lugar.innerHTML = '';
+
+  if ( reparos.length === 0 ) {
+
+    lugar.textContent = ayuda;
+
+    lugar.classList.remove( 'ayuda-campo--rechazo' );
+
+  } else {
+
+    lugar.classList.add( 'ayuda-campo--rechazo' );
+
+    for ( const reparo of reparos ) {
+
+      const renglon = document.createElement( 'span' );
+
+      // Cada reparo en su propio renglón, y no separados por comas: son dos
+      // cosas distintas que arreglar, no una enumeración.
+      renglon.style.display = 'block';
+      renglon.textContent = reparo.texto;
+
+      lugar.appendChild( renglon );
+    }
+  }
+
+  // El rojo va SÓLO en la casilla que tiene el problema.
+  for ( const cual of [ 'area', 'numero' ] ) {
+
+    const caja = document.querySelector( '#tel-' + cual );
+
+    const suyo = reparos.some(
+      ( r ) => r.donde === cual || r.donde === 'ambas'
+    );
+
+    caja.classList.toggle( 'caja-error', suyo );
+
+    if ( suyo ) {
       caja.setAttribute( 'aria-invalid', 'true' );
     } else {
       caja.removeAttribute( 'aria-invalid' );
