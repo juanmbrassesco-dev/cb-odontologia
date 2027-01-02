@@ -24,6 +24,51 @@
 // CATAN. Por eso un número de diez cifras seguidas NO SE PUEDE REPARTIR SOLO:
 // viendo «2202...» no hay manera de saber dónde termina el área. El corte lo
 // tiene que poner la persona, que sí sabe cuál es el suyo.
+//
+//
+// ─── LO QUE SE VERIFICÓ ANTES DE DARLA POR BUENA (2-ene-2027) ────────────────
+//
+// La lista se auditó porque se dudó de ella, no porque fallara. La duda era
+// razonable: GONZALEZ CATAN, GLEW y ALEJANDRO KORN parecen barrios del
+// conurbano, que marcan con el 11. **Tienen código propio**: no están en el
+// AMBA. Verificado contra fuentes ajenas a ENACOM.
+//
+// 🔴 Y LA AUDITORÍA ENCONTRÓ ALGO QUE CONVIERTE EL «AVISA, NO RECHAZA» DE
+// PRECAUCIÓN EN HECHO MEDIDO: los códigos de área argentinos YA CAMBIARON, y
+// no hace mucho. En enero de 2012 la Secretaría de Comunicaciones renumeró 21
+// ciudades: BARILOCHE pasó de 2944 a 294 y GENERAL ROCA de 2941 a 298, con un
+// «4» que se sumó adelante del número de abonado. El motivo fue que un
+// prefijo de cuatro cifras dejaba sólo 99.999 números posibles.
+//
+// ⚠️ CONSECUENCIA PRÁCTICA, Y ES LA RAZÓN DE QUE ESTO NO BLOQUEE: mucha gente
+// sigue escribiendo el código viejo. Quien tipee 2944 va a leer «no
+// reconocemos ese código de área» —que es la ayuda correcta— y su teléfono va
+// a entrar igual si las diez cifras están. Si esto rechazara, le estaríamos
+// cerrando la puerta a un paciente por una renumeración de 2012.
+//
+//
+// ─── POR QUÉ NO SE USA `libphonenumber`, QUE ES LO QUE USA TODO EL MUNDO ─────
+//
+// La biblioteca de Google es el estándar de la industria para validar
+// teléfonos, y la recomendación que aparece en todos lados. No se usa acá, y
+// son DOS motivos, cada uno suficiente:
+//
+// ① NO SABE DECIR LA CIUDAD. El puerto de JavaScript —`libphonenumber-js`—
+//    declara explícitamente que no trae geolocalización: valida la forma del
+//    número y no contesta de dónde es. Justamente lo único que esta lista
+//    aporta, que es el control de relectura, la biblioteca no lo da. Habría
+//    que mantener la lista IGUAL, más la biblioteca encima.
+//
+// ② SON ~125 KB MINIFICADOS QUE NADIE DE ESTE PROYECTO PUEDE LEER. CB eligió
+//    HTML, CSS y JavaScript a mano para que se entienda y se pueda arreglar.
+//    La regla que la biblioteca traería —«acá van diez cifras»— ya está
+//    escrita en `js/telefono.js` en treinta líneas legibles.
+//
+// ⬜ DONDE SÍ CONVIENE MIRARLA ES EL DÍA QUE HAYA SMS O WhatsApp. La
+// recomendación unánime es guardar en **E.164** —`+543424720321`, con el país
+// adelante— y acá se guardan diez cifras peladas. Para correo y para llamar
+// desde Santa Fe da igual; para un proveedor de mensajería, no. Es deuda
+// anotada, no un error de hoy.
 
 
 const CODIGOS_DE_AREA = {
