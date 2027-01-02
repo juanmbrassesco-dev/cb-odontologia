@@ -37,6 +37,20 @@ set -a
 source .env
 set +a
 
+# 🔒 EL DESVÍO DE LOS AVISOS, ANTES DE CUALQUIER PEDIDO. Esta batería crea datos
+# de mentira, y cada uno dispara un correo de verdad. El andamio pone el secreto
+# `CORREO_DE_PRUEBA`, verifica que quedó puesto —y si no quedó, CORTA en vez de
+# probar— y el `trap` lo saca aunque la corrida se interrumpa a la mitad.
+#
+# ⚠️ `$( dirname "$0" )` y no una ruta fija: así la batería se puede correr desde
+# la raíz del repo o desde `pruebas/`, y encuentra el andamio igual.
+source "$( dirname "$0" )/desviar-los-avisos.sh"
+
+# 🔑 El `trap` que saca el desvío NO se pone acá: lo instala `desviar_los_avisos`
+# como su primera línea, antes de tocar nada. Puesto desde afuera, una falla
+# entre el desvío y esta línea dejaba el desvío vivo en producción — pasó.
+desviar_los_avisos
+
 FUNCIONES="$SUPABASE_URL/functions/v1"
 
 

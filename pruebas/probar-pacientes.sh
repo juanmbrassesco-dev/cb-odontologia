@@ -12,26 +12,20 @@
 # por SQL. Conviene poder correrla sola, y sobre todo poder LEER sola la lista
 # de lo que dejó.
 #
-# ⚠️⚠️ ESTA BATERÍA MANDA CORREOS DE VERDAD AL CONSULTORIO. Desde el 1-ene-2027
-# `CORREO_DE_PRUEBA` está borrado, así que los avisos van a la casilla real de
-# Cecilia: UNO por el alta de la ficha de prueba y UNO por cada corrección que
-# se guarde de verdad (los casos 11, 13 y 14). Son CUATRO correos.
-# 🔴 Y ACÁ HABÍA UNA INSTRUCCIÓN QUE NO FUNCIONA, medida el 2-ene-2027: decía
+# ✅ ESTA BATERÍA YA NO LE MANDA NINGÚN CORREO AL CONSULTORIO (2-ene-2027): se
+# desvía sola, con el andamio de abajo. Los CUATRO que manda —uno por el alta de
+# la ficha y uno por cada corrección que se guarda de verdad, casos 11, 13 y 14—
+# van a la casilla de prueba, con el destinatario real escrito en el asunto.
+# 🔴 ACÁ HABÍA UNA INSTRUCCIÓN QUE NO FUNCIONABA, medida el 2-ene-2027: decía
 # «si eso molesta, se pone `CORREO_DE_PRUEBA` antes de correrla y se saca
-# después». **Ponerlo en el `.env` NO DESVÍA NADA.** El `.env` lo leen los
-# scripts que corren acá; el desvío lo decide la Edge Function DESPLEGADA, que
-# lee los secretos de Supabase y no este archivo.
+# después». Ponerlo EN EL `.env` NO DESVÍA NADA: el `.env` lo leen los scripts
+# que corren acá, y el desvío lo decide la Edge Function DESPLEGADA, que lee los
+# secretos de Supabase y no este archivo. El modo de falla era silencioso — el
+# que lo ponía creyendo que se había protegido mandaba los correos igual.
 #
-# ✅ Medido con `supabase secrets list`: `CORREO_DE_PRUEBA` NO está entre los
-# secretos del proyecto. Mientras no esté, los avisos van a la casilla real, haya
-# lo que haya en el `.env` — y el modo de falla es silencioso: el que lo pone
-# creyendo que se protegió manda los correos igual.
-#
-# 🔑 El andamio de verdad son DOS pasos, no uno: `supabase secrets set
-# CORREO_DE_PRUEBA=…` y REDESPLEGAR las funciones que avisan. Y sacarlo son
-# otros dos. Por eso el plan de la fase ⑧ ya decidió que esa maniobra va DENTRO
-# de un script y no a mano sobre producción: a mano, si el comando de vuelta
-# falla, los avisos quedan apuntando a otro lado sin que nada lo diga.
+# ✅ Ya no hay que acordarse de nada: `desviar-los-avisos.sh` pone el secreto de
+# verdad, verifica que quedó puesto y lo saca con un `trap`. El porqué completo
+# está en el encabezado de ese archivo.
 #
 # Qué hace falta en el `.env`:
 #   - SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY
@@ -47,6 +41,20 @@ set -u
 set -a
 source .env
 set +a
+
+# 🔒 EL DESVÍO DE LOS AVISOS, ANTES DE CUALQUIER PEDIDO. Esta batería crea datos
+# de mentira, y cada uno dispara un correo de verdad. El andamio pone el secreto
+# `CORREO_DE_PRUEBA`, verifica que quedó puesto —y si no quedó, CORTA en vez de
+# probar— y el `trap` lo saca aunque la corrida se interrumpa a la mitad.
+#
+# ⚠️ `$( dirname "$0" )` y no una ruta fija: así la batería se puede correr desde
+# la raíz del repo o desde `pruebas/`, y encuentra el andamio igual.
+source "$( dirname "$0" )/desviar-los-avisos.sh"
+
+# 🔑 El `trap` que saca el desvío NO se pone acá: lo instala `desviar_los_avisos`
+# como su primera línea, antes de tocar nada. Puesto desde afuera, una falla
+# entre el desvío y esta línea dejaba el desvío vivo en producción — pasó.
+desviar_los_avisos
 
 FUNCIONES="$SUPABASE_URL/functions/v1"
 
