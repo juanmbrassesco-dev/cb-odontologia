@@ -52,6 +52,28 @@ class Servidor( http.server.SimpleHTTPRequestHandler ):
         """
         ruta = self.translate_path( self.path )
         relativa = os.path.relpath( ruta, os.getcwd() )
+
+        # 🔴 LA RAÍZ DEL SITIO SALE POR ARRIBA, Y ES EL ARREGLO DEL 2-ene-2027.
+        #
+        # `localhost:8000/` daba 404 SIEMPRE y había que escribir `/index` a
+        # mano. La causa: para la raíz, `os.path.relpath` devuelve exactamente
+        # `"."` —la carpeta servida comparada contra sí misma—, y un punto es
+        # justo con lo que empieza un archivo oculto. El portero leía la
+        # portada del sitio como si fuera el `.env`.
+        #
+        # ⚠️ POR QUÉ IMPORTA MÁS DE LO QUE PARECE: es lo que este mismo archivo
+        # dice que no puede pasar —«un local que se comporta distinto no avisa
+        # que miente»—. En producción la raíz abre la landing.
+        #
+        # 🔒 POR QUÉ SE ESCRIBIÓ ASÍ Y NO ADENTRO DEL `for`: la comparación es
+        # contra la ruta ENTERA y contra un punto solo. No afloja el bucle ni
+        # una coma, así que `..` sigue cayendo donde caía —no es igual a `.`, y
+        # empieza con punto— y ningún archivo oculto gana un camino nuevo. Una
+        # excepción adentro del `for` habría perdonado UNA PARTE cualquiera que
+        # fuera un punto, que es otra cosa y más ancha.
+        if relativa == '.':
+            return super().send_head()
+
         partes = relativa.split( os.sep )
 
         for parte in partes:
