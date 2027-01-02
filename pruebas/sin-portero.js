@@ -104,6 +104,85 @@ const FICHAS = {
 };
 
 
+// LOS TURNOS DEL DÍA — el banco los necesita desde el tramo D (2-ene-2027).
+//
+// ⚠️ ANTES ESTE ENDPOINT CONTESTABA `turnos: []` y la agenda se veía vacía: la
+// pantalla que estaba en el banco era el ESTADO VACÍO, no la agenda. Sin estas
+// cuatro filas no hay forma de mirar la edad al lado del nombre.
+//
+// 🔑 LOS CUATRO CASOS SON LOS QUE SE LEEN DISTINTO, no cuatro turnos
+// cualesquiera: la edad que FALTA (no se dibuja nada), la de «1 año» (el único
+// singular), la de un chico —que es el motivo por el que este campo existe— y
+// la de alguien grande. El apellido largo está a propósito: a 390 px hay que
+// poder ver si el renglón se parte.
+const TURNOS_DEL_DIA = [
+  {
+    id: 9001,
+    inicio: HOY + 'T11:00:00-03:00',
+    duracion_min: 30,
+    canal: 'panel',
+    paciente: {
+      id: 101,
+      nombre: 'Marta',
+      apellido: 'Gutiérrez',
+      edad: null
+    },
+    profesional: { id: 1, nombre: 'Cecilia', apellido: 'Brassesco' },
+    tratamiento: { nombre: 'Consulta' },
+    motivo: null,
+    obra_social: null
+  },
+  {
+    id: 9002,
+    inicio: HOY + 'T11:30:00-03:00',
+    duracion_min: 30,
+    canal: 'web',
+    paciente: {
+      id: 102,
+      nombre: 'Bautista',
+      apellido: 'Pérez',
+      edad: 1
+    },
+    profesional: { id: 1, nombre: 'Cecilia', apellido: 'Brassesco' },
+    tratamiento: { nombre: 'Consulta' },
+    motivo: { nombre: 'Control' },
+    obra_social: null
+  },
+  {
+    id: 9003,
+    inicio: HOY + 'T12:00:00-03:00',
+    duracion_min: 60,
+    canal: 'web',
+    paciente: {
+      id: 103,
+      nombre: 'Valentina',
+      apellido: 'Sánchez Ibarrola',
+      edad: 7
+    },
+    profesional: { id: 1, nombre: 'Cecilia', apellido: 'Brassesco' },
+    tratamiento: { nombre: 'Ortodoncia' },
+    motivo: null,
+    obra_social: { nombre: 'IAPOS' }
+  },
+  {
+    id: 9004,
+    inicio: HOY + 'T13:00:00-03:00',
+    duracion_min: 30,
+    canal: 'panel',
+    paciente: {
+      id: 104,
+      nombre: 'Héctor',
+      apellido: 'Romero',
+      edad: 78
+    },
+    profesional: { id: 1, nombre: 'Cecilia', apellido: 'Brassesco' },
+    tratamiento: { nombre: 'Prótesis' },
+    motivo: null,
+    obra_social: { nombre: 'PAMI' }
+  }
+];
+
+
 const respuesta = ( cuerpo, estado = 200 ) => new Response(
   JSON.stringify( cuerpo ),
   {
@@ -127,7 +206,7 @@ window.fetch = async function ( direccion, opciones ) {
       fecha: HOY,
       esAdmin: true,
       yo: 1,
-      turnos: []
+      turnos: TURNOS_DEL_DIA
     } );
   }
 
@@ -370,5 +449,11 @@ async function arrancarElBanco() {
     return;
   }
 
-  irAlDia( HOY );
+  // 🔴 LA PANTALLA SE MUESTRA A MANO, y sin esta línea el banco abría en la de
+  // ENTRAR: `irAlDia` LLENA la agenda pero no la destapa —en el panel de
+  // verdad quien la destapa es el login de Google, que acá no existe—. Hasta
+  // el tramo D no se notó porque ninguna escena miraba la agenda.
+  mostrarPantalla( '#paso-agenda' );
+
+  await irAlDia( HOY );
 }
