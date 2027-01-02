@@ -248,6 +248,33 @@ const ESCENAS = {
 
   'alta-imposible': function () {
     prepararElAlta( '31/02/1992' );
+  },
+
+  // ─── LA PROPUESTA DEL TELÉFONO ─────────────────────────────────────────────
+  //
+  // Tres recuadros que se miran juntos: cómo está hoy, y las dos formas de
+  // partirlo. Comparar de a dos pantallas separadas es justo lo que no deja
+  // ver cuál de las tres se lee mejor.
+
+  'telefono-hoy': function () {
+
+    prepararElAlta( '04/03/1992' );
+
+    document.querySelector( '#alta-telefono' ).value = '';
+  },
+
+  'telefono-dos-rotulos': function () {
+
+    prepararElAlta( '04/03/1992' );
+
+    partirElTelefono( 'dos-rotulos' );
+  },
+
+  'telefono-un-rotulo': function () {
+
+    prepararElAlta( '04/03/1992' );
+
+    partirElTelefono( 'un-rotulo' );
   }
 };
 

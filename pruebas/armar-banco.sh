@@ -44,19 +44,29 @@ cp "$RAIZ/js/auth.js" \
    "$SERVIDA/js/"
 
 cp "$RAIZ/pruebas/sin-portero.js" \
+   "$RAIZ/pruebas/telefono-partido.js" \
    "$RAIZ/pruebas/banco-pantallas.html" \
    "$SERVIDA/pruebas/"
 
-# LA ÚNICA MODIFICACIÓN al panel, y son dos renglones: el falseador del portero
-# va DELANTE de `js/panel.js` —tiene que haber reemplazado a `fetch` antes de
-# que el panel lo use— y el arranque, DETRÁS.
+# LA ÚNICA MODIFICACIÓN al panel: los scripts del banco van DELANTE de
+# `js/panel.js` —tienen que haber reemplazado a `fetch` antes de que el panel
+# lo use— y el arranque, DETRÁS.
+#
+# ⚠️ CADA RENGLÓN QUE SE INSERTA VA EN SU PROPIA VARIABLE, y no hay ninguna
+# variable con un salto de línea adentro: el `sed` de macOS no acepta un salto
+# real dentro del texto de reemplazo y corta con «unescaped newline». El salto
+# se pide con `\n` escrito, que es otra cosa.
 DONDE='<script src="js/panel.js"></script>'
+
+PROPUESTA='<script src="pruebas/telefono-partido.js"></script>'
 
 FALSEADOR='<script src="pruebas/sin-portero.js"></script>'
 
 ARRANQUE='<script>arrancarElBanco();</script>'
 
-sed -e "s|$DONDE|$FALSEADOR\\n  $DONDE\\n  $ARRANQUE|" \
+NUEVOS="$PROPUESTA\\n  $FALSEADOR\\n  $DONDE\\n  $ARRANQUE"
+
+sed -e "s|$DONDE|$NUEVOS|" \
   "$RAIZ/panel.html" > "$SERVIDA/panel.html"
 
 # El cinturón: si alguna vez esta carpeta llegara a tener un secreto, el
