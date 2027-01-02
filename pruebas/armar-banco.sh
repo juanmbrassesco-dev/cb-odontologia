@@ -44,6 +44,7 @@ cp "$RAIZ/js/auth.js" \
    "$SERVIDA/js/"
 
 cp "$RAIZ/pruebas/sin-portero.js" \
+   "$RAIZ/pruebas/codigos-de-area.js" \
    "$RAIZ/pruebas/telefono-partido.js" \
    "$RAIZ/pruebas/banco-pantallas.html" \
    "$SERVIDA/pruebas/"
@@ -58,13 +59,15 @@ cp "$RAIZ/pruebas/sin-portero.js" \
 # se pide con `\n` escrito, que es otra cosa.
 DONDE='<script src="js/panel.js"></script>'
 
+AREAS='<script src="pruebas/codigos-de-area.js"></script>'
+
 PROPUESTA='<script src="pruebas/telefono-partido.js"></script>'
 
 FALSEADOR='<script src="pruebas/sin-portero.js"></script>'
 
 ARRANQUE='<script>arrancarElBanco();</script>'
 
-NUEVOS="$PROPUESTA\\n  $FALSEADOR\\n  $DONDE\\n  $ARRANQUE"
+NUEVOS="$AREAS\\n  $PROPUESTA\\n  $FALSEADOR\\n  $DONDE\\n  $ARRANQUE"
 
 sed -e "s|$DONDE|$NUEVOS|" \
   "$RAIZ/panel.html" > "$SERVIDA/panel.html"

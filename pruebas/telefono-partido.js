@@ -183,6 +183,39 @@ function reparosDelTelefono( area, numero ) {
     return reparos;
   }
 
+  // ─── LO QUE APORTA LA LISTA DE ENACOM ──────────────────────────────────────
+  //
+  // 🔴 AVISA, NO RECHAZA — el porqué está arriba de `pruebas/codigos-de-area.js`
+  // y es el mismo criterio que con las fechas: rebotar algo que existe es peor
+  // que dejar pasar algo raro. Un código que no está en la lista puede ser uno
+  // nuevo que ENACOM habilitó después de marzo de 2024.
+  const ciudad = ciudadDelCodigoDeArea( area );
+
+  if ( area !== '' && ciudad === null ) {
+    reparos.push( {
+      donde: 'area',
+      aviso: true,
+      texto: 'No reconocemos ese código de área. Revisalo.'
+    } );
+  }
+
+  // Con el área conocida, el aviso del largo deja de ser «faltan cifras» y
+  // pasa a decir CUÁNTAS y PARA DÓNDE.
+  if ( ciudad !== null && numero.length !== cifrasDelNumero( area ) ) {
+
+    reparos.push( {
+      donde: 'numero',
+      texto: 'A ' + ciudad + ' le van ' + cifrasDelNumero( area )
+        + ' cifras después del ' + area + '. Hay ' + numero.length + '.'
+    } );
+
+    return reparos;
+  }
+
+  if ( reparos.length > 0 ) {
+    return reparos;
+  }
+
   // El conteo va ÚLTIMO y sólo si no hubo nada más, porque con el 0 o el 15
   // adentro las cifras nunca van a dar diez y decirlo sería culpar al largo de
   // un problema que es de otra cosa.
@@ -232,7 +265,17 @@ function mirarElTelefono() {
     return;
   }
 
-  decirDelTelefono( [], 'Queda ' + telefonoNormalizado( area + numero ) );
+  const ciudad = ciudadDelCodigoDeArea( area );
+
+  // 🔑 LA CIUDAD ES EL CONTROL DE TIPEO, igual que la edad al lado de la fecha:
+  // «342» y «3422» se parecen escritos y no se parecen cuando al lado dice
+  // SANTA FE contra SAN JUSTO.
+  decirDelTelefono(
+    [],
+    ciudad === null
+      ? 'Queda ' + telefonoNormalizado( area + numero )
+      : ciudad + ' · ' + telefonoNormalizado( area + numero )
+  );
 }
 
 
@@ -273,8 +316,11 @@ function decirDelTelefono( reparos, ayuda ) {
 
     const caja = document.querySelector( '#tel-' + cual );
 
+    // ⚠️ UN AVISO NO PINTA EL CAMPO. El rojo dice «esto no va a entrar», y un
+    // código que no reconocemos puede entrar perfectamente: sólo no lo
+    // tenemos en la copia de la lista.
     const suyo = reparos.some(
-      ( r ) => r.donde === cual || r.donde === 'ambas'
+      ( r ) => !r.aviso && ( r.donde === cual || r.donde === 'ambas' )
     );
 
     caja.classList.toggle( 'caja-error', suyo );
