@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prueba · el campo de fecha de nacimiento y la edad</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    /* Lo de abajo NO es parte del sitio: es el tablero de mandos de la prueba. */
+    .mandos {
+      padding: 10px 16px;
+      background: #2b2a27;
+      color: #fff;
+      font: 12px/1.6 ui-monospace, monospace;
+    }
+    .mandos button {
+      margin: 2px 4px 2px 0;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 4px;
+      background: #e8c87a;
+      color: #2b2a27;
+      font: inherit;
+      cursor: pointer;
+    }
+    .marco { padding: 16px; }
+  </style>
+</head>
+<body>
+
+<!--
+  BANCO DE PRUEBAS DEL CAMPO DE FECHA DE NACIMIENTO — no es una pantalla del
+  sitio y no se publica como tal.
+
+  🔴 PARA QUÉ EXISTE, y es un agujero de MEDICIÓN, no una comodidad: el panel
+  vive detrás de la sesión de Google de una profesional, así que NADIE que no
+  sea Cecilia o la cuenta de soporte puede mirar esta pantalla. El campo y el
+  renglón de la edad son enteramente del NAVEGADOR —no preguntan nada al
+  portero—, así que se pueden mirar sin entrar.
+
+  🔴 LOS DOS BLOQUES DE ABAJO ESTÁN COPIADOS TAL CUAL DE `panel.html`, y ésa es
+  la única parte frágil de este archivo: si allá se tocan, acá quedan viejos y
+  nada avisa. ⚠️ Lo que NO se copia es la LÓGICA: `dibujarLaEdad` se importa de
+  `js/fecha-de-nacimiento.js`, que es el mismo archivo que carga el panel. Un
+  banco de pruebas con la lógica copiada muestra una pantalla que no es la que
+  Cecilia ve, y no falla.
+-->
+
+<div class="mandos">
+  qué se tipeó:
+  <button data-fecha="04/03/1992">una fecha normal</button>
+  <button data-fecha="04/03/19">a medio escribir</button>
+  <button data-fecha="04/03/2030">futura</button>
+  <button data-fecha="04/03/1892">130 años</button>
+  <button data-fecha="31/02/1992">31 de febrero</button>
+  <button data-fecha="">vacío</button>
+</div>
+
+<div class="marco">
+
+  <h2 class="titulo-seccion">Alta de ficha</h2>
+
+<!--
+          LA FECHA DE NACIMIENTO — el dato que contesta «¿quién va a llegar al
+          turno?», y sobre todo si es un menor.
+
+          🔴 NO ES UN `<input type="date">`, y lo decidieron las FUENTES, no el
+          gusto: un selector de calendario es justo lo que se desaconseja para
+          una fecha lejana en el pasado. El porqué, con las dos fuentes
+          nombradas, está arriba de `js/fecha-de-nacimiento.js`.
+
+          🔑 LA EDAD AL LADO ES EL CONTROL DE TIPEO DE ESTE CAMPO: `1929` y
+          `1992` se parecen tipeados y no se parecen cuando al lado dice «98
+          años». Es la misma familia que el correo repetido de arriba — releer
+          lo escrito mientras el error todavía es barato.
+
+          ⚠️ EL FORMATO VA EN LA AYUDA Y NO SÓLO EN EL `placeholder`: el
+          placeholder desaparece apenas se escribe la primera cifra, justo
+          cuando hace falta saber si el año va adelante o atrás.
+
+          ⚠️ `aria-live="polite"` ES LO QUE HACE QUE LA EDAD SEA UN CONTROL
+          TAMBIÉN PARA QUIEN NO VE LA PANTALLA: sin eso el número cambia y el
+          lector no lo anuncia, así que el control existiría sólo para la vista.
+        -->
+        <div class="campo">
+          <label class="etiqueta" for="alta-nacimiento">Fecha de nacimiento
+            <span class="opcional">(si la sabés)</span></label>
+          <input class="caja" id="alta-nacimiento" type="text"
+                 inputmode="numeric" autocomplete="off"
+                 placeholder="DD/MM/AAAA">
+          <p class="ayuda-campo" id="alta-nacimiento-edad" aria-live="polite">
+            Día, mes y año con cuatro cifras. Por ejemplo: 04/03/1992.</p>
+        </div>
+
+  <h2 class="titulo-seccion">Corregir una ficha</h2>
+
+<!--
+          LA FECHA DE NACIMIENTO — el dato que contesta «¿quién va a llegar al
+          turno?», y sobre todo si es un menor.
+
+          🔴 NO ES UN `<input type="date">`, y lo decidieron las FUENTES, no el
+          gusto: un selector de calendario es justo lo que se desaconseja para
+          una fecha lejana en el pasado. El porqué, con las dos fuentes
+          nombradas, está arriba de `js/fecha-de-nacimiento.js`.
+
+          🔑 LA EDAD AL LADO ES EL CONTROL DE TIPEO DE ESTE CAMPO: `1929` y
+          `1992` se parecen tipeados y no se parecen cuando al lado dice «98
+          años». Es la misma familia que el correo repetido de arriba — releer
+          lo escrito mientras el error todavía es barato.
+
+          ⚠️ EL FORMATO VA EN LA AYUDA Y NO SÓLO EN EL `placeholder`: el
+          placeholder desaparece apenas se escribe la primera cifra, justo
+          cuando hace falta saber si el año va adelante o atrás.
+
+          ⚠️ `aria-live="polite"` ES LO QUE HACE QUE LA EDAD SEA UN CONTROL
+          TAMBIÉN PARA QUIEN NO VE LA PANTALLA: sin eso el número cambia y el
+          lector no lo anuncia, así que el control existiría sólo para la vista.
+        -->
+        <div class="campo">
+          <label class="etiqueta" for="ficha-nacimiento">Fecha de nacimiento
+            <span class="opcional">(si la sabés)</span></label>
+          <input class="caja" id="ficha-nacimiento" type="text"
+                 inputmode="numeric" autocomplete="off"
+                 placeholder="DD/MM/AAAA">
+          <p class="ayuda-campo" id="ficha-nacimiento-edad" aria-live="polite">
+            Día, mes y año con cuatro cifras. Por ejemplo: 04/03/1992.</p>
+        </div>
+
+</div>
+
+<script src="../js/fechas.js"></script>
+<script src="../js/fecha-de-nacimiento.js"></script>
+<script>
+  // Las MISMAS dos líneas que engancha `js/panel.js`. Si alguna vez dejan de
+  // ser las mismas, este banco deja de medir el panel.
+  document.querySelector( '#alta-nacimiento' ).addEventListener(
+    'input',
+    () => dibujarLaEdad( 'alta' )
+  );
+
+  document.querySelector( '#ficha-nacimiento' ).addEventListener(
+    'input',
+    () => dibujarLaEdad( 'ficha' )
+  );
+
+  // El tablero de mandos: escribe en los dos campos y dispara el mismo evento
+  // que dispara una tecla, para no saltearse el camino real.
+  document.querySelectorAll( '.mandos button' ).forEach( ( boton ) => {
+
+    boton.addEventListener( 'click', () => {
+
+      [ 'alta', 'ficha' ].forEach( ( prefijo ) => {
+
+        const campo = document.querySelector( '#' + prefijo + '-nacimiento' );
+
+        campo.value = boton.dataset.fecha;
+
+        campo.dispatchEvent( new Event( 'input' ) );
+      } );
+    } );
+  } );
+</script>
+
+</body>
+</html>

@@ -801,111 +801,16 @@ async function llenarLosDesplegables() {
 
 // ── LA FECHA DE NACIMIENTO EN PANTALLA ────────────────────────────────
 //
-// 🔑 LAS DOS PANTALLAS QUE LA PIDEN —el alta y la ficha— HACEN EXACTAMENTE LO
-// MISMO CON ELLA, así que estas funciones reciben el PREFIJO del formulario
-// (`alta` o `ficha`) en vez de existir dos veces. Es el mismo criterio con el
-// que `dibujarResultados` se escribió una sola vez para dos buscadores.
+// 🔴 `dibujarLaEdad( prefijo )` y `fechaDelFormulario( prefijo, avisar )` NO
+// VIVEN ACÁ: viven en `js/fecha-de-nacimiento.js`, junto a la conversión y al
+// tope. **Se mudaron el 2-ene-2027, al construir `pruebas/pantalla-ficha.html`,
+// y la mudanza no fue estética: el banco de pruebas tenía que dibujar el mismo
+// renglón que el panel, y la única alternativa era copiarlo. Un renglón copiado
+// en un banco de pruebas es peor que no tenerlo — muestra una pantalla que no
+// es la que Cecilia ve, y no falla.**
 //
-// ⚠️ LA CONVERSIÓN Y EL TOPE NO VIVEN ACÁ: viven en `js/fecha-de-nacimiento.js`,
-// que también va a cargar el formulario del sitio. Acá está sólo lo que toca la
-// PANTALLA del panel.
-
-const AYUDA_DE_LA_FECHA =
-  'Día, mes y año con cuatro cifras. Por ejemplo: 04/03/1992.';
-
-
-/**
- * Escribe debajo del campo la edad, el motivo del rechazo, o la ayuda.
- *
- * 🔑 EL MISMO RENGLÓN HACE LOS TRES TRABAJOS A PROPÓSITO, y no es ahorro de
- * lugar: los tres contestan la misma pregunta —«¿lo que acabo de tipear dice lo
- * que yo quise decir?»—. Tres renglones distintos obligarían a mirar en tres
- * lados para la misma duda, y en un teléfono ni siquiera entran juntos.
- */
-function dibujarLaEdad( prefijo ) {
-
-  const renglon = document.querySelector( '#' + prefijo + '-nacimiento-edad' );
-
-  const crudo = document.querySelector( '#' + prefijo + '-nacimiento' )
-    .value
-    .trim();
-
-  if ( crudo === '' ) {
-    renglon.textContent = AYUDA_DE_LA_FECHA;
-    return;
-  }
-
-  const iso = fechaDeNacimientoNormalizada( crudo );
-
-  // Mientras la fecha está A MEDIO ESCRIBIR no se grita nada: `04/03/19` no es
-  // un error de quien tipea, es una fecha sin terminar. El rebote con el aviso
-  // llega al guardar, que es cuando la persona dijo «ya está».
-  if ( iso === null ) {
-    renglon.textContent = AYUDA_DE_LA_FECHA;
-    return;
-  }
-
-  const motivo = motivoDeFechaDeNacimientoInvalida( iso );
-
-  // Una fecha COMPLETA y fuera de rango sí se canta en el momento: acá ya no
-  // hay nada que esperar a que termine de escribir.
-  if ( motivo ) {
-    renglon.textContent = motivo;
-    return;
-  }
-
-  const anios = edadDeLaFecha( iso );
-
-  // «1 año», no «1 años». Es un detalle de una sola línea y es el único caso
-  // que se lee mal — y justo en los pacientes chiquitos, que son el motivo por
-  // el que este campo existe.
-  renglon.textContent = anios === 1
-    ? '1 año'
-    : anios + ' años';
-}
-
-
-/**
- * La fecha del formulario lista para viajar, o `false` si hay que frenar.
- *
- * 🔴 DEVUELVE DOS CLASES DE «NO HAY FECHA» Y NO UNA, que es la distinción donde
- * este proyecto ya se tropezó varias veces:
- *   · `''`    → el campo está vacío, y eso es VÁLIDO. Los dos endpoints leen el
- *               texto vacío como «no hay fecha», y en la corrección eso
- *               significa «borrá la que había» — que es el camino de vaciarla a
- *               propósito, y no se puede perder arreglando el de conservarla.
- *   · `false` → está mal escrita o fuera de rango. Acá adentro ya se avisó y se
- *               puso el foco; quien llama sólo tiene que cortar.
- */
-function fechaDelFormulario( prefijo, avisar ) {
-
-  const campo = document.querySelector( '#' + prefijo + '-nacimiento' );
-
-  const crudo = campo.value.trim();
-
-  if ( crudo === '' ) {
-    return '';
-  }
-
-  const iso = fechaDeNacimientoNormalizada( crudo );
-
-  if ( iso === null ) {
-    avisar( 'Revisá la fecha de nacimiento: va como DD/MM/AAAA.' );
-    campo.focus();
-    return false;
-  }
-
-  const motivo = motivoDeFechaDeNacimientoInvalida( iso );
-
-  if ( motivo ) {
-    avisar( motivo );
-    campo.focus();
-    return false;
-  }
-
-  return iso;
-}
-
+// 🔑 Y el tramo E lo hereda: el formulario del sitio va a pedir la misma fecha
+// y a dibujar el mismo renglón, con otro prefijo.
 
 // ── EL ALTA DE FICHA ──────────────────────────────────────────────────
 
