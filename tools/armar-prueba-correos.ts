@@ -14,10 +14,10 @@
 //
 // QUÉ ESCRIBE, los dos en `pruebas/`:
 //
-//   correos.txt   Los once textos, con su asunto y su destinatario adelante.
+//   correos.txt   Los doce textos, con su asunto y su destinatario adelante.
 //                 Es el lado de arriba del `diff` que prueba que un refactor no
 //                 cambió ni una frase.
-//   correos.html  El índice: los once correos, cada uno dentro de un marco de
+//   correos.html  El índice: los doce correos, cada uno dentro de un marco de
 //                 600 px, que es el ancho con el que se maqueta un correo.
 //   correos/*.html  Cada correo SOLO, en su propio archivo, tal cual sale.
 //
@@ -40,9 +40,11 @@
 
 import {
   armarAvisoDeAlta,
+  armarAvisoDeCorreccion,
   armarMensajes,
   type DatosDelAltaDePaciente,
   type DatosDelAviso,
+  type DatosDeLaCorreccion,
   type Mensaje,
   type MotivoDelAviso,
 } from '../supabase/functions/_shared/avisos.ts'
@@ -136,6 +138,37 @@ const FICHA_NUEVA: DatosDelAltaDePaciente = {
 }
 
 
+// ── La corrección de mentira, para el aviso de `corregir-paciente` ───────────
+//
+// 🔑 ES LA CONTINUACIÓN DE LA FICHA DE ARRIBA, a propósito: arregla justamente
+// la errata que el aviso del alta existe para que Cecilia vea (`gmial` →
+// `gmail`). Así los dos correos, leídos uno atrás del otro en la casilla,
+// cuentan la historia completa que el sistema tiene que poder contar.
+//
+// 🔴 Y MUESTRA LA REGLA DE PRIVACIDAD DEL AVISO, que es lo que hay que poder
+// juzgar mirándolo: el DNI figura como CAMBIADO pero su valor NO viaja. Si
+// algún día alguien afloja esa regla, este renglón del visor lo delata.
+const CORRECCION: DatosDeLaCorreccion = {
+  nombre: 'Marta',
+  apellido: 'Quiroga',
+  cambios: [
+    {
+      etiqueta: 'Correo',
+      valor: 'marta.quiroga@gmail.com',
+    },
+    {
+      etiqueta: 'Teléfono',
+      valor: '3425559988',
+    },
+    {
+      etiqueta: 'DNI',
+      valor: 'se corrigió',
+    },
+  ],
+  porQuien: 'Cecilia Brassesco',
+}
+
+
 // ── Los cinco escenarios ─────────────────────────────────────────────────────
 //
 // Cinco y no diez porque cada uno devuelve DOS mensajes —el del paciente y el
@@ -143,8 +176,9 @@ const FICHA_NUEVA: DatosDelAltaDePaciente = {
 // situaciones. La única repetida es el correo del paciente de los dos primeros:
 // a él no le cambia nada que el turno lo haya cargado Cecilia a mano.
 //
-// ⚠ EL AVISO DEL ALTA NO ESTÁ ACÁ y por eso los correos son ONCE, no diez: vive
-// aparte, en `FICHA_NUEVA`, porque no habla de ningún turno.
+// ⚠ LOS DOS AVISOS DE FICHA NO ESTÁN ACÁ y por eso los correos son DOCE, no
+// diez: viven aparte, en `FICHA_NUEVA` y en `CORRECCION`, porque ninguno de los
+// dos habla de un turno.
 //
 // 🔑 `inicioAvisado` ES EL DATO QUE DECIDE QUÉ CLASE DE AVISO ES, y por eso los
 // escenarios se distinguen por él y no por un campo nuevo:
@@ -233,7 +267,7 @@ const LOGO_EN_EL_REPO = '../../brand/logo/png/'
 function comoTexto(): string {
 
   const partes: string[] = [
-    'LOS ONCE CORREOS, EN TEXTO',
+    'LOS DOCE CORREOS, EN TEXTO',
     'Generado por tools/armar-prueba-correos.ts — no se edita a mano.',
     '',
   ]
@@ -274,6 +308,27 @@ function comoTexto(): string {
   )
 
   for ( const mensaje of armarAvisoDeAlta( FICHA_NUEVA ) ) {
+    partes.push(
+      '',
+      '───────────────────────────────────────────────────────────────',
+      `Para:    ${ mensaje.to.join( ', ' ) }`,
+      `Asunto:  ${ mensaje.subject }`,
+      '───────────────────────────────────────────────────────────────',
+      mensaje.text,
+    )
+  }
+
+  // El aviso de la corrección, que es el que cierra la lista desde el
+  // 2-ene-2027. Mismo criterio que el del alta: sale del armador de verdad.
+  partes.push(
+    '',
+    '═══════════════════════════════════════════════════════════════',
+    'G. FICHA CORREGIDA — alguien del plantel arregló un dato',
+    '(es el RASTRO: qué campos cambiaron y quién los cambió)',
+    '═══════════════════════════════════════════════════════════════',
+  )
+
+  for ( const mensaje of armarAvisoDeCorreccion( CORRECCION ) ) {
     partes.push(
       '',
       '───────────────────────────────────────────────────────────────',
@@ -491,16 +546,26 @@ async function comoPagina(): Promise< string > {
     bloques.push( ...await escribirYEnvolver( mensaje, 'F-1-operativo.html' ) )
   }
 
+  for ( const mensaje of armarAvisoDeCorreccion( CORRECCION ) ) {
+
+    bloques.push(
+      '<h2>G. Ficha corregida</h2>',
+      '<p class="porque">el rastro de que alguien del plantel tocó una ficha que ya existía — el valor del DNI NO viaja, sólo la noticia de que cambió</p>',
+    )
+
+    bloques.push( ...await escribirYEnvolver( mensaje, 'G-1-operativo.html' ) )
+  }
+
   return [
     '<!doctype html>',
     '<html lang="es">',
     '<head>',
     '  <meta charset="utf-8">',
-    '  <title>Los once correos — CB Odontología</title>',
+    '  <title>Los doce correos — CB Odontología</title>',
     ESTILO_DEL_VISOR,
     '</head>',
     '<body>',
-    '  <h1>Los once correos</h1>',
+    '  <h1>Los doce correos</h1>',
     '  <div class="aviso">',
     '    <strong>Esto no es Gmail.</strong> Sirve para iterar la forma, nunca para',
     '    aprobarla: Gmail recorta estilos, bloquea las imágenes y da vuelta los',
@@ -513,7 +578,7 @@ async function comoPagina(): Promise< string > {
   ].join( '\n' )
 }
 
-// ── MODO MANDAR — los once, a una casilla real ───────────────────────────────
+// ── MODO MANDAR — los doce, a una casilla real ───────────────────────────────
 //
 // PARA QUÉ EXISTE. El visor de arriba lo dice con todas las letras: no es
 // Gmail. No recorta estilos, no bloquea imágenes y no da vuelta los colores.
@@ -535,7 +600,7 @@ async function comoPagina(): Promise< string > {
 //                      una de las cosas que se van a mirar en Gmail.
 //   CORREO_DE_PRUEBA   SE SETEA — al revés que en el modo normal, que lo deja
 //                      vacío a propósito. Con él puesto, `armarMensajes`
-//                      redirige los once a una sola casilla: es el mismo
+//                      redirige los doce a una sola casilla: es el mismo
 //                      mecanismo que hoy desvía los avisos en producción, y
 //                      por eso no hay que escribir ni una línea para lograrlo.
 //
@@ -576,7 +641,7 @@ async function mandarLosNueve(): Promise< void > {
   }
 
   if ( casilla === undefined ) {
-    console.error( '🔴 Falta CORREO_DE_PRUEBA en el entorno — es la casilla que va a recibir los once.' )
+    console.error( '🔴 Falta CORREO_DE_PRUEBA en el entorno — es la casilla que va a recibir los doce.' )
     console.error( '   Corré primero:  set -a && source .env && set +a' )
     Deno.exit( 1 )
   }
@@ -615,6 +680,12 @@ async function mandarLosNueve(): Promise< void > {
     lote.push( mensaje )
   }
 
+  // Y el de la corrección, por el mismo motivo: el correo nuevo es justo el que
+  // no se puede dejar sin probar en una casilla real.
+  for ( const mensaje of armarAvisoDeCorreccion( CORRECCION ) ) {
+    lote.push( mensaje )
+  }
+
   console.log( `Mandando ${ lote.length } correos a la casilla de prueba…` )
   console.log( '' )
 
@@ -647,7 +718,7 @@ async function mandarLosNueve(): Promise< void > {
   console.log( '  4. En modo oscuro: que no quede texto oscuro sobre fondo oscuro.' )
   console.log( '  5. El botón «ver mis turnos»: a dónde apunta de verdad.' )
   console.log( '' )
-  console.log( '⚠ Gmail AGRUPA por asunto: tres asuntos se repiten entre los once,' )
+  console.log( '⚠ Gmail AGRUPA por asunto: tres asuntos se repiten entre los doce,' )
   console.log( '  así que algunos van a entrar dentro de una conversación ya abierta.' )
 }
 

@@ -1,4 +1,4 @@
-LOS ONCE CORREOS, EN TEXTO
+LOS DOCE CORREOS, EN TEXTO
 Generado por tools/armar-prueba-correos.ts — no se edita a mano.
 
 
@@ -269,5 +269,25 @@ Se cargó una ficha de paciente nueva.
   Correo: marta.quiroga@gmial.com
 
 Es una relectura de lo que se tipeó: si el teléfono o el correo quedaron mal, conviene verlo ahora, antes de que la ficha tenga turnos.
+
+CB Odontología y Estética — Santa Fe
+
+═══════════════════════════════════════════════════════════════
+G. FICHA CORREGIDA — alguien del plantel arregló un dato
+(es el RASTRO: qué campos cambiaron y quién los cambió)
+═══════════════════════════════════════════════════════════════
+
+───────────────────────────────────────────────────────────────
+Para:    contacto@ejemplo.com.ar
+Asunto:  Ficha corregida — Marta Quiroga
+───────────────────────────────────────────────────────────────
+Se corrigió una ficha de paciente.
+
+  Paciente: Marta Quiroga
+  Correo: marta.quiroga@gmail.com
+  Teléfono: 3425559988
+  DNI: se corrigió
+
+La corrigió Cecilia Brassesco. Los valores de arriba son los que quedaron guardados; los campos que no figuran no se tocaron.
 
 CB Odontología y Estética — Santa Fe
